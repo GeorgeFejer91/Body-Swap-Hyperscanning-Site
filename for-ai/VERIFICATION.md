@@ -1,0 +1,65 @@
+# Verification and readiness gates
+
+Evidence must match the claim. Missing dependencies, credentials, hardware, or
+runtime access produce `BLOCKED` or `NOT RUN`, never `VERIFIED`.
+
+## Result vocabulary
+
+- `VERIFIED`: the named check directly observed the claimed surface and passed.
+- `PARTIAL`: some required evidence passed and the missing scope is named.
+- `BLOCKED`: a concrete external or authority blocker prevented the check.
+- `NOT RUN`: the check was intentionally not applicable or not attempted, with
+  the reason stated.
+
+## Gate 0: bootstrap readiness
+
+From the repository root:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File for-ai/scripts/check-context.ps1 -ProjectRoot . -RequireRemote
+git status --short
+git rev-parse HEAD
+git ls-remote origin refs/heads/main
+```
+
+Pass when the context checker succeeds, the intended tree is clean, and local
+`HEAD` equals `origin/main`. When PowerShell is unavailable, inspect the required
+files, resolve local Markdown links, review staged names and contents, and compare
+the local and remote SHAs with Git. Record the checks actually run.
+
+## Gate 1: task contract
+
+Before implementation, name:
+
+- the observable user outcome;
+- affected product surface and owner;
+- acceptance criteria;
+- focused check that can fail for the requested behavior;
+- broader checks required by affected boundaries;
+- explicitly deferred work.
+
+## Gate 2: focused change
+
+- Check the front matter and links in the changed Markdown and run `git diff --check`.
+- Review the intended public tree before pushing. For a dataset release, verify
+  the approved files, release documentation, access terms, and access links.
+
+## Gate 3: integrated readiness
+
+Confirm GitHub Pages uses `main` and `/docs`, and the build for the intended
+commit succeeded. Fetch the live HTTPS page without authentication and check
+the study heading, release status, and public release link.
+
+## Gate 4: publication
+
+1. Review status and diff; preserve unrelated changes.
+2. Confirm only intended paths are staged.
+3. Confirm all required gates passed or are honestly reported.
+4. Create one coherent commit under normal repository policy.
+5. Push without force and without bypassing protection or secret scanning.
+6. Verify the remote commit and required CI/deployment for that exact SHA.
+
+## Handoff evidence
+
+Report exact commands or observed surfaces, results, untested scope, commit SHA,
+remote synchronization, CI/deployment state, and whether `for-ai/` changed.
