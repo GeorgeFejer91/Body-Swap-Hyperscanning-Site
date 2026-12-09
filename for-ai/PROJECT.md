@@ -91,13 +91,15 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   49.01–62.94 s and 73.01–94.01 s. The same source review follows seat A's
   left and right shoes from the end of the opening leg exchange through
   151.97 s. The fit keeps stationary shoes planted and retains the left toe
-  lift near 78 s and the right-foot slide near 105 s. Seat A's knees
-  still inherit motion from fluctuations in seat A's recorded hip position
-  during this interval. The source and comparison evidence is in the
-  analysis repository's private 025–026 shoe-contact review. The catalogue
-  viewer applies the fitted motion on the matching original frames. The
-  original catalogue clock and EEG remain available. All nine packed clips
-  retain their 43,964 presentation timestamps.
+  lift near 78 s and the right-foot slide near 105 s. The camera fit also
+  follows seat A's torso and both arms at 94.05–152.48 s and
+  158.05–167.47 s. Hip contact measurements keep the knees steady
+  throughout those passages while retaining the fitted shoe paths. The
+  analysis repository's private 025–026 reviews hold the source and
+  comparison evidence. The catalogue viewer applies the fitted motion on
+  the matching original frames. The original catalogue clock and EEG
+  remain available. All nine packed clips retain their 43,964 presentation
+  timestamps.
 - [ ] Retarget each participant's motion to the corresponding existing avatar
   and play each take in the browser with the original timing, relative
   positions, and leader, follower, or joint-action roles.
@@ -109,9 +111,11 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   samples at display time and batches rigid meshes across compatible
   materials. Simplifying small equipment meshes cut the measured overview
   geometry from 287,980 to 240,956 triangles. Both avatars retain the
-  same meshes and rig transforms. The paired test still missed display
-  frames. The analysis repository's private control-follower review holds
-  the cadence traces and source checks. The new seat B wrist fit still
+  same meshes and rig transforms. The 025–026 cadence comparison found
+  that replay alone still missed display frames. The prototype WebGPU
+  renderer had longer frame intervals than WebGL on the same display.
+  The private 025–026 and control-follower reviews hold the cadence traces
+  and source checks. The new seat B wrist fit still
   shows elbow motion inherited from the shoulder near 42.31 s. Finish the
   pose review and frame pacing checks before marking a replay verified.
 
