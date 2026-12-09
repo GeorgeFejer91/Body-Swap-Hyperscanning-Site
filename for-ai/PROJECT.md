@@ -86,9 +86,15 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   Two seat A pose samples at 14.37 s and 14.47 s were corrected
   against the original torso and arm hold. The fitted take and source
   comparisons live in the analysis repository's private control-follower
-  review. In the 025–026 open-curtain swap replay, source fits cover seat
-  A's opening left-arm hold through 12.99 s and paired arm gestures at
-  18.05–48.97 s, 49.01–62.94 s, 62.97–72.97 s, and 73.01–94.01 s.
+  review. In the 025–026 open-curtain swap replay, seat A's opening
+  fit follows both wrists, the torso, and the headset from the camera
+  lead-in through 17.98 s. It retains the reach towards the shin and
+  the wrist holds while the legs lift. Both shoes follow the crossed
+  lead-in, uncrossing, and staggered lift through the 22.27 s contact
+  used to join the later calibrated foot path. The flagged wrist,
+  ankle, and headset steps at the opening holds fell from 29–40 cm
+  to under 0.2 mm. Paired arm fits continue at 18.05–48.97 s,
+  49.01–62.94 s, 62.97–72.97 s, and 73.01–94.01 s.
   The paired-arm fit follows the staggered reach, wrist fold, and
   unclasp. It reduced the flagged wrist steps near 36.09 s, 36.67 s,
   and 39.29 s from about 58–61 cm to at most 1.2 mm.
@@ -135,9 +141,12 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   100–217 ms. The Seat B arm review aligned 56 source frames per
   browser version. Seven synchronized 1× passages with default overlay
   settings still had 95th-percentile render intervals of 83–133 ms.
-  Review the early right-wrist and ankle jumps and finish frame pacing
-  checks before marking this replay verified. The control-follower seat B wrist fit
-  still inherits elbow movement from the shoulder near 42.31 s.
+  The opening review aligned 64 separate source frames per browser
+  version. Seven opening comparisons at 1× still had 95th-percentile
+  render intervals of 83–117 ms. Remaining flags include seat B's
+  right wrist near 62.61 s and 63.68 s. Finish the pose and frame pacing
+  checks before marking this replay verified. The control follower
+  fit still shows seat B elbow motion near 42.31 s.
 
 ### Dataset release
 
