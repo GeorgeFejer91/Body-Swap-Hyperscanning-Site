@@ -1,4 +1,8 @@
 * text=auto eol=lf
 
+# These public downloads retain the exact bytes in the release manifest.
+/docs/catalog/tables/** -text !eol
+/docs/assets/study/replay-library/coverage.csv -text !eol
+
 # The generated browser bundle embeds upstream GLSL source.
 /docs/assets/study/preview.js linguist-generated=true -whitespace
