@@ -19,6 +19,7 @@ TABLES = {
     "captures": ("Capture groups", "Recording groups and session evidence by dyad."),
     "questionnaire-ratings": ("Questionnaire ratings", "Observed values, historical estimates, exclusions, and exact trial links."),
     "questionnaire-source-links": ("Questionnaire source links", "Original prompt windows, matching workbook records, and conflicting labels."),
+    "unity-label-corrections": ("Unity label corrections", "Recorded and reviewed phase and role labels, linked by log checksum and CSV record."),
     "questionnaire-codebook": ("Questionnaire codebook", "Item definitions and recorded scales."),
     "additional-unity-ratings": ("Additional Unity ratings", "Original logged responses with separate trial-link status."),
     "xdf-streams": ("XDF streams", "Stream IDs, acquisition metadata, wearer evidence, and complete sample counts."),
@@ -109,7 +110,8 @@ def main():
     tables, descriptors = {}, []
     for key, (title, description) in TABLES.items():
         name = f"{key}.csv"
-        if key in {"trial-eeg-windows", "questionnaire-source-links", "cardiac-stream-evidence"} and name not in checksums:
+        if key in {"trial-eeg-windows", "questionnaire-source-links", "cardiac-stream-evidence",
+                   "unity-label-corrections"} and name not in checksums:
             continue
         target = files / name
         copy_checked(args.payload / name, target, checksums[name])
