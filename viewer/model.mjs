@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { patchPoints, plugAngle } from './patch.mjs';
+import { patchGeometry, plugAngle } from './patch.mjs';
 
 const vector = values => new T.Vector3(...values);
 const up = new T.Vector3(0, 1, 0);
@@ -509,18 +509,25 @@ function makeHeadset(head, label) {
   oval(hmd, 'Front-facing camera surround', [0, .012, .145], [.009, .0085, .0024], sensorRim);
   oval(hmd, 'Integrated VIVE camera lens', [0, .012, .147], [.0043, .0043, .0021], blueGlass);
   const external = group(hmd, label + '_External_Camera', [0, .043, .151]);
-  group(external, label + '_Camera_Cable_Exit', [.027, .007, .019]);
   external.userData = { purpose: "Separate eye-level video camera; feed goes to the other station in the swap configuration" };
+  const insulation = cameraInsulation[label];
+  const cableSide = label === 'A' ? -1 : 1;
   const housing = material('External camera graphite housing', '#272d31', .57);
-  const cameraTape = material('Red camera mount tape', '#9e4439', .92);
   box(external, 'Camera mount centered on visor', [0, -.006, .001], [.054, .031, .010], .004, housing);
+  box(external, 'Camera housing outline', [0, .007, .031], [.058, .049, .008], .004, insulation);
   box(external, 'Forward-facing external video camera', [0, .007, .019], [.043, .035, .034], .006, shell);
   cylinder(external, 'Camera outer lens barrel', [0, .007, .034], [0, .007, .043], .013, housing);
-  cylinder(external, 'Optical lens trim', [0, .007, .042], [0, .007, .044], .010, cameraTape);
+  cylinder(external, 'Optical lens trim', [0, .007, .042], [0, .007, .044], .010, insulation);
   oval(external, 'External video lens', [0, .007, .044], [.0084, .0084, .002], blueGlass);
-  tube(hmd, 'External camera lead across visor and strap', [[.016,.063,.17],[.019,.090,.142],
-    [.017,.129,.072],[.017,.157,.002],[.018,.142,-.066],[.021,.096,-.103],[.006,.030,-.139]],
-    .00265, cable, 34);
+  cylinder(external, 'Camera cable connector', [cableSide * .019,.014,.025],
+    [cableSide * .030,.014,.025], .006, insulation);
+  const rearExit = [cableSide * .025, .042, -.137];
+  group(hmd, label + '_Camera_Cable_Exit', rearExit);
+  tube(hmd, 'External camera lead across visor and strap', [
+    [cableSide * .030,.057,.176], [cableSide * .028,.093,.149],
+    [cableSide * .024,.132,.073], [cableSide * .024,.161,.002],
+    [cableSide * .024,.147,-.066], [cableSide * .025,.104,-.108], rearExit,
+  ], .0055, insulation, 34);
   for (const side of [-1, 1]) {
     const hinge = group(hmd, 'Side strap attachment pivot', [side * .111, .018, .087]);
     oval(hinge, 'Pivot housing', [0, 0, 0], [.010, .022, .017], shell);
@@ -811,9 +818,11 @@ function tripod(parent, name, x, z) {
 }
 
 const videoPatch = [
-  { id: 'A', start: [-.912,.813,-1.067], cross: [.247,.791,-1.404], open: [.192,.822,-1.512], moved: [-.247,.791,-1.404], color: '#30ad65' },
-  { id: 'B', start: [.912,.814,-1.067], cross: [-.247,.793,-1.404], open: [-.192,.801,-1.516], moved: [.247,.793,-1.404], color: '#ed535e' },
+  { id: 'A', start: [-.912,.782,-1.067], cross: [.247,.791,-1.404], open: [.192,.822,-1.512], moved: [-.247,.791,-1.404], color: '#30ad65' },
+  { id: 'B', start: [.912,.782,-1.067], cross: [-.247,.793,-1.404], open: [-.192,.801,-1.516], moved: [.247,.793,-1.404], color: '#ed535e' },
 ];
+const cameraInsulation = Object.fromEntries(videoPatch.map(({ id, color }) =>
+  [id, new T.MeshBasicMaterial({ name: 'Camera ' + id + ' cable', color, toneMapped: false })]));
 
 function reachArm(arm, target) {
   const origin = arm.shoulder.position;
@@ -901,18 +910,19 @@ function makeLab(parent) {
   for (const spec of videoPatch) {
     const side = spec.id === 'A' ? -1 : 1;
     const route = group(lab, 'Camera_' + spec.id + '_Video_Connection');
-    const headEnd = [side * 1.131, 1.224, -.005];
-    const leadSegments = 52;
+    const socket = parent.getObjectByName(spec.id + '_Camera_Cable_Exit');
+    const headEnd = route.worldToLocal(socket.getWorldPosition(new T.Vector3())).toArray();
+    const leadSegments = 64;
     route.userData = { ...spec, headEnd, leadSegments };
-    const insulation = new T.MeshBasicMaterial({ name: 'Camera ' + spec.id + ' cable', color: spec.color });
+    const insulation = cameraInsulation[spec.id];
     tube(route, spec.id + '_Camera_Floor_Lead', [
       headEnd, [side * 1.273, 1.041, -.148],
       [side * 1.303,.527,-.241], [side * 1.291,.02,-.333],
       [side * 1.240,.009,-.634], [side * 1.079,.012,-.991],
-      [side * .929,.026,-1.055], [side * .867,.515,-1.059], spec.start,
+      [side * .929,.026,-1.055], [side * .907,.485,-.970],
+      [side * .912,.740,-.994], [side * .912,.782,-1.023], spec.start,
     ], .011, insulation, leadSegments).castShadow = false;
-    const patch = tube(route, spec.id + '_Patch_Cable', patchPoints(spec.start, spec.cross, side > 0),
-      .011, insulation, 25);
+    const patch = mesh(route, spec.id + '_Patch_Cable', patchGeometry(spec.start, spec.cross, side > 0), insulation);
     patch.castShadow = false;
     const plug = group(route, spec.id + '_Camera_Plug', spec.cross);
     plug.rotation.y = plugAngle(spec.cross);

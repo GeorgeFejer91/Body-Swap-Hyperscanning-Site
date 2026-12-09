@@ -2,7 +2,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { prepare, layout } from '@chenglou/pretext';
-import { patchPoints, plugAngle } from './patch.mjs';
+import { patchGeometry, plugAngle } from './patch.mjs';
 import { decodeReplay } from './replay-format.mjs';
 import replayDyads from './replay-dyads.json' with { type: 'json' };
 import { applyRecordingFrame, captureRestPose, curtainDeploymentAt, describeRoles, recordingFrameAt, prepareRecording, restoreRestPose } from './recording.mjs';
@@ -129,7 +129,7 @@ async function start() {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const gltf = await new GLTFLoader().loadAsync(new URL('./setup.glb?v=4', import.meta.url).href);
+  const gltf = await new GLTFLoader().loadAsync(new URL('./setup.glb?v=5', import.meta.url).href);
   const model = gltf.scene;
   // Small repeated headset parts and curtain links follow their existing parent.
   // Batch their draws without combining any articulated body joints.
@@ -278,7 +278,7 @@ async function start() {
   const presets = {
     setup: { focus: [0, .93, -.62], eye: [.66, 3.48, 4.75], width: 3.52, height: 2.35,
       description: 'Participants face each other in front of the equipment table and computers' },
-    bench: { focus: [0, .85, -1.62], eye: [1.28, 2.71, -3.58], width: 2.96, height: 1.35,
+    bench: { focus: [0, .88, -1.38], eye: [.35, 2.65, -.08], width: 2.96, height: 1.35,
       description: 'Seated researcher manually switching the camera leads at the control desk' },
   };
 
@@ -301,7 +301,10 @@ async function start() {
 
   function render() {
     if (lab.visible) followCameraLeads();
+    // Keep the curtain roller out of the desk close-up.
+    divider.visible = view !== 'bench';
     renderer.render(scene, camera);
+    divider.visible = true;
     if (view === 'bench') {
       for (const {label, anchor} of machineLabels) {
         labelPosition.copy(anchor).project(camera);
@@ -508,11 +511,8 @@ async function start() {
     const state = videoPatch.value;
     for (const { spec, cable, plug } of cameraSources) {
       const end = spec[state];
-      const curve = new T.CatmullRomCurve3(
-        patchPoints(spec.start, end, spec.id === 'B').map(point => new T.Vector3(...point)));
-
       cable.geometry.dispose();
-      cable.geometry = new T.TubeGeometry(curve, 25, .011, 6);
+      cable.geometry = patchGeometry(spec.start, end, spec.id === 'B');
       plug.position.set(...end);
       plug.rotation.y = plugAngle(end);
     }
