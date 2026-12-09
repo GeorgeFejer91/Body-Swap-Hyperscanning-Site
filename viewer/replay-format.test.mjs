@@ -71,3 +71,22 @@ test('binary replay rejects incomplete data and components outside the export pr
   invalid.tracks[0].values[0][0] = .0000001;
   assert.throws(() => encodeReplay(invalid), /precision/);
 });
+
+test('display samples blend on the source clock and keep a valid pose until the next sample is missing', () => {
+  const packed = prepareRecording(decodeReplay(encodeReplay(clip)), model());
+  captureRestPose(packed);
+  const position = packed.bindings.find(binding => binding.node.name === 'A_BodyRoot').node.position;
+  const wrist = packed.bindings.find(binding => binding.node.name === 'A_LeftWrist').node.quaternion;
+
+  applyRecordingFrame(packed, times[1] / 2);
+  assert.deepEqual(position.toArray(), [.061728, -.0000005, .02]);
+  const fullWristAngle = 2 * Math.acos(.96);
+  assert.ok(Math.abs(wrist.angleTo(wrist.clone().identity()) - fullWristAngle / 2) < 1e-10);
+
+  applyRecordingFrame(packed, (times[1] + times[2]) / 2);
+  assert.deepEqual(position.toArray(), [.123456, -.000001, .04]);
+  assert.deepEqual(wrist.toArray(), [.28, 0, 0, .96]);
+
+  assert.equal(applyRecordingFrame(packed, times[2]).unavailable, 30);
+  assert.deepEqual(position.toArray(), [0, 0, 0]);
+});

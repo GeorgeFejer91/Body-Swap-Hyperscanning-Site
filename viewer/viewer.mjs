@@ -4,8 +4,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { prepare, layout } from '@chenglou/pretext';
 import { patchGeometry, plugAngle } from './patch.mjs';
 import { decodeReplay } from './replay-format.mjs';
+import { mergeRigidMeshes } from './rigid-meshes.mjs';
 import replayDyads from './replay-dyads.json' with { type: 'json' };
-import { applyRecordingFrame, captureRestPose, curtainDeploymentAt, describeRoles, recordingFrameAt, prepareRecording, restoreRestPose } from './recording.mjs';
+import { applyRecordingFrame, captureRestPose, curtainDeploymentAt, describeRoles, isRecordingJoint, prepareRecording, restoreRestPose } from './recording.mjs';
 
 const get = id => document.getElementById(id);
 const stage = get('stage');
@@ -260,6 +261,11 @@ async function start() {
     }
   }
 
+  const batchBoundaries = new Set([lab, divider, curtainFabric, curtainRoll, ...equipment, ...researcherJoints,
+    ...cameraSources.flatMap(({ lead, cable, plug }) => [lead, cable, plug]), ...laptopOutlines.flat(),
+    ...stations.map(seat => model.getObjectByName(`Participant_${seat}`))]);
+  mergeRigidMeshes(model, node => batchBoundaries.has(node) || isRecordingJoint(node.name));
+
   let recording;
   let request;
   let condition;
@@ -270,8 +276,9 @@ async function start() {
   let clockStart;
   let animationRequest;
   let shownTime;
-  let lastRenderedFrame;
-  let shadowFrame = 0;
+  let shadowUpdatedAt = -Infinity;
+  let framesSinceShadow = 0;
+  let curtainDeployment;
   const observedCanvases = [canvas, ...eyePanes.map(pane => pane.canvas)];
   const visibleCanvases = new Set(observedCanvases);
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, .01, 30);
@@ -344,7 +351,12 @@ async function start() {
 
   function renderScene(visibleOnly = false) {
     if (!visibleOnly || visibleCanvases.has(canvas)) {
-      if (!visibleOnly || shadowFrame++ % 4 === 0) renderer.shadowMap.needsUpdate = true;
+      const now = performance.now();
+      if (!visibleOnly || (++framesSinceShadow >= 4 && now - shadowUpdatedAt >= 125)) {
+        renderer.shadowMap.needsUpdate = true;
+        shadowUpdatedAt = now;
+        framesSinceShadow = 0;
+      }
       render();
     }
     renderEyes(visibleOnly);
@@ -412,16 +424,12 @@ async function start() {
   function showFrame(seconds, exact = false) {
     time = seconds;
     showTime(exact);
+    if (!exact && !visibleCanvases.size) return;
+    // Sample at the display frame's elapsed time using the recorded source clock.
     const sourceTime = recording.start + time;
-    const frame = recordingFrameAt(recording.times, sourceTime);
-    if (!exact && lastRenderedFrame === frame) return;
-    lastRenderedFrame = frame;
-    // Playback follows the recorded frame clock. Scrubs and trial boundaries
-    // can land between samples and still use the continuous pose.
-    const poseTime = exact ? sourceTime : Math.max(recording.start, recording.times[frame]);
-    applyRecordingFrame(recording, poseTime, frame);
+    applyRecordingFrame(recording, sourceTime);
     if (recording.curtainKeyframes) {
-      showCurtain(curtainDeploymentAt(recording.curtainKeyframes, poseTime));
+      showCurtain(curtainDeploymentAt(recording.curtainKeyframes, sourceTime));
     }
     renderScene(!exact);
   }
@@ -495,6 +503,8 @@ async function start() {
   }
 
   function showCurtain(deployment) {
+    if (curtainDeployment === deployment) return;
+    curtainDeployment = deployment;
     const deployed = deployment > 0;
     curtainFabric.visible = deployed;
     if (curtainRoll) {

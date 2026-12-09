@@ -7,6 +7,10 @@ const conditions = new Set(['control', 'swap-open', 'swap']);
 const roles = new Set(['a', 'b', 'joint', null]);
 const videoTimePrecision = .000001;
 
+export function isRecordingJoint(name) {
+  return rootJoint.test(name) || rotationJoint.test(name);
+}
+
 export function prepareRecording(data, model) {
   const { times, tracks } = data ?? {};
   const packed = data?.version === 2;
@@ -118,18 +122,20 @@ export function applyRecordingFrame(recording, time, lo = recordingFrameAt(recor
   const counts = { estimated: 0, interpolated: 0, unavailable: 0 };
   for (const { node, property, position, width, rest, values, quality, second } of bindings) {
     const change = node[property];
-    if (!quality[lo] || (fraction && (!quality[next] || times[next] - times[lo] > .20))) {
+    if (!quality[lo] || (fraction && times[next] - times[lo] > .20)) {
       change.copy(rest);
       counts.unavailable++;
       continue;
     }
     change.fromArray(values, lo * width);
-    if (fraction) {
+    // A missing next sample takes effect at its own timestamp.
+    const blend = fraction > 0 && quality[next] > 0;
+    if (blend) {
       second.fromArray(values, next * width);
       if (position) change.lerp(second, fraction);
       else change.slerp(second, fraction);
     }
-    const status = fraction && quality[next] === 2 ? 2 : quality[lo];
+    const status = blend && quality[next] === 2 ? 2 : quality[lo];
     counts[poseQualities[status]]++;
   }
   return counts;

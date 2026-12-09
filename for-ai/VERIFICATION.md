@@ -60,14 +60,19 @@ in the same browser and on the same display at normal speed. Align the trial
 boundaries to the original presentation timestamps. Review both avatars through
 stillness, movement onsets, fast motion, stops, and occlusions. The replay
 passes when both avatars look at least as smooth as their source movements
-throughout the take, with no visible added shake, stepping, freezes, or lag.
-Check that the replay preserves deliberate quick movements, their timing,
-and the participants' relative timing.
+throughout the take, with zero visible added jitter, stepping, freezes, or
+lag. During source stillness, check the head, torso, hands, and feet for
+unwanted movement. During action, check for brief reversals and abrupt
+pose jumps. Verify deliberate quick movements, their timing, and the
+participants' relative timing against the source.
 
 Record the replay build, source interval, browser and display, and any failing
 timestamps. Compare source frame timing, browser render cadence, and adjacent
-pose samples when diagnosing a discrepancy. Keep unverified intervals open.
-Timing measurements and isolated screenshots are diagnostic evidence.
+pose samples when diagnosing a discrepancy. Run
+`node viewer/audit-replay-jitter.mjs` to locate large one-frame reversals in
+the packed clips and review those moments against the footage. Keep
+unverified intervals open. Timing measurements and isolated screenshots
+are diagnostic evidence.
 
 ## Gate 4: publication
 

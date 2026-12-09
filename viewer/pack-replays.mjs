@@ -15,22 +15,32 @@ async function readJson(path) {
 }
 
 function repairReviewedPoses(source, repair, key, first, last) {
-  const { replay, seats } = repair;
+  const { replay, seats = {}, joints = [] } = repair;
   const { times, tracks } = source;
   const invalidRepair = () => new Error(`The reviewed pose repair does not match ${key}.`);
   if (replay !== key) throw invalidRepair();
-  for (const [seat, spans] of Object.entries(seats)) {
+
+  const groups = Object.entries(seats).map(([seat, spans]) => {
     if (seat !== 'A' && seat !== 'B') throw invalidRepair();
-    const seatTracks = tracks.filter(({ name }) => name.startsWith(seat + '_'));
+    return { names: tracks.filter(({ name }) => name.startsWith(seat + '_')).map(({ name }) => name), spans };
+  });
+  const claimed = new Set();
+  for (const { names, spans } of [...groups, ...joints]) {
+    const groupTracks = names.map(name => {
+      const track = tracks.find(track => track.name === name);
+      if (!track || claimed.has(name)) throw invalidRepair();
+      claimed.add(name);
+      return track;
+    });
     let previousEnd = first - 1;
     for (const [from, to] of spans) {
       const before = from - 1;
       const after = to + 1;
       const duration = times[after] - times[before];
       if (!Number.isInteger(from) || !Number.isInteger(to) || from > to ||
-          from <= previousEnd + 1 || after > last || !(duration > 0 && duration <= .20)) throw invalidRepair();
+          from <= previousEnd + 1 || after > last || !(duration > 0 && duration <= .55)) throw invalidRepair();
       previousEnd = to;
-      for (const { property, quality, values } of seatTracks) {
+      for (const { property, quality, values } of groupTracks) {
         if (!values[before] || !values[after]) continue;
         const Transform = property === 'position' ? Vector3 : Quaternion;
         const left = new Transform().fromArray(values[before]);
