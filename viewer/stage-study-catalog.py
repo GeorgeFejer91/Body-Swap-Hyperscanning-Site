@@ -31,6 +31,7 @@ TABLES = {
     "historical-intervals": ("Historical intervals", "Archived trigger-table variants and original marker links."),
     "replay-coverage": ("Replay coverage", "Preview disposition for every planned trial."),
     "replay-files": ("Replay file index", "Portable replay paths, source checksums, and excerpts or interrupted attempts."),
+    "replay-clocks": ("Replay clocks", "Original camera offsets, playback endpoints, and condition timing for each replay."),
     "source-inventory": ("Source inventory", "Original assets and historical variants referenced by checksum."),
 }
 WINDOW_STATUS = {
@@ -111,7 +112,7 @@ def main():
     for key, (title, description) in TABLES.items():
         name = f"{key}.csv"
         if key in {"trial-eeg-windows", "questionnaire-source-links", "cardiac-stream-evidence",
-                   "unity-label-corrections"} and name not in checksums:
+                   "unity-label-corrections", "replay-clocks"} and name not in checksums:
             continue
         target = files / name
         copy_checked(args.payload / name, target, checksums[name])
