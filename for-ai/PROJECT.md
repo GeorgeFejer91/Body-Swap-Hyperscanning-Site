@@ -88,10 +88,16 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   comparisons live in the analysis repository's private control-follower
   review. In the 025–026 open-curtain swap replay, source fits cover seat
   A's opening left-arm hold through 12.99 s and paired arm gestures at
-  49.01–62.94 s and 73.01–94.01 s. The catalogue viewer applies the fitted
-  motion on the matching original frames. The original catalogue clock and
-  EEG remain available. All nine packed clips retain their 43,964
-  presentation timestamps.
+  49.01–62.94 s and 73.01–94.01 s. The same source review follows seat A's
+  left and right shoes from the end of the opening leg exchange through
+  151.97 s. The fit keeps stationary shoes planted and retains the left toe
+  lift near 78 s and the right-foot slide near 105 s. Seat A's knees
+  still inherit motion from fluctuations in seat A's recorded hip position
+  during this interval. The source and comparison evidence is in the
+  analysis repository's private 025–026 shoe-contact review. The catalogue
+  viewer applies the fitted motion on the matching original frames. The
+  original catalogue clock and EEG remain available. All nine packed clips
+  retain their 43,964 presentation timestamps.
 - [ ] Retarget each participant's motion to the corresponding existing avatar
   and play each take in the browser with the original timing, relative
   positions, and leader, follower, or joint-action roles.
