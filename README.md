@@ -6,7 +6,7 @@ This repository hosts the public project website and future data releases for th
 - [Data releases](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases)
 - [Project context for AI agents](for-ai/README.md)
 
-The website is served from `docs/` on `main`. The interactive homepage shows the lab setup and one de-identified recorded avatar replay for each of the nine study configurations. Finished, approved datasets will be listed on the website with their access and reuse terms.
+The website is served from `docs/` on `main`. The interactive homepage shows the lab setup and one recorded avatar replay for each of the nine study configurations. Finished, approved datasets will be listed on the website with their access and reuse terms.
 
 To regenerate the model and the browser bundle after editing `viewer/`, run:
 

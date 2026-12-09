@@ -1,9 +1,9 @@
 {
-  "1": ["swap-open-a"],
-  "2": ["control-a", "control-joint"],
-  "3": ["control-b"],
-  "4": ["swap-a", "swap-b"],
-  "5": ["swap-joint"],
-  "6": ["swap-open-b"],
-  "7": ["swap-open-joint"]
+  "1": {"participants": {"A": "026", "B": "025"}, "takes": ["swap-open-a"]},
+  "2": {"participants": {"A": "066", "B": "065"}, "takes": ["control-a", "control-joint"]},
+  "3": {"participants": {"A": "096", "B": "095"}, "takes": ["control-b"]},
+  "4": {"participants": {"A": "076", "B": "075"}, "takes": ["swap-a", "swap-b"]},
+  "5": {"participants": {"A": "030", "B": "029"}, "takes": ["swap-joint"]},
+  "6": {"participants": {"A": "058", "B": "057"}, "takes": ["swap-open-b"]},
+  "7": {"participants": {"A": "010", "B": "009"}, "takes": ["swap-open-joint"]}
 }

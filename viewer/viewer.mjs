@@ -23,6 +23,14 @@ const timeline = get('movement-time');
 const timeDisplay = get('time-display');
 const replayStatus = get('replay-status');
 const textMeasures = [...document.querySelectorAll('[data-fit]')];
+const participantViewTitles = document.querySelectorAll('[data-participant-seat]');
+
+function updateParticipantViewTitles() {
+  const { participants } = replayDyads[dyad.value];
+  for (const title of participantViewTitles) {
+    title.textContent = `Participant ${participants[title.dataset.participantSeat]}’s view`;
+  }
+}
 
 function sizeLabels() {
   if (typeof Intl.Segmenter !== 'function') return;
@@ -428,7 +436,7 @@ async function start() {
   }
 
   async function loadRecording(index, playWhenReady = false) {
-    const key = replayDyads[dyad.value][index];
+    const key = replayDyads[dyad.value].takes[index];
     const separator = key.lastIndexOf('-');
     const selectedCondition = key.slice(0, separator);
     const selectedRole = key.slice(separator + 1);
@@ -557,7 +565,7 @@ async function start() {
     showFrame(position, ended);
     if (!ended) {
       animationRequest = requestAnimationFrame(advance);
-    } else if (takeIndex + 1 < replayDyads[dyad.value].length) {
+    } else if (takeIndex + 1 < replayDyads[dyad.value].takes.length) {
       void loadRecording(takeIndex + 1, true);
     } else {
       setPlaying(false);
@@ -649,6 +657,8 @@ async function start() {
 }
 
 dyad.replaceChildren(...Object.keys(replayDyads).map(number => new Option(number, number)));
+updateParticipantViewTitles();
+dyad.addEventListener('change', updateParticipantViewTitles);
 sceneMessage.textContent = 'Loading the 3D model…';
 start().catch(error => {
   canvas.tabIndex = -1;

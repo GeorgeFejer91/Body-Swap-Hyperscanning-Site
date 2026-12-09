@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./assets/study/preview.css?v=4">
   <link rel="preload" href="./assets/study/setup.glb?v=5" as="fetch" crossorigin>
   <link rel="preload" href="./assets/study/replays/swap-open-a.bin.gz" as="fetch" crossorigin fetchpriority="low">
-  <script type="module" src="./assets/study/preview.js?v=6"></script>
+  <script type="module" src="./assets/study/preview.js?v=7"></script>
 </head>
 <body>
   <main>
@@ -19,7 +19,7 @@
 
     <section aria-labelledby="preview-title" class="preview">
       <h2 id="preview-title">3D setup and movement mapping</h2>
-      <p>Explore the lab and replay de-identified avatar movements from each numbered dyad.</p>
+      <p>Explore the lab and replay recorded avatar movements from each numbered dyad.</p>
 
       <fieldset id="controls" disabled aria-labelledby="preview-title">
         <div class="field dyad-picker">
@@ -63,7 +63,7 @@
 
           <figure class="pov pov-a a">
             <figcaption id="pov-a-title">
-              <span class="identity pov-title" data-fit>A’s view</span>
+              <span class="identity pov-title" data-participant-seat="A" data-fit>Participant 026’s view</span>
               <span class="view-source" id="pov-a-source" data-fit>Camera B feed, red sleeves</span>
             </figcaption>
             <div class="pov-window">
@@ -75,7 +75,7 @@
 
           <figure class="pov pov-b b">
             <figcaption id="pov-b-title">
-              <span class="identity pov-title" data-fit>B’s view</span>
+              <span class="identity pov-title" data-participant-seat="B" data-fit>Participant 025’s view</span>
               <span class="view-source" id="pov-b-source" data-fit>Camera A feed, green sleeves</span>
             </figcaption>
             <div class="pov-window">

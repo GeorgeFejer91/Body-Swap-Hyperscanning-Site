@@ -23,7 +23,9 @@ Maintain the [public project website](https://georgefejer91.github.io/Body-Swap-
 - [`viewer/`](../viewer/) owns the representative setup and recorded-motion
   playback. The homepage groups nine approved avatar replays into seven dyads
   using [public display numbers](../viewer/replay-dyads.json). These are assigned
-  for the website. Update the grouping if an approved clip changes source dyad.
+  for the website. First-person panels display the approved original study IDs
+  for the headset wearers in seats A and B. If an approved clip changes source
+  dyad, verify its camera and seat assignments before updating the mapping.
   The toolbar selects a dyad, and playback advances through that dyad’s
   available clips. One shared `setup.glb` supplies the rig and scene. Each trial
   ships a separate compressed motion clip with every retained source timestamp
@@ -35,9 +37,9 @@ Maintain the [public project website](https://georgefejer91.github.io/Body-Swap-
   In the control condition each lead feeds its own laptop. Laptop outlines and
   first-person panels follow the selected routing.
 - The approved website assets contain avatar transforms, relative frame and
-  trial timing, pose availability, and condition and role labels. Keep source
-  media, participant identifiers, EEG and private evidence in the analysis
-  repository. Additional participant-derived material requires release approval.
+  trial timing, pose availability, condition and role labels, and the original
+  study codes for the displayed participants. Keep source media, EEG and private
+  evidence in the analysis repository until approved for publication.
 - The [public repository](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site) owns the website and [release records](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases).
 - The separate analysis repository owns working data, source reconciliation, and analysis. Bring only material approved for public sharing into this repository.
 - Keep agent guidance in `for-ai/` and public deliverables outside it.
