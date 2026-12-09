@@ -33,7 +33,7 @@ const extentLabels = {
 };
 const reviewedReplayPaths = new Map([
   ['control-a', 'replays/control-a.bin.gz?v=4'],
-  ['swap-open-a', 'replays/swap-open-a.bin.gz?v=5'],
+  ['swap-open-a', 'replays/swap-open-a.bin.gz?v=6'],
 ]);
 const sampleEntries = Object.fromEntries(Object.entries(sampleDyads).map(([id, entry]) => {
   const { participants, takes } = entry;
@@ -47,7 +47,7 @@ const reviewedMotion = {
     path: reviewedReplayPaths.get('swap-open-a'),
     referenceSha256: 'e3d632b1fbcaf22d327c7fe846d54df41a0c6db4c4440799561b29a0ffd93d65',
     rigModelSha256: '6a7b1fc02f227c9cc9608205ab403f17e6253853e3bbd89b10fbb647714bb496',
-    firstFrame: 341,
+    firstFrame: 0,
   },
   '065-066/control_follower': {
     path: reviewedReplayPaths.get('control-a'),

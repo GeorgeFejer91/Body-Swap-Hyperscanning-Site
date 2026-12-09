@@ -94,12 +94,15 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   lift near 78 s and the right-foot slide near 105 s. The camera fit also
   follows seat A's torso and both arms at 94.05–152.48 s and
   158.05–167.47 s. Hip contact measurements keep the knees steady
-  throughout those passages while retaining the fitted shoe paths. The
-  analysis repository's private 025–026 reviews hold the source and
-  comparison evidence. The catalogue viewer applies the fitted motion on
-  the matching original frames. The original catalogue clock and EEG
-  remain available. All nine packed clips retain their 43,964 presentation
-  timestamps.
+  throughout those passages while retaining the fitted shoe paths.
+  Seat B's shoe fit covers all 6,207 original camera frames and follows
+  the opening leg exchange and separate foot slides at 107–109 s. The
+  fit removes the 47.50 s shoe jump and carries both contacts through the
+  catalogue lead-in and outro. Hip tracking still moves the knees during
+  several late holds, with the largest between-frame shoe displacement
+  near 169.25 s. The private 025–026 reviews hold the source and browser
+  evidence. The original catalogue clock and EEG remain available. The
+  nine packed trial windows retain their original presentation timestamps.
 - [ ] Retarget each participant's motion to the corresponding existing avatar
   and play each take in the browser with the original timing, relative
   positions, and leader, follower, or joint-action roles.

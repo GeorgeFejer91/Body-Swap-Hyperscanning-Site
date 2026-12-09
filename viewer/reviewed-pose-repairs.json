@@ -47,14 +47,6 @@
       ]
     }
   },
-  "f825d0bbdabcb5f3b534552f0913ddb46d22906503a409d78d1eaca21ffa70c2": {
-    "replay": "swap-open-a",
-    "seats": {
-      "B": [
-        [4973, 4973], [5064, 5064]
-      ]
-    }
-  },
   "97decfddf0ef0b67fe87a85d38be4ae333cc210b8fb4177e4281c258e293b486": {
     "replay": "swap-open-b",
     "seats": {

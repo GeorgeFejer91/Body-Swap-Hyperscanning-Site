@@ -63,9 +63,11 @@ const expected = new Set(['control', 'swap-open', 'swap'].flatMap(condition =>
 const model = makeStudy().world;
 const clips = new Map();
 
-for (const { condition, role, motion, report } of manifest) {
+for (const { condition, role, motion, report, includeSourceContext = false } of manifest) {
   const key = `${condition}-${role}`;
-  if (!expected.delete(key)) throw new Error('Invalid or duplicate replay selection.');
+  if (!expected.delete(key) || typeof includeSourceContext !== 'boolean') {
+    throw new Error('Invalid or duplicate replay selection.');
+  }
   const bytes = await readFile(motion);
   const source = JSON.parse(gunzipSync(bytes));
   const motionSha256 = createHash('sha256').update(bytes).digest('hex');
@@ -82,9 +84,10 @@ for (const { condition, role, motion, report } of manifest) {
     throw new Error(`The checked source clock or participant roles did not match ${key}.`);
   }
 
-  // Retain the adjacent source samples so the exact trial boundaries can be interpolated.
-  const first = Math.max(0, source.times.findIndex(time => time >= conditionStart) - 1);
-  const last = source.times.findIndex(time => time >= conditionEnd);
+  // Keep the full clock when a catalogue repair spans the video lead-in or
+  // outro. The representative player still uses the checked trial boundaries.
+  const first = includeSourceContext ? 0 : Math.max(0, source.times.findIndex(time => time >= conditionStart) - 1);
+  const last = includeSourceContext ? source.times.length - 1 : source.times.findIndex(time => time >= conditionEnd);
   // The comparison footage confirmed these brief pose failures. Bind
   // the repairs to the reviewed export so a replacement take never inherits them.
   const repair = poseRepairs[motionSha256];
