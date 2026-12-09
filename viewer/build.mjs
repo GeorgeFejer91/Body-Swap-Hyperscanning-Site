@@ -25,3 +25,12 @@ await build({
   format: 'esm',
   banner: { js: `/*!\n${licenses.join('\n\n')}\n*/` },
 });
+
+await build({
+  entryPoints: [fileURLToPath(path('catalog.mjs'))],
+  outfile: fileURLToPath(path('../docs/catalog/catalog.js')),
+  bundle: true,
+  minify: true,
+  format: 'esm',
+  banner: { js: `/*!\n${licenses[1]}\n*/` },
+});

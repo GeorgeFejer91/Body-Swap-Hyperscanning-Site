@@ -3,6 +3,7 @@
 This repository hosts the public project website and future data releases for the Body-Swap Hyperscanning Study.
 
 - [Study website](https://georgefejer91.github.io/Body-Swap-Hyperscanning-Site/)
+- [Data catalogue](https://georgefejer91.github.io/Body-Swap-Hyperscanning-Site/catalog/)
 - [Data releases](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases)
 - [Project context for AI agents](for-ai/README.md)
 
@@ -16,6 +17,15 @@ npm run build --prefix viewer
 ```
 
 Serve `docs/` over HTTP to preview the homepage locally.
+
+Build the public data catalogue from the sealed study payload and its verified archive index:
+
+```sh
+python3 viewer/stage-study-catalog.py /path/to/analysis/payload /path/to/analysis/downloads
+node viewer/check-study-catalog.mjs http://127.0.0.1:8000/ /path/to/chrome
+```
+
+The catalogue serves CSV tables and a JSON trial index. The publication record in `docs/catalog/published-downloads.json` enables links once the replay deployment and download assets are ready.
 
 To regenerate the approved replay assets, pass a local JSON manifest to
 `node viewer/pack-replays.mjs /path/to/manifest.json`. Use one entry per

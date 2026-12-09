@@ -76,10 +76,11 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   to matching exports. The review repaired 104 brief pose failures across
   eight clips and reconstructed both of seat A's legs in `control-a` from
   measured shoe holds and transitions. All nine clips retain their 43,964
-  presentation timestamps. The next source pass should review seat B's
-  right ankle around 77–86 s and the remaining abrupt wrist motion in
-  `control-a`. The fitted take and matched camera evidence live in the
-  analysis repository's private control-follower foot review.
+  presentation timestamps. Source frames confirm seat B holds both shoes
+  steady from 76–88 s. Reconstruct that hold and its entry and exit, then
+  review the remaining abrupt wrist motion in `control-a`. The fitted take
+  and matched camera evidence live in the analysis repository's private
+  control-follower foot review.
 - [ ] Retarget each participant's motion to the corresponding existing avatar
   and play each take in the browser with the original timing, relative
   positions, and leader, follower, or joint-action roles.

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse the trials, participant data, signals, and recorded movement from the Body-Swap Hyperscanning Study.">
+  <title>Data catalogue · Body-Swap Hyperscanning Study</title>
+  <link rel="stylesheet" href="../assets/study/preview.css?v=7">
+  <link rel="stylesheet" href="./catalog.css">
+  <script type="module" src="./catalog.js"></script>
+</head>
+<body>
+  <main class="catalog">
+    <header>
+      <a href="../">Body-Swap Hyperscanning Study</a>
+      <h1>Data catalogue</h1>
+      <p>96 participants, 48 dyads and 432 planned trials. Study IDs and trial keys connect the annotations, signals, ratings and replays.</p>
+    </header>
+    <nav aria-label="Catalogue sections">
+      <a href="#trials">Browse trials</a>
+      <a href="#tables">Analysis tables</a>
+      <a href="#downloads">Signal and replay archives</a>
+    </nav>
+    <section id="trials" aria-labelledby="trials-title">
+      <h2 id="trials-title">Browse trials</h2>
+      <div class="catalog-filters">
+        <div class="field">
+          <label for="dyad-filter" data-fit>Participant dyad</label>
+          <select id="dyad-filter" disabled><option value="">All dyads</option></select>
+        </div>
+        <div class="field">
+          <label for="view-filter" data-fit>Viewing condition</label>
+          <select id="view-filter" disabled>
+            <option value="">All conditions</option>
+            <option value="control">Control</option>
+            <option value="1pp">First-person swap</option>
+            <option value="3pp">Third-person swap</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="preview-filter" data-fit>Replay coverage</label>
+          <select id="preview-filter" disabled>
+            <option value="">All planned trials</option>
+            <option value="available">With a qualified replay</option>
+            <option value="unavailable">Without a qualified replay</option>
+          </select>
+        </div>
+      </div>
+      <p id="trial-count" class="view-help" role="status" data-fit>Loading trial coverage…</p>
+      <ul class="catalog-rows" id="trial-rows"></ul>
+    </section>
+    <section id="tables" aria-labelledby="tables-title">
+      <h2 id="tables-title">Analysis tables</h2>
+      <p class="catalog-links">
+        <a href="./tables/analysis-guide.md" download>Analysis guide</a>
+        <a href="./catalog.json" download>Catalogue JSON</a>
+        <a href="./tables/trials.csv" download>Trials CSV</a>
+        <a href="./tables/SHA256SUMS.txt" download>Payload checksums</a>
+      </p>
+      <p>Import study IDs and trial keys as text to preserve leading zeroes. Follow the clock and evidence columns when joining modalities.</p>
+      <ul class="catalog-rows" id="table-rows"></ul>
+      <noscript><p>Download the <a href="./tables/trials.csv">trial table</a> and <a href="./tables/replay-coverage.csv">replay coverage</a> directly.</p></noscript>
+    </section>
+    <section id="downloads" aria-labelledby="downloads-title">
+      <h2 id="downloads-title">Signal and replay archives</h2>
+      <p>Signal volumes contain NumPy NPZ arrays. Replay files contain timestamped pose estimates and matched Cz previews where available. The file map identifies the archive containing each payload file.</p>
+      <p class="catalog-links">
+        <a href="./tables/download-assets.csv" download>Archive sizes and SHA-256</a>
+        <a href="./tables/download-file-map.csv" download>Payload-to-archive map</a>
+      </p>
+      <p id="archive-status" role="status" class="view-help" data-fit>Checking archive availability…</p>
+      <ul class="catalog-rows" id="archive-rows"></ul>
+    </section>
+  </main>
+</body>
+</html>
