@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore the experimental setup and recorded avatar motion of the Body-Swap Hyperscanning Study.">
   <title>Body-Swap Hyperscanning Study</title>
-  <link rel="stylesheet" href="./assets/study/preview.css?v=5">
+  <link rel="stylesheet" href="./assets/study/preview.css?v=6">
   <link rel="preload" href="./assets/study/setup.glb?v=5" as="fetch" crossorigin>
-  <link rel="preload" href="./assets/study/replays/swap-open-a.bin.gz" as="fetch" crossorigin fetchpriority="low">
+  <link rel="preload" href="./assets/study/replays/swap-open-a.bin.gz?v=2" as="fetch" crossorigin fetchpriority="low">
   <script type="module" src="./assets/study/preview.js?v=9"></script>
 </head>
 <body>
@@ -32,18 +32,18 @@
         <div class="views">
           <figure class="overview">
             <div class="role-assignment" id="role-assignment" role="group" aria-label="Participant roles">
-              <div class="participant-role a">
-                <span class="identity" data-fit>Participant A</span>
-                <span class="role" id="role-a" data-fit>Leader</span>
-              </div>
               <div class="participant-role b">
                 <span class="identity" data-fit>Participant B</span>
                 <span class="role" id="role-b" data-fit>Follower</span>
               </div>
+              <div class="participant-role a">
+                <span class="identity" data-fit>Participant A</span>
+                <span class="role" id="role-a" data-fit>Leader</span>
+              </div>
             </div>
             <div id="stage">
               <canvas id="scene" tabindex="0" aria-label="Interactive 3D view of the study setup" aria-describedby="instructions patch-help">
-                Two seated participants face each other across a roller curtain. A workbench behind them holds the EEG laptops, Vive laptops, and desktop computer.
+                Two seated participants face each other across a roller curtain. A nearby workbench holds the EEG laptops, Vive laptops, and desktop computer.
               </canvas>
               <div id="machine-labels" aria-hidden="true">
                 <span data-node="EEG_Laptop_A" data-fit>EEG A</span>
@@ -52,23 +52,11 @@
                 <span data-node="VIVE_Laptop_B" data-fit>Vive B</span>
                 <span data-node="EEG_Laptop_B" data-fit>EEG B</span>
               </div>
-              <img id="scene-poster" src="./assets/study/setup-preview.png?v=4" width="718" height="472" alt="Two seated avatars with headsets in front of the control desk. The red and green camera leads cross in front of the desktop monitor.">
+              <img id="scene-poster" src="./assets/study/setup-preview.png?v=5" width="718" height="474" alt="Two seated avatars with headsets face each other. Participant B sits on the left and participant A sits on the right.">
               <p id="scene-message" role="status">Still view of the study setup.</p>
             </div>
             <span id="patch-help" hidden>Camera B (red) feeds Vive A. Camera A (green) feeds Vive B.</span>
             <span id="instructions" hidden>Drag or use the arrow keys to rotate. Scroll, pinch, or use + and − to zoom.</span>
-          </figure>
-
-          <figure class="pov pov-a a">
-            <figcaption id="pov-a-title">
-              <span class="identity pov-title" data-participant-seat="A" data-fit>Participant 026’s view</span>
-              <span class="view-source" id="pov-a-source" data-fit>Camera B feed, red sleeves</span>
-            </figcaption>
-            <div class="pov-window">
-              <canvas class="pov-image" id="pov-a" width="320" height="284" role="img" aria-labelledby="pov-a-title" aria-describedby="pov-a-role"></canvas>
-              <p class="pov-no-signal" hidden>No video signal</p>
-            </div>
-            <p class="pov-role" id="pov-a-role" data-fit>Participant A · Leader</p>
           </figure>
 
           <figure class="pov pov-b b">
@@ -81,6 +69,18 @@
               <p class="pov-no-signal" hidden>No video signal</p>
             </div>
             <p class="pov-role" id="pov-b-role" data-fit>Participant B · Follower</p>
+          </figure>
+
+          <figure class="pov pov-a a">
+            <figcaption id="pov-a-title">
+              <span class="identity pov-title" data-participant-seat="A" data-fit>Participant 026’s view</span>
+              <span class="view-source" id="pov-a-source" data-fit>Camera B feed, red sleeves</span>
+            </figcaption>
+            <div class="pov-window">
+              <canvas class="pov-image" id="pov-a" width="320" height="284" role="img" aria-labelledby="pov-a-title" aria-describedby="pov-a-role"></canvas>
+              <p class="pov-no-signal" hidden>No video signal</p>
+            </div>
+            <p class="pov-role" id="pov-a-role" data-fit>Participant A · Leader</p>
           </figure>
         </div>
 
