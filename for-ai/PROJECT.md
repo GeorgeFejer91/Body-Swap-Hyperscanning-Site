@@ -76,12 +76,13 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   to matching exports. The review repaired 104 brief pose failures across
   eight clips and reconstructed both participants' legs in `control-a`
   from measured shoe holds and transitions. In the same replay, the
-  source-based fit covers seat A's left arm at 28.64–42.98 s and seat B's
-  right arm at 81.83–105.00 s. The fitted take and camera comparisons live
-  in the analysis repository's private control-follower review. All nine
-  clips retain their 43,964 presentation timestamps. Review the remaining
-  wrist reversals, starting with seat A near 102.628 s and seat B near
-  38.516 s and 50.308 s.
+  source-based fit covers seat A's left arm at 21.57–42.98 s and
+  78.63–107.24 s, and seat B's right arm at 28.50–64.02 s and
+  81.83–105.00 s. The fitted take and camera comparisons live in the
+  analysis repository's private control-follower review. All nine clips
+  retain their 43,964 presentation timestamps. The next source-reviewed
+  wrist reversals occur in seat A's left arm around 48.7–53.1 s and seat
+  B's left arm near 43.972 s.
 - [ ] Retarget each participant's motion to the corresponding existing avatar
   and play each take in the browser with the original timing, relative
   positions, and leader, follower, or joint-action roles.
