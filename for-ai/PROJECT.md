@@ -89,9 +89,10 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   timing, and movement correspondence for both avatars, including hands, feet,
   and body posture. Apply the [replay smoothness gate](VERIFICATION.md#replay-smoothness)
   to the nine existing replays and every additional take. The browser now
-  samples at display time and draws rigid meshes in batches. The paired
-  desktop test still missed source frames. Finish the pose review and frame
-  pacing checks before marking a replay verified.
+  samples at display time and batches rigid meshes across compatible
+  materials. Paired Chromium tests kept the checked interval synchronized
+  and still missed display frames. Finish the pose review and frame pacing
+  checks before marking a replay verified.
 
 ### Dataset release
 
