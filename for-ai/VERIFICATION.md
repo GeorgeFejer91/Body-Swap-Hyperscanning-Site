@@ -41,8 +41,10 @@ Before implementation, name:
 ## Gate 2: focused change
 
 - Check the front matter and links in the changed Markdown and run `git diff --check`.
-- Review the intended public tree before pushing. For a dataset release, verify
-  the approved files, release documentation, access terms, and access links.
+- Review the intended public tree before pushing. For study data, verify that
+  public file contents, filenames, metadata, and documentation exclude
+  participants’ original names under the [data release policy](PROJECT.md#data-release-policy).
+  For a dataset release, also verify the package, access terms, and access links.
 
 ## Gate 3: local integration readiness
 

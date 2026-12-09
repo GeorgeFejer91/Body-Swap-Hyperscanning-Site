@@ -15,7 +15,15 @@ labels and role assignments to identify each take.
 
 ## Website mission
 
-Maintain the [public project website](https://georgefejer91.github.io/Body-Swap-Hyperscanning-Site/) and publish finished, approved data releases for the Body-Swap Hyperscanning Study. The site gives researchers and other visitors a study overview, an interactive 3D setup and movement preview, release documentation, and access information.
+Maintain the [public project website](https://georgefejer91.github.io/Body-Swap-Hyperscanning-Site/) and publish finished data releases for the Body-Swap Hyperscanning Study. The site gives researchers and other visitors a study overview, an interactive 3D setup and movement preview, release documentation, and access information.
+
+## Data release policy
+
+The project permits public release of all study data except participants’
+original names. This includes source recordings, EEG, derived data, and original
+study IDs. Remove participants’ original names wherever they occur in material
+prepared for public release. The [authority order](README.md#authority-order)
+and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each release.
 
 ## Ownership
 
@@ -38,10 +46,11 @@ Maintain the [public project website](https://georgefejer91.github.io/Body-Swap-
   first-person panels follow the selected routing.
 - The approved website assets contain avatar transforms, relative frame and
   trial timing, pose availability, condition and role labels, and the original
-  study codes for the displayed participants. Keep source media, EEG and private
-  evidence in the analysis repository until approved for publication.
+  study codes for the displayed participants.
 - The [public repository](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site) owns the website and [release records](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases).
-- The separate analysis repository owns working data, source reconciliation, and analysis. Bring only material approved for public sharing into this repository.
+- The separate analysis repository owns working data, source reconciliation,
+  and analysis. Bring material prepared for publication under the [data release
+  policy](#data-release-policy) into this repository.
 - Keep agent guidance in `for-ai/` and public deliverables outside it.
 
 ## Active checklist
@@ -69,7 +78,10 @@ Maintain the [public project website](https://georgefejer91.github.io/Body-Swap-
 
 ### Dataset release
 
-- [ ] Prepare the first finished dataset for release. Confirm its public scope, access and reuse terms, documentation, and file hosting.
-- [ ] Publish the approved release and link it from the website. Verify the public release page and every access link.
+- [ ] Prepare the first finished dataset for release. Verify that it excludes
+  participants’ original names and confirm access and reuse terms,
+  documentation, and file hosting.
+- [ ] Publish the finished release and link it from the website. Verify the
+  public release page and every access link.
 
 Use the [GitHub Pages deployment history](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/deployments) and [verification gates](VERIFICATION.md) to check the current site.

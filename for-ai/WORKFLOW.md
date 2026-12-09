@@ -49,9 +49,9 @@ require explicit authorization before destructive resets or worktree removal.
   require it. A request to keep a change local takes precedence.
 - For a request to push all changes, inspect every worktree and include all
   requested public work, including reviewed uncommitted changes. Every branch
-  on this remote is public. Keep private replay branches, study evidence, and
-  participant-derived material without release approval in the analysis
-  workspace or local worktrees.
+  on this remote is public. Apply the [data release policy](PROJECT.md#data-release-policy)
+  and [release checks](VERIFICATION.md#gate-2-focused-change) before pushing
+  study data from any worktree.
 - Never force-push, rewrite shared history, bypass branch protection, bypass
   secret scanning, or publish known-broken/private material.
 - If credentials, network, CI, conflicts, ownership, or validation block
