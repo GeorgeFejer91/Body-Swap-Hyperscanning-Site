@@ -114,6 +114,12 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   trial end, fell below 0.5 mm per frame. The private closing review holds
   the camera measurements, time-matched comparison frames, and packed
   replay checks.
+  The middle fit fills in seat A's headset from 18.06–150.97 s
+  and follows the seated torso from 18.06–94.01 s. The camera
+  measurements preserve the forward lean, head turn, and return near
+  79–87 s. The fitted hand and shoe positions agree with the prior
+  paths within 3 µm at the original frame times. All 28 previously
+  flagged headset and torso reversals fell below 0.1 mm.
   Seat B's shoe fit covers all 6,207 original camera frames and follows
   the opening leg exchange and separate foot slides at 107–109 s. The
   fit removes the 47.50 s shoe jump and carries both contacts through the
@@ -159,11 +165,12 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   had 95th-percentile render intervals of 83–133 ms. The seat A closing
   review matched 71 original frames per browser version. Its seven
   synchronized 1× passages had 95th-percentile render intervals of
-  100–133 ms. The packed audit flags 28 remaining reversals in 025–026,
-  all on seat A's headset or torso. Review the middle section against
-  source footage and improve browser frame pacing before marking this
-  replay verified. The control follower fit still shows seat B elbow
-  motion near 42.31 s.
+  100–133 ms. The middle review matched 119 original frames per browser
+  version. The packed audit found zero reversals at its 4 cm threshold
+  in 025–026. The seven middle passages at 1× still had 95th-percentile
+  render intervals of 100–133 ms. The replay still needs frame pacing
+  improvements and a full-speed comparison of the complete take. The
+  control follower fit still shows seat B elbow motion near 42.31 s.
 
 ### Dataset release
 
