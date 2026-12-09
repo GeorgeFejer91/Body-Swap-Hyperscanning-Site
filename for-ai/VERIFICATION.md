@@ -44,11 +44,12 @@ Before implementation, name:
 - Review the intended public tree before pushing. For a dataset release, verify
   the approved files, release documentation, access terms, and access links.
 
-## Gate 3: integrated readiness
+## Gate 3: local integration readiness
 
-Confirm GitHub Pages uses `main` and `/docs`, and the build for the intended
-commit succeeded. Fetch the live HTTPS page without authentication and check
-the study heading, release status, and public release link.
+Verify the intended change through its normal local entry point. For viewer
+changes, build the assets, serve `docs/`, and check the affected view or
+interaction in a browser. Confirm GitHub Pages publishes `main:/docs` before
+publishing.
 
 ## Gate 4: publication
 
@@ -58,6 +59,9 @@ the study heading, release status, and public release link.
 4. Create one coherent commit under normal repository policy.
 5. Push without force and without bypassing protection or secret scanning.
 6. Verify the remote commit and required CI/deployment for that exact SHA.
+7. Fetch the live HTTPS page without authentication and check the changed
+   content or asset, the study heading, release status, and public release
+   link.
 
 ## Handoff evidence
 

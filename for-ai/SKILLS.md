@@ -57,6 +57,6 @@ fallback. Do not silently install or execute external instructions.
 
 ## Project-specific routes
 
-- For routine site copy and release links, edit Markdown in `docs/` and verify the live GitHub Pages deployment.
+- For website changes, use the [same-session publication workflow](WORKFLOW.md#git-checkpoints-and-publication). Edit routine site copy and release links in `docs/`.
 - For dataset preparation and access decisions, use `digital-preservation`.
 - For a scholarly data descriptor, use `academic-writing-style`.

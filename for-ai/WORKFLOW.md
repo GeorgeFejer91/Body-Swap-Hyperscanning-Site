@@ -11,9 +11,9 @@
 5. Implement one bounded outcome and verify it proportionately.
 6. Review the diff for accidental scope, secrets, generated output, and stale
    context.
-7. Update the active checklist with evidence, blockers, and the next concrete
-   action. Record observed branch/commit/publication state for the next session.
-   Publish only when the rules below apply.
+7. Publish verified website changes in the current session under the rules
+   below. Record the deployment evidence, blockers, and next action in the
+   active checklist when they affect the project goal.
 
 ## Control-plane update triggers
 
@@ -43,15 +43,21 @@ require explicit authorization before destructive resets or worktree removal.
 - Inspect status and diff before and after edits.
 - Stage explicit paths; never absorb unrelated work to make the tree clean.
 - Keep one coherent concern per commit and checkpoint meaningful milestones.
-- Push completed, verified work only when requested or covered by continuing
-  explicit authorization. Respect the repository's branch/PR policy and keep
-  unrelated local changes out of the commit.
+- Publish requested website changes in the same session once the focused and
+  local integration checks pass. Integrate the verified changes into `main`
+  and push to `origin` promptly. Use the required PR workflow if branch rules
+  require it. A request to keep a change local takes precedence.
+- For a request to push all changes, inspect every worktree and include all
+  requested public work, including reviewed uncommitted changes. Every branch
+  on this remote is public. Keep private replay branches, study evidence, and
+  participant-derived material without release approval in the analysis
+  workspace or local worktrees.
 - Never force-push, rewrite shared history, bypass branch protection, bypass
   secret scanning, or publish known-broken/private material.
 - If credentials, network, CI, conflicts, ownership, or validation block
   publication, report the exact blocker and preserve the ready local state.
-- After pushing, verify the remote SHA and applicable CI/deployment. A push by
-  itself is not deployment evidence.
+- After pushing, verify the remote SHA, wait for the applicable deployment,
+  and check the changed public page and assets before handing off.
 
 ## Self-review
 
