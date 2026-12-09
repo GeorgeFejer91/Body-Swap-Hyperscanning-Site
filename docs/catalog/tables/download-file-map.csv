@@ -20,6 +20,7 @@ study-tables.tar.zst,source-inventory.csv
 study-tables.tar.zst,trial-eeg-windows.csv
 study-tables.tar.zst,trial-participants.csv
 study-tables.tar.zst,trials.csv
+study-tables.tar.zst,unity-label-corrections.csv
 study-tables.tar.zst,xdf-streams.csv
 study-replays-supplement.tar.zst,replays/057-058/1pp_leader.json.gz
 study-replays-supplement.tar.zst,replays/065-066/1pp_freeflow.json.gz

@@ -13,6 +13,7 @@ The analysis tables use original study IDs and portable relative file paths. Tri
 | `trial-participants.csv` | Both study IDs for each trial, seat where known, reviewed role and protocol-derived role candidate, and per-wearer EEG checkpoint checks. |
 | `questionnaire-ratings.csv` | Historical workbook ratings and explicit exclusion or estimate states. Use `observed_rating` for observed work. `planned_trial_id` maps the workbook condition and role to the protocol. `verified_trial_id` requires a reviewed questionnaire block tied to the exact selected interval. |
 | `questionnaire-source-links.csv` | Original Unity block fingerprints, log row numbers, native prompt events, workbook matches, and review disposition. Source clock and workbook label disagreements remain visible. |
+| `unity-label-corrections.csv` | The recorded and reviewed phase and role for each source-backed Unity correction. Join by `source_sha256` and the one-based `source_csv_record`. |
 | `additional-unity-ratings.csv` | Verified original questionnaire recordings outside the main workbook linkage and early Unity evidence with unresolved perspective. Rows without a trial ID carry a recorded result with unverified placement. |
 | `questionnaire-codebook.csv` | Item definitions and scales. `selfOther` uses 0–6. The five other items use 0–1. |
 | `historical-intervals.csv` | Preserved event-table variants and original marker links. Some rows describe alternative labels, repeats, and rest starts. |
@@ -25,6 +26,8 @@ The analysis tables use original study IDs and portable relative file paths. Tri
 | `source-inventory.csv` | Source checksums and bytes. Use checksums to associate archive assets and their versions. Release derivatives have independent checksums. |
 
 `pose_motion_status` in `trials.csv` records the pose evidence available to the movement-order audit. Use `replay-coverage.csv` for current playback availability, including replays with unavailable opening frames. Use `assigned_role` for source-verified participant roles and `protocol_role_candidate` for the expected study assignment.
+
+The Unity corrections preserve the logger's phase and role vocabulary. `verified_trial_id` is filled when the correction refers to the native interval selected for a planned trial. An empty trial ID retains a correction on its reviewed historical interval. Use `native_interval_id` and `event_table_sha256` to find that event-table record in `historical-intervals.csv`.
 
 In `replay-coverage.csv`, `staged_public_preview` is the release path of the qualified replay for the planned trial. An empty path means no replay qualified for that trial. `local_browser_evidence` preserves the upstream EEG preview review status. Use `staged_extent` and `staged_eeg_views_with_trace` for the extent and EEG coverage of the published replay.
 
