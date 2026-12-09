@@ -410,7 +410,7 @@ trial_id,staged_public_preview,original_camera_catalogued,local_browser_evidence
 091-092/1pp_leader,replays/091-092/1pp_leader.json.gz,True,full condition,5685c1c8413b1552d330fdf8957ba22cd51754b472ba2027743f3547dbe921ee,a84df415297404:keyboard5:123:125,False,0,True,7,full_trial,2,
 091-092/1pp_follower,replays/091-092/1pp_follower.json.gz,True,full condition,5685c1c8413b1552d330fdf8957ba22cd51754b472ba2027743f3547dbe921ee,a84df415297404:keyboard5:139:141,False,0,True,7,full_trial,2,
 091-092/1pp_freeflow,replays/091-092/1pp_freeflow.json.gz,True,full condition,5685c1c8413b1552d330fdf8957ba22cd51754b472ba2027743f3547dbe921ee,a84df415297404:keyboard5:131:133,False,0,True,7,full_trial,2,
-091-092/3pp_leader,replays/091-092/3pp_leader.json.gz,True,mid-trial excerpt,5685c1c8413b1552d330fdf8957ba22cd51754b472ba2027743f3547dbe921ee,a84df415297404:keyboard5:165:167,True,0,True,5,excerpt,2,
+091-092/3pp_leader,replays/091-092/3pp_leader.json.gz,True,full condition,5685c1c8413b1552d330fdf8957ba22cd51754b472ba2027743f3547dbe921ee,a84df415297404:keyboard5:165:167,False,0,True,7,full_trial,2,
 091-092/3pp_follower,replays/091-092/3pp_follower.json.gz,True,mid-trial excerpt,5685c1c8413b1552d330fdf8957ba22cd51754b472ba2027743f3547dbe921ee,a84df415297404:keyboard5:181:183,True,0,True,5,excerpt,2,
 091-092/3pp_freeflow,replays/091-092/3pp_freeflow.json.gz,True,full condition,5685c1c8413b1552d330fdf8957ba22cd51754b472ba2027743f3547dbe921ee,a84df415297404:keyboard5:173:175,False,0,True,7,full_trial,2,
 093-094/control_leader,,True,pending,,,,,,,,,
