@@ -109,16 +109,19 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   Seat B's shoe fit covers all 6,207 original camera frames and follows
   the opening leg exchange and separate foot slides at 107–109 s. The
   fit removes the 47.50 s shoe jump and carries both contacts through the
-  catalogue lead-in and outro. Source tracking also steadies seat B's
-  pelvis, knees, torso, and headset from 90.01 s through the outro.
-  The fit preserves the gradual forward lean and the upward head tilt
-  near 190 s. The paired-arm fit from 90.01–195.57 s follows the upright
-  hand hold, reach, lowering, and crossing over the resting forearm.
-  It reduced flagged right-wrist steps of 33–45 cm to at most 4.4 mm
-  near 96.45 s, 153.74 s, and 168.81 s. Earlier arm and body artifacts
-  remain under review. The private 025–026 reviews hold the source and
-  browser evidence. The original catalogue clock and EEG
-  remain available. The nine packed trial windows retain their original
+  catalogue lead-in and outro. Source tracking steadies seat B's pelvis,
+  knees, torso, and headset across the full camera timeline while
+  retaining the fitted shoe contact on the original frames.
+  The paired-arm fit now follows seat B from lead-in through the outro.
+  It preserves the delayed second reach, both forearm crossings, and
+  the raised hold and release. Right-wrist steps near 62.61 s and
+  63.68 s fell from about 27 cm to 0.1 mm or less per frame. The later
+  arm fit retains the gradual forward lean, the hand crossing near
+  169 s, and the upward head tilt near 190 s. It reduced flagged
+  right-wrist steps of 33–45 cm to at most 4.4 mm near 96.45 s,
+  153.74 s, and 168.81 s. The private 025–026 reviews hold the source
+  and browser evidence. The original catalogue clock and EEG remain
+  available. The nine packed trial windows retain their original
   presentation timestamps.
 - [ ] Retarget each participant's motion to the corresponding existing avatar
   and play each take in the browser with the original timing, relative
@@ -143,10 +146,13 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   settings still had 95th-percentile render intervals of 83–133 ms.
   The opening review aligned 64 separate source frames per browser
   version. Seven opening comparisons at 1× still had 95th-percentile
-  render intervals of 83–117 ms. Remaining flags include seat B's
-  right wrist near 62.61 s and 63.68 s. Finish the pose and frame pacing
-  checks before marking this replay verified. The control follower
-  fit still shows seat B elbow motion near 42.31 s.
+  render intervals of 83–117 ms. The earlier seat B review matched
+  68 source frames per browser version. Its seven comparisons at 1×
+  had 95th-percentile render intervals of 83–133 ms. The largest
+  remaining 025–026 reversals are in seat A's headset after 152 s.
+  Finish the pose and frame pacing checks before marking this replay
+  verified. The control follower fit still shows seat B elbow motion
+  near 42.31 s.
 
 ### Dataset release
 
