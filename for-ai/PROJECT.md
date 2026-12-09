@@ -106,6 +106,14 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   follows seat A's torso and both arms at 94.05–152.48 s and
   158.05–167.47 s. Hip contact measurements keep the knees steady
   throughout those passages while retaining the fitted shoe paths.
+  The closing fit follows seat A's headset from 151.01 s through the
+  camera outro and covers the remaining arm and torso spans after
+  152.48 s. The fit retains the hands lowering to the lap, the left hand
+  crossing over the right forearm, the separate shoe slides, and the head
+  lift near 190 s. The checked headset jumps of 11–68 cm, including at the
+  trial end, fell below 0.5 mm per frame. The private closing review holds
+  the camera measurements, time-matched comparison frames, and packed
+  replay checks.
   Seat B's shoe fit covers all 6,207 original camera frames and follows
   the opening leg exchange and separate foot slides at 107–109 s. The
   fit removes the 47.50 s shoe jump and carries both contacts through the
@@ -148,11 +156,14 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   version. Seven opening comparisons at 1× still had 95th-percentile
   render intervals of 83–117 ms. The earlier seat B review matched
   68 source frames per browser version. Its seven comparisons at 1×
-  had 95th-percentile render intervals of 83–133 ms. The largest
-  remaining 025–026 reversals are in seat A's headset after 152 s.
-  Finish the pose and frame pacing checks before marking this replay
-  verified. The control follower fit still shows seat B elbow motion
-  near 42.31 s.
+  had 95th-percentile render intervals of 83–133 ms. The seat A closing
+  review matched 71 original frames per browser version. Its seven
+  synchronized 1× passages had 95th-percentile render intervals of
+  100–133 ms. The packed audit flags 28 remaining reversals in 025–026,
+  all on seat A's headset or torso. Review the middle section against
+  source footage and improve browser frame pacing before marking this
+  replay verified. The control follower fit still shows seat B elbow
+  motion near 42.31 s.
 
 ### Dataset release
 
