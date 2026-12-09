@@ -24,6 +24,12 @@ The analysis tables use original study IDs and portable relative file paths. Tri
 | `replay-coverage.csv`, `replay-files.csv` | Coverage by planned trial and the portable replay assets. Join by `trial_id`. Interrupted attempts have distinct `replay_id` values and are kept outside the 432 planned trial rows. |
 | `source-inventory.csv` | Source checksums and bytes. Use checksums to associate archive assets and their versions. Release derivatives have independent checksums. |
 
+`pose_motion_status` in `trials.csv` records the pose evidence available to the movement-order audit. Use `replay-coverage.csv` for current playback availability, including replays with unavailable opening frames. Use `assigned_role` for source-verified participant roles and `protocol_role_candidate` for the expected study assignment.
+
+The portable replay `role` field preserves the source preview tag. The website displays individual leader and follower badges when the trial has a reviewed, complementary pair of wearer assignments. Individual roles remain unresolved for interrupted attempts. Joint action identifies the shared task.
+
+The reviewed pose tracks for eight 017–018 replays and two 019–020 replays preserve the previous frame timestamps, trial edges, camera references and EEG traces. The 027–028 third-person follower replay now covers the full recorded trial with both EEG traces.
+
 ## Time and units
 
 Each signal archive is a NumPy NPZ with ordered `values` samples by channel and one `native_time` per row. Load it with `numpy.load(path, allow_pickle=False)`. Omitted native timestamp values follow the XDF decoding rule applied by PyXDF. EEG exports include `lsl_offset_corrected_time_s`, calculated from the recorded LSL offset anchors without timestamp dejittering. Clock anchors remain available in `clock_anchor_time` and `clock_anchor_offset_seconds`. Each XDF has its own clock reference. Cross-recording alignment relies on the documented clock bridge. The historical EEG voltage transform preserves a separate preprocessing provenance. The numerical arrays retain the recorded amplitudes.

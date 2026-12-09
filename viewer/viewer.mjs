@@ -39,7 +39,7 @@ let replayDyads = sampleEntries;
 
 async function loadCatalog() {
   try {
-    const response = await fetch(new URL('./replay-library/index.json', import.meta.url));
+    const response = await fetch(new URL('./replay-library/index.json', import.meta.url), { cache: 'no-cache' });
     if (!response.ok) return;
     const { dyads } = await response.json();
     if (Object.keys(dyads).length) replayDyads = dyads;
@@ -522,7 +522,7 @@ async function start() {
 
       recording = { ...next, length: next.stop - next.start };
       eeg.load(traces, Boolean(data.eeg));
-      role = data.role;
+      role = take.sample ? data.role : take.assignedRole;
       updateRoles();
       if (!take.sample) {
         conditionHelp.textContent = recording.curtainKeyframes
