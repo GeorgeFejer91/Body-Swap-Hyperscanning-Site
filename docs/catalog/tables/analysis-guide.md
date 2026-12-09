@@ -34,6 +34,8 @@ The reviewed pose tracks for eight 017–018 replays and two 019–020 replays p
 
 For `017-018/control_freeflow`, the ankle and leg estimates use the reviewed camera-plane fit for all four planted shoes. Foot depth remains estimated.
 
+The `091-092/3pp_leader` replay includes the complete source-marker interval and both EEG traces. The playback includes the recorded lead-in and closing frames. Use the clip-relative condition bounds in `replay-files.csv` to trim to the trial.
+
 ## Time and units
 
 Each signal archive is a NumPy NPZ with ordered `values` samples by channel and one `native_time` per row. Load it with `numpy.load(path, allow_pickle=False)`. Omitted native timestamp values follow the XDF decoding rule applied by PyXDF. EEG exports include `lsl_offset_corrected_time_s`, calculated from the recorded LSL offset anchors without timestamp dejittering. Clock anchors remain available in `clock_anchor_time` and `clock_anchor_offset_seconds`. Each XDF has its own clock reference. Cross-recording alignment relies on the documented clock bridge. The historical EEG voltage transform preserves a separate preprocessing provenance. The numerical arrays retain the recorded amplitudes.
