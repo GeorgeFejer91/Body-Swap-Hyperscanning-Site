@@ -53,7 +53,7 @@ def main():
             label = f"{view_label} · Interrupted attempt"
         trial = trials[row["trial_id"]]
         divider = trial["divider_screen_early"] if row["source_camera_sha256"] == trial["camera_sha256"] and row["extent"] != "interrupted" else ""
-        for_pair["takes"].append(dict(key=key, path=f"replay-library/{key}.json.gz", label=label,
+        for_pair["takes"].append(dict(key=key, path=f"replay-library/{key}.json.gz?v={digest[:12]}", label=label,
                                       trial=row["trial_id"], condition=condition, extent=row["extent"],
                                       views=int(row["eeg_views_with_trace"]), divider=divider))
     (root / "index.json").write_text(json.dumps({"dyads": dyads}, ensure_ascii=False, separators=(",", ":")) + "\n",
