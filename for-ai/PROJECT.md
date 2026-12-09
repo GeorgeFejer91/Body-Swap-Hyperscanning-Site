@@ -171,9 +171,19 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   render intervals of 100–133 ms. An experimental cache for fixed scene
   geometry cut the regular overview draw to 131,740 triangles. With
   shadows enabled, the measured comparison still had a 117 ms
-  95th-percentile render interval. The replay still needs frame pacing
-  improvements and a full-speed comparison of the complete take. The
-  control follower fit still shows seat B elbow motion near 42.31 s.
+  95th-percentile render interval. Experiments with cached shadow depth,
+  reduced tessellation, and smaller first-person drawing buffers
+  did not consistently match source playback cadence. The replay
+  still needs a full-speed comparison of the complete take.
+  A native-frame screen covered all 209 selectable replays in the
+  catalogue, including the two source-matched viewer overlays. It
+  flagged reversals above 4 cm in 208 replays. In 027–028's third-person
+  follower take, the largest flagged ankle excursion was 1.70 m at
+  192.95 s while the original shoes held still. The private catalogue
+  review holds the inventory and the matched source frames. Review
+  027–028's crossed-leg sequence and upper-body motion against its
+  original 7,316-frame clock. The control follower fit still shows
+  seat B elbow motion near 42.31 s.
 
 ### Dataset release
 
