@@ -12,6 +12,7 @@ The analysis tables use original study IDs and portable relative file paths. Tri
 | `trials.csv` | All 432 planned trials with supported clock, task, condition, camera and behavioral evidence. Preserve review flags when filtering. |
 | `trial-participants.csv` | Both study IDs for each trial, seat where known, reviewed role and protocol-derived role candidate, and per-wearer EEG checkpoint checks. |
 | `questionnaire-ratings.csv` | Historical workbook ratings and explicit exclusion or estimate states. Use `observed_rating` for observed work. `planned_trial_id` maps the workbook condition and role to the protocol. `verified_trial_id` requires a reviewed questionnaire block tied to the exact selected interval. |
+| `questionnaire-source-links.csv` | Original Unity block fingerprints, log row numbers, native prompt events, workbook matches, and review disposition. Source clock and workbook label disagreements remain visible. |
 | `additional-unity-ratings.csv` | Verified original questionnaire recordings outside the main workbook linkage and early Unity evidence with unresolved perspective. Rows without a trial ID carry a recorded result with unverified placement. |
 | `questionnaire-codebook.csv` | Item definitions and scales. `selfOther` uses 0–6. The five other items use 0–1. |
 | `historical-intervals.csv` | Preserved event-table variants and original marker links. Some rows describe alternative labels, repeats, and rest starts. |
@@ -75,3 +76,5 @@ Run `sha256sum -c SHA256SUMS` from the directory containing the extracted tables
 ## Selection
 
 Use the verified trial key and explicit evidence columns when combining outcomes, movement, and signals. Source paths and original evidence remain available in the private source crosswalk. Old names and case-specific annotations appear in the correction ledger. A blank means the relevant evidence is unavailable or unverified. A numerical zero is a value. Keep assigned tasks distinct from observed exposure and movement order.
+
+The questionnaire source crosswalk compares the complete six-item response signature within each participant's workbook records. A verified link also requires a corroborated two-participant camera candidate and all response times inside the corresponding native prompt window. Workbook values and labels remain available as recorded. Use `workbook_value_agreement` and `prompt_timing_status` to identify a disagreement or unresolved clock. The additional Unity table retains responses without a matching verified workbook row. Where `assignment_evidence` is `both_prompt_linked_workbook_roles`, both participants' prompt-linked records corroborate the assigned roles.

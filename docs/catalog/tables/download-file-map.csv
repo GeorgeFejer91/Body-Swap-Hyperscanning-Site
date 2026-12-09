@@ -10,6 +10,7 @@ study-tables.tar.zst,interval-signal-coverage.csv
 study-tables.tar.zst,participants.csv
 study-tables.tar.zst,questionnaire-codebook.csv
 study-tables.tar.zst,questionnaire-ratings.csv
+study-tables.tar.zst,questionnaire-source-links.csv
 study-tables.tar.zst,recovered-signal-files.csv
 study-tables.tar.zst,replay-coverage.csv
 study-tables.tar.zst,replay-files.csv
