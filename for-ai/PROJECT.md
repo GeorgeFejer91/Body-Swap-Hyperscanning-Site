@@ -88,10 +88,15 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   comparisons live in the analysis repository's private control-follower
   review. In the 025–026 open-curtain swap replay, source fits cover seat
   A's opening left-arm hold through 12.99 s and paired arm gestures at
-  49.01–62.94 s and 73.01–94.01 s. The same source review follows seat A's
-  left and right shoes from the end of the opening leg exchange through
-  151.97 s. The fit keeps stationary shoes planted and retains the left toe
-  lift near 78 s and the right-foot slide near 105 s. The camera fit also
+  18.05–48.97 s, 49.01–62.94 s, 62.97–72.97 s, and 73.01–94.01 s.
+  The paired-arm fit follows the staggered reach, wrist fold, and
+  unclasp. It reduced the flagged wrist steps near 36.09 s, 36.67 s,
+  and 39.29 s from about 58–61 cm to at most 1.2 mm.
+  The fit preserves the shoes' positions at the original frame times.
+  The same source review follows seat A's left and right shoes from
+  the end of the opening leg exchange through 151.97 s. The fit keeps
+  stationary shoes planted and retains the left toe lift near 78 s and
+  the right-foot slide near 105 s. The camera fit also
   follows seat A's torso and both arms at 94.05–152.48 s and
   158.05–167.47 s. Hip contact measurements keep the knees steady
   throughout those passages while retaining the fitted shoe paths.
@@ -122,9 +127,13 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   that replay alone still missed display frames. The prototype WebGPU
   renderer had longer frame intervals than WebGL on the same display.
   The private 025–026 and control-follower reviews hold the cadence traces
-  and source checks. The new seat B wrist fit still
-  shows elbow motion inherited from the shoulder near 42.31 s. Finish the
-  pose review and frame pacing checks before marking a replay verified.
+  and source checks. In the 025–026 paired-arm review, 39 native camera
+  frames aligned with each browser version. Six synchronized 1× passages
+  on the fitted replay still showed 95th-percentile render intervals of
+  100–217 ms. Review seat B's remaining right-arm jumps near 96.45 s
+  and 168.81 s and finish frame pacing checks before marking this replay
+  verified. The control-follower seat B wrist fit still inherits elbow
+  movement from the shoulder near 42.31 s.
 
 ### Dataset release
 
