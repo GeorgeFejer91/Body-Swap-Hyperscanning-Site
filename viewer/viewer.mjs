@@ -31,15 +31,17 @@ const participantViewTitles = document.querySelectorAll('[data-participant-seat]
 const extentLabels = {
   full_trial: 'Full trial', excerpt: 'Excerpt', interrupted: 'Interrupted attempt', camera_window: 'Camera window',
 };
+const reviewedControlReplayPath = 'replays/control-a.bin.gz?v=3';
 const sampleEntries = Object.fromEntries(Object.entries(sampleDyads).map(([id, entry]) => {
   const { participants, takes } = entry;
   return [[participants.B, participants.A].join('-'), { participants,
-    takes: takes.map(key => ({ key, label: key, path: `replays/${key}.bin.gz?v=2`, sample: id })) }];
+    takes: takes.map(key => ({ key, label: key, sample: id,
+      path: key === 'control-a' ? reviewedControlReplayPath : `replays/${key}.bin.gz?v=2` })) }];
 }));
 let replayDyads = sampleEntries;
 const reviewedMotion = {
   '065-066/control_follower': {
-    path: 'replays/control-a.bin.gz?v=2',
+    path: reviewedControlReplayPath,
     referenceSha256: '00de2695ac5b49ad3b141870306ac5cd1e5dd32df9a9c37f26abb2fd71865aee',
     rigModelSha256: '6a7b1fc02f227c9cc9608205ab403f17e6253853e3bbd89b10fbb647714bb496',
     firstFrame: 3,
