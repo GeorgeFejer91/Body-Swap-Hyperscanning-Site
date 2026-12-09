@@ -508,6 +508,7 @@ function makeHeadset(head, label) {
   oval(hmd, 'Front-facing camera surround', [0, .012, .145], [.009, .0085, .0024], sensorRim);
   oval(hmd, 'Integrated VIVE camera lens', [0, .012, .147], [.0043, .0043, .0021], blueGlass);
   const external = group(hmd, label + '_External_Camera', [0, .043, .151]);
+  group(external, label + '_Camera_Cable_Exit', [.027, .007, .019]);
   external.userData = { purpose: "Separate eye-level video camera; feed goes to the other station in the swap configuration" };
   const housing = material('External camera graphite housing', '#272d31', .57);
   const cameraTape = material('Red camera mount tape', '#9e4439', .92);
@@ -746,7 +747,7 @@ function floorMarks(parent) {
   }
 }
 
-function laptop(parent, name, x, z, functionColor) {
+function laptop(parent, name, x, z, functionColor, cameraReceiver = false) {
   const unit = group(parent, name, [x, .758, z]);
   const keys = material('Laptop keys', '#292e33', .72);
   const screen = material('Laptop display glass', '#14232a', .39);
@@ -770,7 +771,23 @@ function laptop(parent, name, x, z, functionColor) {
     box(display, 'Screen activity row', [-.045 + i * .013,.145 - .039 * i,.010],
       [.165 + i * .022,.010,.0014], .0005, screenInk).castShadow = false;
   }
+  if (cameraReceiver) {
+    addReceiverOutline(unit, [[-.177,.034,-.121],[.177,.034,-.121],[.177,.034,.121],[-.177,.034,.121]]);
+    addReceiverOutline(display, [[-.175,-.003,.009],[.175,-.003,.009],[.175,.227,.009],[-.175,.227,.009]]);
+  }
   return unit;
+}
+
+function addReceiverOutline(parent, corners) {
+  const shape = new T.CurvePath();
+  corners.forEach((corner, i) => {
+    shape.add(new T.LineCurve3(vector(corner), vector(corners[(i + 1) % corners.length])));
+  });
+  const outline = group(parent, 'Camera_Feed_Outline');
+  const glow = new T.MeshBasicMaterial({ transparent: true, opacity: .25, depthWrite: false });
+  const core = new T.MeshBasicMaterial();
+  mesh(outline, 'Receiver outline halo', new T.TubeGeometry(shape, 60, .013, 8, true), glow).castShadow = false;
+  mesh(outline, 'Receiver outline core', new T.TubeGeometry(shape, 60, .005, 8, true), core).castShadow = false;
 }
 
 function tripod(parent, name, x, z) {
@@ -793,8 +810,8 @@ function tripod(parent, name, x, z) {
 }
 
 const videoPatch = [
-  { id: 'A', start: [-.912,.813,-1.067], cross: [.247,.791,-1.404], open: [.192,.822,-1.512], moved: [-.247,.791,-1.404], color: '#38796a' },
-  { id: 'B', start: [.912,.814,-1.067], cross: [-.247,.793,-1.404], open: [-.192,.801,-1.516], moved: [.247,.793,-1.404], color: '#b2424b' },
+  { id: 'A', start: [-.912,.813,-1.067], cross: [.247,.791,-1.404], open: [.192,.822,-1.512], moved: [-.247,.791,-1.404], color: '#30ad65' },
+  { id: 'B', start: [.912,.814,-1.067], cross: [-.247,.793,-1.404], open: [-.192,.801,-1.516], moved: [.247,.793,-1.404], color: '#ed535e' },
 ];
 
 function reachArm(arm, target) {
@@ -850,7 +867,7 @@ function makeLab(parent) {
   for (const [id, side, color] of [['A',-1,'#70ad98'],['B',1,'#dc9b7c']]) {
     const eeg = laptop(lab, 'EEG_Laptop_' + id, side * 1.049, -1.347, '#8aadb9');
     eeg.userData = { station: id, records: 'mBrainTrain SMARTING EEG' };
-    const vive = laptop(lab, 'VIVE_Laptop_' + id, side * .42, -1.331, color);
+    const vive = laptop(lab, 'VIVE_Laptop_' + id, side * .42, -1.331, color, true);
     vive.userData = { station: id, purpose: 'HTC Vive and external camera feed' };
     const floorExit = [side * 1.49, .014, -side * .265];
     tube(lab, id + '_VIVE_Link_To_Own_Laptop', [
@@ -883,16 +900,18 @@ function makeLab(parent) {
   for (const spec of videoPatch) {
     const side = spec.id === 'A' ? -1 : 1;
     const route = group(lab, 'Camera_' + spec.id + '_Video_Connection');
-    route.userData = spec;
-    const insulation = material('Camera ' + spec.id + ' cable marker', spec.color, .8);
+    const headEnd = [side * 1.131, 1.224, -.005];
+    const leadSegments = 52;
+    route.userData = { ...spec, headEnd, leadSegments };
+    const insulation = new T.MeshBasicMaterial({ name: 'Camera ' + spec.id + ' cable', color: spec.color });
     tube(route, spec.id + '_Camera_Floor_Lead', [
-      [side * 1.131, 1.224, -.005], [side * 1.273, 1.041, -.148],
+      headEnd, [side * 1.273, 1.041, -.148],
       [side * 1.303,.527,-.241], [side * 1.291,.02,-.333],
       [side * 1.240,.009,-.634], [side * 1.079,.012,-.991],
       [side * .929,.026,-1.055], [side * .867,.515,-1.059], spec.start,
-    ], .0031, cable, 52);
+    ], .011, insulation, leadSegments).castShadow = false;
     const patch = tube(route, spec.id + '_Patch_Cable', patchPoints(spec.start, spec.cross, side > 0),
-      .006, insulation, 25);
+      .011, insulation, 25);
     patch.castShadow = false;
     const plug = group(route, spec.id + '_Camera_Plug', spec.cross);
     plug.rotation.y = plugAngle(spec.cross);

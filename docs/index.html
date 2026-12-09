@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore the experimental setup and illustrative movement mappings of the Body-Swap Hyperscanning Study.">
+  <meta name="description" content="Explore the experimental setup and recorded avatar motion of the Body-Swap Hyperscanning Study.">
   <title>Body-Swap Hyperscanning Study</title>
-  <link rel="stylesheet" href="./assets/study/preview.css">
-  <script type="module" src="./assets/study/preview.js"></script>
+  <link rel="stylesheet" href="./assets/study/preview.css?v=3">
+  <script type="module" src="./assets/study/preview.js?v=3"></script>
 </head>
 <body>
   <main>
@@ -24,7 +24,7 @@
           <div class="field">
             <label for="condition" data-fit>Viewing condition</label>
             <select id="condition" aria-describedby="condition-help">
-              <option value="control">Normal view, up</option>
+              <option value="control">Control, curtain up</option>
               <option value="swap-open" selected>Body swap, up</option>
               <option value="swap">Body swap, down</option>
             </select>
@@ -40,7 +40,7 @@
           <div class="field">
             <label for="view" data-fit>Camera view</label>
             <select id="view">
-              <option value="setup">Both seats</option>
+              <option value="setup">Study setup</option>
               <option value="overhead">Floor tape</option>
               <option value="lab">Full lab</option>
               <option value="bench">Control desk</option>
@@ -51,7 +51,7 @@
           <button type="button" id="play" disabled><span data-fit>Play movement</span></button>
         </div>
 
-        <p id="condition-help" class="view-help" data-fit>The curtain is up. Each headset receives the other participant’s camera feed.</p>
+        <p id="condition-help" class="view-help" data-fit>The curtain is up at the start of the trial.</p>
 
         <div class="views">
           <figure class="overview">
@@ -66,8 +66,8 @@
               </div>
             </div>
             <div id="stage">
-              <canvas id="scene" tabindex="0" aria-label="Interactive 3D view of the study setup" aria-describedby="instructions">
-                Two seated participants face each other across a roller curtain. They wear camera-mounted HTC Vive headsets and 24-channel EEG caps.
+              <canvas id="scene" tabindex="0" aria-label="Interactive 3D view of the study setup" aria-describedby="instructions patch-help">
+                Two seated participants face each other across a roller curtain. A workbench behind them holds the EEG laptops, Vive laptops, and desktop computer.
               </canvas>
               <div id="machine-labels" aria-hidden="true">
                 <span data-node="EEG_Laptop_A" data-fit>EEG A</span>
@@ -76,10 +76,13 @@
                 <span data-node="VIVE_Laptop_B" data-fit>Vive B</span>
                 <span data-node="EEG_Laptop_B" data-fit>EEG B</span>
               </div>
-              <img id="scene-poster" src="./assets/study/setup-preview.png" width="718" height="433" alt="The representative setup with both seated avatars, headsets, and the raised curtain.">
+              <img id="scene-poster" src="./assets/study/setup-preview.png?v=3" width="718" height="481" alt="Two seated avatars with headsets in front of the control desk and computers.">
               <p id="scene-message" role="status">Still view of the study setup.</p>
             </div>
-            <figcaption id="instructions">Drag or use the arrow keys to rotate. Scroll, pinch, or use + and − to zoom.</figcaption>
+            <figcaption>
+              <span id="patch-help" class="routing-caption" data-fit>Camera B (red) feeds Vive A. Camera A (green) feeds Vive B.</span>
+              <span id="instructions">Drag or use the arrow keys to rotate. Scroll, pinch, or use + and − to zoom.</span>
+            </figcaption>
           </figure>
 
           <figure class="pov pov-a a">
@@ -139,9 +142,8 @@
               <select id="video-patch" aria-describedby="patch-help">
                 <option value="cross" selected>Cross-fed</option>
                 <option value="open">Unplugged</option>
-                <option value="moved">Replugged</option>
+                <option value="moved">Own-camera feeds</option>
               </select>
-              <p id="patch-help" data-fit>Camera A feeds Vive laptop B. Camera B feeds Vive laptop A.</p>
             </div>
           </div>
         </details>

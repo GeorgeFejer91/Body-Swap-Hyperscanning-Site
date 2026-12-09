@@ -129,7 +129,7 @@ async function start() {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const gltf = await new GLTFLoader().loadAsync(new URL('./setup.glb', import.meta.url).href);
+  const gltf = await new GLTFLoader().loadAsync(new URL('./setup.glb?v=3', import.meta.url).href);
   const model = gltf.scene;
   // Small repeated headset parts and curtain links follow their existing parent.
   // Batch their draws without combining any articulated body joints.
@@ -159,7 +159,7 @@ async function start() {
   const researcherJoints = researcher.userData.joints.map(name => researcher.getObjectByName(name));
   const eyeCamera = new T.PerspectiveCamera(88, 320 / 284, .040, 18);
   const eyeTarget = new T.Vector3();
-  const participantHeads = ['A', 'B'].map(label => model.getObjectByName(label + '_Head'));
+
   const eyePanes = ['a', 'b'].map(label => {
     const canvas = get('pov-' + label);
     const eyeRenderer = new T.WebGLRenderer({ canvas });
@@ -183,19 +183,60 @@ async function start() {
     return { label, anchor };
   });
   const labelPosition = new T.Vector3();
-  const plugs = ['A','B'].map(label => {
+  const stations = ['A', 'B'];
+  const cameraSources = stations.map((label, index) => {
     const route = model.getObjectByName('Camera_' + label + '_Video_Connection');
+    const lead = route.getObjectByName(label + '_Camera_Floor_Lead');
+    const cable = route.getObjectByName(label + '_Patch_Cable');
+    const position = lead.geometry.getAttribute('position');
+    const { leadSegments } = route.userData;
+    const ringSize = position.count / (leadSegments + 1);
+    // Keep the table end fixed while the camera end follows the moving headset.
+    const weights = Float32Array.from({ length: position.count }, (_, vertex) =>
+      1 - T.MathUtils.smoothstep(Math.floor(vertex / ringSize) / leadSegments, 0, .4));
+    position.setUsage(T.DynamicDrawUsage);
+    lead.frustumCulled = false;
+    lead.castShadow = cable.castShadow = false;
+    cable.material.toneMapped = false;
+    lead.material.toneMapped = false;
     return {
       spec: route.userData,
-      cable: route.getObjectByName(label + '_Patch_Cable'),
+      colorName: index === 0 ? 'green' : 'red',
+      cable,
+      lead,
+      position,
+      weights,
+      restPositions: position.array.slice(),
+      restExit: new T.Vector3(...route.userData.headEnd),
+      previousOffset: new T.Vector3(Infinity, Infinity, Infinity),
+      route,
       plug: route.getObjectByName(label + '_Camera_Plug'),
-      lead: route.getObjectByName(label + '_Camera_Floor_Lead'),
+      mount: model.getObjectByName(label + '_External_Camera'),
+      socket: model.getObjectByName(label + '_Camera_Cable_Exit'),
+      head: model.getObjectByName(label + '_Head'),
     };
   });
-  const equipment = ['A', 'B'].flatMap(label => [
+
+  const laptopOutlines = stations.map(label => {
+    const outlines = [];
+    model.getObjectByName('VIVE_Laptop_' + label).traverse(part => {
+      if (part.name.startsWith('Camera_Feed_Outline')) {
+        outlines.push(part);
+        part.children.forEach(glow => {
+          glow.castShadow = false;
+          glow.material.toneMapped = false;
+        });
+      }
+    });
+    return outlines;
+  });
+  const equipment = stations.flatMap(label => [
     model.getObjectByName(label + '_VIVE'), model.getObjectByName(label + '_VIVE_Tether'),
     model.getObjectByName(label + '_VIVE_Link_To_Own_Laptop'),
   ]);
+  let laptopFeeds = [cameraSources[1], cameraSources[0]];
+  const socketOffset = new T.Vector3();
+  const cameraOrigin = new T.Vector3(0, .007, .048);
   const armParts = ['Shoulder', 'Elbow', 'Wrist'];
   const markerShape = new T.SphereGeometry(.027, 12, 8);
   const markerPaint = new T.MeshBasicMaterial({ color: '#ffc651', depthTest: false });
@@ -229,8 +270,8 @@ async function start() {
   orbit.zoomSpeed = .85;
 
   const presets = {
-    setup: { focus: [0, .965, .02], eye: [.65, 1.83, 4.2], width: 2.83, height: 2.17,
-      description: 'Participants face each other across the red center mark' },
+    setup: { focus: [0, .93, -.62], eye: [.66, 3.48, 4.75], width: 3.52, height: 2.35, lab: true,
+      description: 'Participants face each other in front of the equipment table and computers' },
     overhead: { focus: [0, .15, .02], eye: [.16, 5, 1.38], width: 2.84, height: 1.78,
       description: 'Overhead view of the chair placement and floor tape' },
     lab: { focus: [0, 1.02, -.62], eye: [2.41, 4.11, 4.93], width: 4.57, height: 3.13, lab: true,
@@ -243,13 +284,25 @@ async function start() {
       description: 'Participant B’s center-mounted camera, Vive headset and EEG cap' },
   };
 
-  const patchDescriptions = {
-    cross: 'Camera A feeds Vive laptop B. Camera B feeds Vive laptop A.',
-    open: 'The researcher pulls the camera plugs out of the Vive laptops.',
-    moved: 'The researcher moves the camera plugs to the other laptops. The connector positions are schematic.',
-  };
+  function followCameraLeads() {
+    for (const { route, lead, position, weights, restPositions, restExit, previousOffset, socket } of cameraSources) {
+      if (!lead.visible) continue;
+      socket.getWorldPosition(socketOffset);
+      route.worldToLocal(socketOffset).sub(restExit);
+      if (socketOffset.distanceToSquared(previousOffset) < .00000001) continue;
+      previousOffset.copy(socketOffset);
+      for (let vertex = 0; weights[vertex] > 0; vertex++) {
+        const i = vertex * 3;
+        const weight = weights[vertex];
+        position.setXYZ(vertex, restPositions[i] + weight * socketOffset.x,
+          restPositions[i + 1] + weight * socketOffset.y, restPositions[i + 2] + weight * socketOffset.z);
+      }
+      position.needsUpdate = true;
+    }
+  }
 
   function render() {
+    if (lab.visible) followCameraLeads();
     renderer.render(scene, camera);
     if (view.value === 'bench') {
       for (const {label, anchor} of machineLabels) {
@@ -261,17 +314,16 @@ async function start() {
   }
 
   function renderEyes(visibleOnly) {
-    const swap = condition.value !== 'control';
-    if (swap && videoPatch.value === 'open') return;
     const labWasVisible = lab.visible;
     lab.visible = false;
     for (const [recipient, pane] of eyePanes.entries()) {
       if (visibleOnly && !visibleCanvases.has(pane.canvas)) continue;
-      const source = swap && videoPatch.value === 'cross' ? 1 - recipient : recipient;
-      const head = participantHeads[source];
-      eyeCamera.position.set(0, .006, swap ? .154 : .082);
-      head.localToWorld(eyeCamera.position);
-      eyeTarget.set(0, swap ? -.78 : -.55, 1.19);
+      const source = laptopFeeds[recipient];
+      if (!source) continue;
+      const { head, mount } = source;
+      eyeCamera.position.copy(cameraOrigin);
+      mount.localToWorld(eyeCamera.position);
+      eyeTarget.set(0, -.77, 1.19);
       head.localToWorld(eyeTarget);
       eyeCamera.lookAt(eyeTarget);
       head.visible = false;
@@ -442,51 +494,51 @@ async function start() {
   function updateEquipment() {
     showCurtain(Number(condition.value === 'swap'));
     equipment.forEach(part => { part.visible = headset.checked; });
-    plugs.forEach(({lead}) => { lead.visible = headset.checked; });
+    cameraSources.forEach(({ lead }) => { lead.visible = headset.checked; });
     stage.dataset.headsets = headset.checked ? 'on' : 'off';
   }
 
   function updatePatch() {
     const state = videoPatch.value;
-    for (const {spec, cable, plug} of plugs) {
+    for (const { spec, cable, plug } of cameraSources) {
       const end = spec[state];
-      const start = spec.start;
       const curve = new T.CatmullRomCurve3(
-        patchPoints(start, end, spec.id === 'B').map(point => new T.Vector3(...point)));
+        patchPoints(spec.start, end, spec.id === 'B').map(point => new T.Vector3(...point)));
 
       cable.geometry.dispose();
-      cable.geometry = new T.TubeGeometry(curve, 25, .006, 6);
+      cable.geometry = new T.TubeGeometry(curve, 25, .011, 6);
       plug.position.set(...end);
       plug.rotation.y = plugAngle(end);
     }
     const pose = researcher.userData.poses[state];
     researcherJoints.forEach((joint, i) => joint.quaternion.fromArray(pose[i]));
-    patchHelp.textContent = patchDescriptions[state];
-    stage.dataset.patch = state;
-    const direct = condition.value === 'control';
-    const viewSources = direct ? [
-      'Direct view of B across the room', 'Direct view of A across the room',
-    ] : {
-      cross: ['Camera B feed, red sleeves', 'Camera A feed, green sleeves'],
-      open: ['Camera lead unplugged', 'Camera lead unplugged'],
-      moved: ['Replugged example · camera A', 'Replugged example · camera B'],
-    }[state];
-    eyePanes.forEach(({ summary, noSignal }, i) => {
-      summary.textContent = viewSources[i];
-      noSignal.hidden = direct || state !== 'open';
+    laptopFeeds = state === 'open' ? [null, null]
+      : state === 'cross' ? [cameraSources[1], cameraSources[0]]
+      : cameraSources;
+    const descriptions = laptopFeeds.map((source, i) => {
+      for (const outline of laptopOutlines[i]) {
+        outline.visible = Boolean(source);
+        if (source) outline.children.forEach(glow => glow.material.color.set(source.spec.color));
+      }
+      const { summary, noSignal } = eyePanes[i];
+      noSignal.hidden = Boolean(source);
+      if (!source) {
+        summary.textContent = 'Camera lead unplugged';
+        return '';
+      }
+      const own = source.spec.id === stations[i];
+      summary.textContent = `${own ? 'Own camera' : 'Camera'} ${source.spec.id} feed, ${source.colorName} sleeves`;
+      return `Camera ${source.spec.id} (${source.colorName}) feeds Vive ${stations[i]}.`;
     });
+    patchHelp.textContent = state === 'open' ? 'Both camera leads are unplugged.' : descriptions.join(' ');
+    stage.dataset.patch = state;
     renderScene();
   }
 
   function updateCondition() {
-    const direct = condition.value === 'control';
-    headset.checked = !direct;
-    videoPatch.value = direct ? 'open' : 'cross';
+    videoPatch.value = condition.value === 'control' ? 'moved' : 'cross';
     const curtainDown = condition.value === 'swap';
-    const feed = direct
-      ? 'Participants see each other directly across the open space.'
-      : 'Each headset receives the other participant’s camera feed.';
-    conditionHelp.textContent = `The curtain is ${curtainDown ? 'down' : 'up'}. ${feed}`;
+    conditionHelp.textContent = `The curtain is ${curtainDown ? 'down' : 'up'} at the start of the trial.`;
     stage.dataset.condition = condition.value;
     updateEquipment();
     updatePatch();
@@ -517,7 +569,7 @@ async function start() {
     const [roleA, roleB] = describeRoles(roles.value);
     get('status').textContent = `${conditionHelp.textContent} ${presets[view.value].description}. Participant A, ${roleA}. Participant B, ${roleB}. ` +
       `Headsets ${headset.checked ? 'visible' : 'hidden to reveal caps'}. ` +
-      patchDescriptions[videoPatch.value];
+      patchHelp.textContent;
   }
 
   canvas.addEventListener('keydown', event => {
