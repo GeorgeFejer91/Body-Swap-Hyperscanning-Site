@@ -23,6 +23,7 @@ The analysis tables use original study IDs and portable relative file paths. Tri
 | `trial-eeg-windows.csv` | Sample bounds for each wearer in the 344 matched original camera windows. Join to `signal-files.csv` by both `xdf_sha256` and `stream_id`. These can identify a companion XDF when the trial's own XDF carries only markers. |
 | `recovered-signal-files.csv` | The 120 recovered EEG rows for participant 066, with exact source byte range, checksum, and original sample clock. Four partial rows could not be recovered. |
 | `replay-coverage.csv`, `replay-files.csv` | Coverage by planned trial and the portable replay assets. Join by `trial_id`. Interrupted attempts have distinct `replay_id` values and are kept outside the 432 planned trial rows. |
+| `replay-clocks.csv` | Camera origin, playback endpoint, and condition timing for each replay. Join to `replay-files.csv` by `replay_id`. |
 | `source-inventory.csv` | Source checksums and bytes. Use checksums to associate archive assets and their versions. Release derivatives have independent checksums. |
 
 `pose_motion_status` in `trials.csv` records the pose evidence available to the movement-order audit. Use `replay-coverage.csv` for current playback availability, including replays with unavailable opening frames. Use `assigned_role` for source-verified participant roles and `protocol_role_candidate` for the expected study assignment.
@@ -48,6 +49,8 @@ Cardiac arrays keep the original waveform words, heart-rate values, and R–R st
 For `decode_status=historical_packet_payload`, a matching packet has 73 original integer rows at the same recorded device timestamp. The six-word prefix has words 2–4 equal to 1, 73, and 0, and word 6 equal to 73. The remaining 67 words fit the signed 24-bit range and are multiples of 256. Select complete matching packets from the beginning of each contiguous equal-timestamp group in the recorded tick range `5.9e17` to `6.1e17`. Stop at the first nonmatching packet in each group. Retain the source row indices and original packet timestamps with the extracted values. Some `RawECG`, `RawECG1` and `RawECG2` streams use an uncharacterized layout. Use the original stored values for `reported_scalar` streams and retain the recorded timestamp basis.
 
 The camera clock uses seconds from the original video's presented timeline. The trial clock uses LSL seconds in the recorded source XDF. Excerpt timing is measured relative to the replay's first presented pose. Skeletal quality flags describe observed, interpolated, or unavailable pose estimates. The EEG replay displays a filtered Cz trace as a preview. Use the full-channel numerical arrays for signal analysis.
+
+In `replay-clocks.csv`, add `source_camera_at_replay_zero_s` to any replay timestamp to locate it on the original camera timeline. `last_pose_presentation_s` gives the time the final pose appears. `replay_display_end_s` includes the interval for which that pose stays on screen. The source condition bounds can extend beyond an excerpt. `condition_within_replay` identifies the replays that contain both bounds. `condition_timing_basis` identifies two native markers, a native start with a visually reviewed stop, or two visually reviewed bounds.
 
 For the EEG window table, the camera time of an exported sample is
 
