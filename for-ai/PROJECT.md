@@ -43,8 +43,9 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   available clips. One shared `setup.glb` supplies the rig and scene. Each trial
   ships a separate compressed motion clip with every retained source timestamp
   and joint sample at the existing export precision. Playback uses elapsed wall
-  time and interpolates between samples on the recorded source frame clock. The setup shows color-matched camera outlines and
-  cables from the headsets to the Vive laptops. In both body-swap conditions the
+  time and interpolates between samples on the recorded source frame clock.
+  The setup shows color-matched camera outlines and cables from the headsets
+  to the Vive laptops. In both body-swap conditions the
   leads cross in front of the desktop monitor and feed the opposite laptops.
   In the control condition each lead feeds its own laptop. Laptop outlines and
   first-person panels follow the selected routing.
@@ -72,11 +73,13 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   hand and foot positions. Use matching camera views where available and
   document occluded or uncertain motion and any interpolated intervals.
   The packer applies [source-reviewed pose repairs](../viewer/reviewed-pose-repairs.json)
-  to matching exports. The review repaired 104 frames across eight clips
-  and retained all 43,964 timestamps across the nine clips. The next source
-  pass needs to reconstruct the missing left-leg poses in `control-a` around
-  71–73 s, where the source shows an extended foot and the rig jumps between
-  the estimated pose and its fallback stance.
+  to matching exports. The review repaired 104 brief pose failures across
+  eight clips and reconstructed both of seat A's legs in `control-a` from
+  measured shoe holds and transitions. All nine clips retain their 43,964
+  presentation timestamps. The next source pass should review seat B's
+  right ankle around 77–86 s and the remaining abrupt wrist motion in
+  `control-a`. The fitted take and matched camera evidence live in the
+  analysis repository's private control-follower foot review.
 - [ ] Retarget each participant's motion to the corresponding existing avatar
   and play each take in the browser with the original timing, relative
   positions, and leader, follower, or joint-action roles.

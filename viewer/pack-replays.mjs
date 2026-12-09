@@ -68,7 +68,11 @@ for (const { condition, role, motion, report } of manifest) {
   if (!expected.delete(key)) throw new Error('Invalid or duplicate replay selection.');
   const bytes = await readFile(motion);
   const source = JSON.parse(gunzipSync(bytes));
+  const motionSha256 = createHash('sha256').update(bytes).digest('hex');
   const review = await readJson(report);
+  if (review.motionSha256 !== undefined && review.motionSha256 !== motionSha256) {
+    throw new Error(`The checked motion export does not match ${key}.`);
+  }
   const { conditionStart, conditionEnd } = review;
   const [roleA, roleB] = describeRoles(role);
   if (!review.referenceMatched || !review.playbackVerified || !review.conditionWithinVideo ||
@@ -83,7 +87,7 @@ for (const { condition, role, motion, report } of manifest) {
   const last = source.times.findIndex(time => time >= conditionEnd);
   // The comparison footage confirmed these brief pose failures. Bind
   // the repairs to the reviewed export so a replacement take never inherits them.
-  const repair = poseRepairs[createHash('sha256').update(bytes).digest('hex')];
+  const repair = poseRepairs[motionSha256];
   if (repair) repairReviewedPoses(source, repair, key, first, last);
   const offset = source.times[first];
   const clip = {
