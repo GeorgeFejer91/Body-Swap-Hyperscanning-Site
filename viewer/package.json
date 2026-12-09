@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "@chenglou/pretext": "0.0.9",
+    "esbuild": "0.27.3",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright-core": "1.65.2",
+    "three": "0.187.0"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}

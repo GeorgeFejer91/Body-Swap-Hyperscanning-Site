@@ -17,3 +17,6 @@ Thumbs.db
 _site/
 .jekyll-cache/
 .jekyll-metadata
+
+# Local viewer dependencies
+/viewer/node_modules/

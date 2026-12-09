@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the experimental setup and recorded avatar motion of the Body-Swap Hyperscanning Study.">
+  <title>Body-Swap Hyperscanning Study</title>
+  <link rel="stylesheet" href="./assets/study/preview.css?v=4">
+  <link rel="preload" href="./assets/study/setup.glb?v=5" as="fetch" crossorigin>
+  <link rel="preload" href="./assets/study/replays/swap-open-a.bin.gz" as="fetch" crossorigin fetchpriority="low">
+  <script type="module" src="./assets/study/preview.js?v=6"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Body-Swap Hyperscanning Study</h1>
+      <p>The study combines simultaneous EEG recordings with other physiological and questionnaire measures from a body-swap experiment.</p>
+    </header>
+
+    <section aria-labelledby="preview-title" class="preview">
+      <h2 id="preview-title">3D setup and movement mapping</h2>
+      <p>Explore the lab and replay de-identified avatar movements from each numbered dyad.</p>
+
+      <fieldset id="controls" disabled aria-labelledby="preview-title">
+        <div class="field dyad-picker">
+          <label for="dyad" data-fit>Participant dyad</label>
+          <select id="dyad"></select>
+        </div>
+
+        <p id="condition-help" class="view-help" data-fit>The curtain is up at the start of the trial.</p>
+
+        <div class="views">
+          <figure class="overview">
+            <div class="role-assignment" id="role-assignment" role="group" aria-label="Participant roles">
+              <div class="participant-role a">
+                <span class="identity" data-fit>Participant A</span>
+                <span class="role" id="role-a" data-fit>Leader</span>
+              </div>
+              <div class="participant-role b">
+                <span class="identity" data-fit>Participant B</span>
+                <span class="role" id="role-b" data-fit>Follower</span>
+              </div>
+            </div>
+            <div id="stage">
+              <canvas id="scene" tabindex="0" aria-label="Interactive 3D view of the study setup" aria-describedby="instructions patch-help">
+                Two seated participants face each other across a roller curtain. A workbench behind them holds the EEG laptops, Vive laptops, and desktop computer.
+              </canvas>
+              <div id="machine-labels" aria-hidden="true">
+                <span data-node="EEG_Laptop_A" data-fit>EEG A</span>
+                <span data-node="VIVE_Laptop_A" data-fit>Vive A</span>
+                <span data-node="Computer_Behind_Paravan" data-fit>Desktop</span>
+                <span data-node="VIVE_Laptop_B" data-fit>Vive B</span>
+                <span data-node="EEG_Laptop_B" data-fit>EEG B</span>
+              </div>
+              <img id="scene-poster" src="./assets/study/setup-preview.png?v=4" width="718" height="472" alt="Two seated avatars with headsets in front of the control desk. The red and green camera leads cross in front of the desktop monitor.">
+              <p id="scene-message" role="status">Still view of the study setup.</p>
+            </div>
+            <figcaption>
+              <span id="patch-help" class="routing-caption" data-fit>Camera B (red) feeds Vive A. Camera A (green) feeds Vive B.</span>
+              <span id="instructions">Drag or use the arrow keys to rotate. Scroll, pinch, or use + and − to zoom.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="pov pov-a a">
+            <figcaption id="pov-a-title">
+              <span class="identity pov-title" data-fit>A’s view</span>
+              <span class="view-source" id="pov-a-source" data-fit>Camera B feed, red sleeves</span>
+            </figcaption>
+            <div class="pov-window">
+              <canvas class="pov-image" id="pov-a" width="320" height="284" role="img" aria-labelledby="pov-a-title" aria-describedby="pov-a-role"></canvas>
+              <p class="pov-no-signal" hidden>No video signal</p>
+            </div>
+            <p class="pov-role" id="pov-a-role" data-fit>Participant A · Leader</p>
+          </figure>
+
+          <figure class="pov pov-b b">
+            <figcaption id="pov-b-title">
+              <span class="identity pov-title" data-fit>B’s view</span>
+              <span class="view-source" id="pov-b-source" data-fit>Camera A feed, green sleeves</span>
+            </figcaption>
+            <div class="pov-window">
+              <canvas class="pov-image" id="pov-b" width="320" height="284" role="img" aria-labelledby="pov-b-title" aria-describedby="pov-b-role"></canvas>
+              <p class="pov-no-signal" hidden>No video signal</p>
+            </div>
+            <p class="pov-role" id="pov-b-role" data-fit>Participant B · Follower</p>
+          </figure>
+        </div>
+
+        <div class="movement">
+          <button type="button" id="play" disabled><span data-fit>Play movement</span></button>
+          <div class="timeline">
+            <div class="time-label">
+              <label for="movement-time" data-fit>Movement time</label>
+              <span id="time-display" aria-hidden="true"></span>
+            </div>
+            <input id="movement-time" type="range" min="0" max="0" step="any" value="0" disabled>
+          </div>
+          <label class="check">
+            <input id="joints" type="checkbox" aria-describedby="joint-key">
+            <span data-fit>Show arm joints</span>
+          </label>
+          <button type="button" id="reset"><span data-fit>Reset view</span></button>
+        </div>
+
+        <p id="replay-status" class="view-help" data-fit role="status">Loading the recorded trial…</p>
+        <p class="view-help" data-fit>Playback follows the recorded trials at 1× speed. When a joint is obscured and its pose is unavailable, the avatar uses its resting pose for that joint.</p>
+
+        <p id="joint-key" class="view-help" hidden>Joint markers show each avatar’s shoulders, elbows, and wrists.</p>
+
+        <details>
+          <summary><span data-fit>Headsets and camera routing</span></summary>
+          <div class="equipment">
+            <label class="check">
+              <input id="headset" type="checkbox" checked>
+              <span data-fit>Show VR headsets</span>
+            </label>
+            <div class="field">
+              <label for="video-patch" data-fit>Camera connection</label>
+              <select id="video-patch" aria-describedby="patch-help">
+                <option value="cross" selected>Cross-fed</option>
+                <option value="open">Unplugged</option>
+                <option value="moved">Own-camera feeds</option>
+              </select>
+            </div>
+          </div>
+        </details>
+
+        <p id="status" class="sr" role="status"></p>
+      </fieldset>
+    </section>
+
+    <section id="data-availability">
+      <h2>Data availability</h2>
+      <p>No standalone datasets have been released yet. When data are available, this page will link to the release and its documentation, including how to access and reuse the data.</p>
+      <a href="https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases">View study releases on GitHub</a>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site">Project repository</a>
+  </footer>
+</body>
+</html>
