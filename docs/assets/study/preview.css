@@ -92,7 +92,26 @@ figure { min-inline-size: 0; }
 }
 .pov figcaption { margin: 0; padding: .6rem .7rem; }
 .pov-title { color: var(--ink); font-size: 1rem; line-height: 1.4; }
-.pov-image { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 374 / 332; background: #e9e4da; }
+.pov-image { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 320 / 284; background: #e9e4da; }
+.pov-window { position: relative; }
+.pov-no-signal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: .5rem;
+  background: #22262a;
+  color: #faf7f0;
+  text-align: center;
+}
+.pov-no-signal[hidden] { display: none; }
+.pov-role {
+  padding: .45rem .7rem;
+  border-block-start: 1px solid var(--line);
+  font-size: .875rem;
+  font-weight: 700;
+}
+#replay-status:empty { display: none; }
 .view-source { display: block; margin-block-start: .15rem; }
 figcaption { margin-block-start: .5rem; color: var(--subtle); font-size: .875rem; }
 

@@ -10,8 +10,8 @@ globalThis.FileReader = class {
   }
 };
 
-const { world, clips } = makeStudy();
-const data = await new GLTFExporter().parseAsync(world, { binary: true, animations: clips });
+const { world } = makeStudy();
+const data = await new GLTFExporter().parseAsync(world, { binary: true });
 const validation = await validateBytes(new Uint8Array(data), {
   uri: 'dyadic-setup.glb', maxIssues: 20,
 });

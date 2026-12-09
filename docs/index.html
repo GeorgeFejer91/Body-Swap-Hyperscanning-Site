@@ -17,7 +17,7 @@
 
     <section aria-labelledby="preview-title" class="preview">
       <h2 id="preview-title">3D setup and movement mapping</h2>
-      <p>The model reconstructs the lab and camera routing. The gestures and timing are illustrative.</p>
+      <p>Explore the lab and replay de-identified avatar movements from a recorded take for each condition and task.</p>
 
       <fieldset id="controls" disabled aria-labelledby="preview-title">
         <div class="controls">
@@ -48,7 +48,7 @@
               <option value="b">B close-up</option>
             </select>
           </div>
-          <button type="button" id="play"><span data-fit>Play movement</span></button>
+          <button type="button" id="play" disabled><span data-fit>Play movement</span></button>
         </div>
 
         <p id="condition-help" class="view-help" data-fit>The curtain is up. Each headset receives the other participant’s camera feed.</p>
@@ -87,7 +87,11 @@
               <span class="identity pov-title" data-fit>A’s view</span>
               <span class="view-source" id="pov-a-source" data-fit>Camera B feed, red sleeves</span>
             </figcaption>
-            <canvas class="pov-image" id="pov-a" width="374" height="332" role="img" aria-labelledby="pov-a-title"></canvas>
+            <div class="pov-window">
+              <canvas class="pov-image" id="pov-a" width="320" height="284" role="img" aria-labelledby="pov-a-title" aria-describedby="pov-a-role"></canvas>
+              <p class="pov-no-signal" hidden>No video signal</p>
+            </div>
+            <p class="pov-role" id="pov-a-role" data-fit>Participant A · Leader</p>
           </figure>
 
           <figure class="pov pov-b b">
@@ -95,7 +99,11 @@
               <span class="identity pov-title" data-fit>B’s view</span>
               <span class="view-source" id="pov-b-source" data-fit>Camera A feed, green sleeves</span>
             </figcaption>
-            <canvas class="pov-image" id="pov-b" width="374" height="332" role="img" aria-labelledby="pov-b-title"></canvas>
+            <div class="pov-window">
+              <canvas class="pov-image" id="pov-b" width="320" height="284" role="img" aria-labelledby="pov-b-title" aria-describedby="pov-b-role"></canvas>
+              <p class="pov-no-signal" hidden>No video signal</p>
+            </div>
+            <p class="pov-role" id="pov-b-role" data-fit>Participant B · Follower</p>
           </figure>
         </div>
 
@@ -105,7 +113,7 @@
               <label for="movement-time" data-fit>Movement time</label>
               <span id="time-display" aria-hidden="true"></span>
             </div>
-            <input id="movement-time" type="range" min="0" max="5.6" step="0.01" value="1.64">
+            <input id="movement-time" type="range" min="0" max="0" step="any" value="0" disabled>
           </div>
           <label class="check">
             <input id="joints" type="checkbox" aria-describedby="joint-key">
@@ -114,7 +122,8 @@
           <button type="button" id="reset"><span data-fit>Reset view</span></button>
         </div>
 
-        <p id="movement-description" class="view-help" data-fit>A leads. B follows after an illustrative delay. Both avatars use the same anatomical arm in the cross-fed view.</p>
+        <p id="replay-status" class="view-help" data-fit role="status">Loading the recorded trial…</p>
+        <p id="movement-description" class="view-help" data-fit>Playback follows the recorded trial at 1× speed. When a joint is obscured and its pose is unavailable, the avatar uses its resting pose for that joint.</p>
 
         <p id="joint-key" class="view-help" hidden>Joint markers show each avatar’s shoulders, elbows, and wrists.</p>
 
@@ -143,7 +152,7 @@
 
     <section id="data-availability">
       <h2>Data availability</h2>
-      <p>No datasets have been released yet. When data are available, this page will link to the release and its documentation, including how to access and reuse the data.</p>
+      <p>No standalone datasets have been released yet. When data are available, this page will link to the release and its documentation, including how to access and reuse the data.</p>
       <a href="https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases">View study releases on GitHub</a>
     </section>
   </main>

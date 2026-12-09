@@ -7,10 +7,14 @@ Maintain the [public project website](https://georgefejer91.github.io/Body-Swap-
 ## Ownership
 
 - GitHub Pages publishes the static homepage and its assets from `main:/docs`.
-- [`viewer/`](../viewer/) owns the representative setup and illustrative movement
-  clips. The homepage covers all nine viewing-condition and movement-task
-  combinations. Participant-derived motion and source records require approval
-  before publication.
+- [`viewer/`](../viewer/) owns the representative setup and recorded-motion
+  playback. The homepage provides one de-identified avatar replay for each of the
+  nine viewing-condition and movement-task combinations. Playback starts and ends
+  at the checked trial boundaries and uses elapsed wall time.
+- The approved website assets contain avatar transforms, relative frame and
+  trial timing, pose availability, and condition and role labels. Keep source
+  media, participant identifiers, EEG and private evidence in the analysis
+  repository. Additional participant-derived material requires release approval.
 - The [public repository](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site) owns the website and [release records](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases).
 - The separate analysis repository owns working data, source reconciliation, and analysis. Bring only material approved for public sharing into this repository.
 - Keep agent guidance in `for-ai/` and public deliverables outside it.

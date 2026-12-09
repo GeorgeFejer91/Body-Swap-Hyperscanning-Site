@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { prepare, layout } from '@chenglou/pretext';
 import { patchPoints, plugAngle } from './patch.mjs';
+import { applyRecordingFrame, captureRestPose, curtainDeploymentAt, describeRoles, prepareRecording, restoreRestPose } from './recording.mjs';
 
 const get = id => document.getElementById(id);
 const stage = get('stage');
@@ -20,6 +21,7 @@ const patchHelp = get('patch-help');
 const jointToggle = get('joints');
 const timeline = get('movement-time');
 const timeDisplay = get('time-display');
+const replayStatus = get('replay-status');
 const textMeasures = [...document.querySelectorAll('[data-fit]')];
 
 function sizeLabels() {
@@ -61,19 +63,47 @@ function sizeLabels() {
     const observer = new ResizeObserver(scheduleMeasure);
     textMeasures.forEach(label => observer.observe(label));
     const changes = new MutationObserver(scheduleMeasure);
-    for (const region of [controlsPanel, get('role-assignment'), get('movement-description')]) {
-      changes.observe(region, { subtree: true, childList: true, characterData: true });
+    for (const label of textMeasures) {
+      changes.observe(label, { subtree: true, childList: true, characterData: true });
     }
     scheduleMeasure();
   });
 }
 
+function instanceRepeatedMeshes(root, candidates) {
+  const groups = new Map();
+  for (const mesh of candidates) {
+    if (!mesh.isMesh || mesh.isSkinnedMesh || mesh.children.length) continue;
+    const key = `${mesh.geometry.id}/${mesh.material.id}`;
+    const group = groups.get(key) ?? [];
+    group.push(mesh);
+    groups.set(key, group);
+  }
+
+  root.updateWorldMatrix(true, true);
+  const local = root.matrixWorld.clone().invert();
+  for (const [first, ...others] of groups.values()) {
+    if (!others.length) continue;
+    const parts = [first, ...others];
+    const batch = new T.InstancedMesh(first.geometry, first.material, parts.length);
+    batch.name = first.name;
+    const matrix = new T.Matrix4();
+    parts.forEach((part, index) => {
+      batch.setMatrixAt(index, matrix.multiplyMatrices(local, part.matrixWorld));
+      part.removeFromParent();
+    });
+    batch.computeBoundingSphere();
+    root.add(batch);
+  }
+}
+
 async function start() {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.01;
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.type = T.PCFShadowMap;
 
   const scene = new T.Scene();
@@ -82,7 +112,7 @@ async function start() {
   const key = new T.DirectionalLight('#fff0df', 2.18);
   key.position.set(-2.05, 5.5, 2.65);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(1024, 1024);
   Object.assign(key.shadow.camera, { left: -3.2, right: 3.2, top: 3.2, bottom: -3.2, near: .5, far: 9 });
   key.shadow.radius = 3.6;
   key.shadow.intensity = .73;
@@ -101,6 +131,18 @@ async function start() {
 
   const gltf = await new GLTFLoader().loadAsync(new URL('./setup.glb', import.meta.url).href);
   const model = gltf.scene;
+  // Small repeated headset parts and curtain links follow their existing parent.
+  // Batch their draws without combining any articulated body joints.
+  for (const seat of ['A', 'B']) {
+    for (const name of [`${seat}_SMARTING`, `${seat}_VIVE`, `EEG_Laptop_${seat}`, `VIVE_Laptop_${seat}`]) {
+      const root = model.getObjectByName(name);
+      const parts = [];
+      root.traverse(part => parts.push(part));
+      instanceRepeatedMeshes(root, parts);
+    }
+  }
+  const divider = model.getObjectByName('Curtain_Divider');
+  instanceRepeatedMeshes(divider, divider.children.filter(part => part.name.startsWith('Curtain_chain_link')));
   model.traverse(part => {
     if (!part.isMesh) return;
     if (part.isSkinnedMesh) part.frustumCulled = false;
@@ -109,25 +151,29 @@ async function start() {
   });
   scene.add(model);
 
-  const divider = model.getObjectByName('Curtain_Divider');
   const curtainFabric = divider.getObjectByName('Curtain_Fabric') ?? divider;
   const curtainRoll = divider.getObjectByName('Curtain_Roll');
   const deployedRadius = curtainRoll?.scale.x;
   const lab = model.getObjectByName('Lab_Apparatus');
   const researcher = model.getObjectByName('Researcher_Control_Station');
   const researcherJoints = researcher.userData.joints.map(name => researcher.getObjectByName(name));
-  const eyeRenderer = new T.WebGLRenderer({ antialias: true });
-  eyeRenderer.setSize(374, 332);
-  eyeRenderer.toneMapping = renderer.toneMapping;
-  eyeRenderer.toneMappingExposure = renderer.toneMappingExposure;
-  const eyeCamera = new T.PerspectiveCamera(88, 374 / 332, .040, 18);
+  const eyeCamera = new T.PerspectiveCamera(88, 320 / 284, .040, 18);
   const eyeTarget = new T.Vector3();
-  const participantHeads = ['A','B'].map(label => model.getObjectByName(label + '_Head'));
-  const eyePanes = ['a','b'].map(label => ({
-    canvas: get('pov-' + label),
-    summary: get('pov-' + label + '-source'),
-  }));
-  eyePanes.forEach(pane => { pane.context = pane.canvas.getContext('2d'); });
+  const participantHeads = ['A', 'B'].map(label => model.getObjectByName(label + '_Head'));
+  const eyePanes = ['a', 'b'].map(label => {
+    const canvas = get('pov-' + label);
+    const eyeRenderer = new T.WebGLRenderer({ canvas });
+    eyeRenderer.setSize(canvas.width, canvas.height, false);
+    eyeRenderer.toneMapping = renderer.toneMapping;
+    eyeRenderer.toneMappingExposure = renderer.toneMappingExposure;
+    return {
+      canvas,
+      renderer: eyeRenderer,
+      summary: get('pov-' + label + '-source'),
+      role: get('pov-' + label + '-role'),
+      noSignal: canvas.nextElementSibling,
+    };
+  });
 
   const machineLabels = [...get('machine-labels').children].map(label => {
     const machine = model.getObjectByName(label.dataset.node);
@@ -150,8 +196,6 @@ async function start() {
     model.getObjectByName(label + '_VIVE'), model.getObjectByName(label + '_VIVE_Tether'),
     model.getObjectByName(label + '_VIVE_Link_To_Own_Laptop'),
   ]);
-  const mixer = new T.AnimationMixer(model);
-  const actions = new Map(gltf.animations.map(clip => [clip.name, mixer.clipAction(clip)]));
   const armParts = ['Shoulder', 'Elbow', 'Wrist'];
   const markerShape = new T.SphereGeometry(.027, 12, 8);
   const markerPaint = new T.MeshBasicMaterial({ color: '#ffc651', depthTest: false });
@@ -166,11 +210,15 @@ async function start() {
     }
   }
 
-  let active;
-  let time = 1.64;
-  let playing = false;
-  let lastFrame;
+  let recording;
+  let request;
+  let time = 0;
+  let clockStart;
   let animationRequest;
+  let shownTime;
+  let shadowFrame = 0;
+  const observedCanvases = [canvas, ...eyePanes.map(pane => pane.canvas)];
+  const visibleCanvases = new Set(observedCanvases);
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, .01, 30);
   const orbit = new OrbitControls(camera, canvas);
   orbit.enablePan = false;
@@ -212,24 +260,13 @@ async function start() {
     }
   }
 
-  function renderEyes() {
+  function renderEyes(visibleOnly) {
     const swap = condition.value !== 'control';
-    const connected = videoPatch.value !== 'open';
-    if (swap && !connected) {
-      eyePanes.forEach(({canvas, context}) => {
-        context.fillStyle = '#22262a';
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.fillStyle = '#faf7f0';
-        context.font = '600 23px Arial';
-        context.textAlign = 'center';
-        context.textBaseline = 'middle';
-        context.fillText('No video signal', canvas.width / 2, canvas.height / 2);
-      });
-      return;
-    }
+    if (swap && videoPatch.value === 'open') return;
     const labWasVisible = lab.visible;
     lab.visible = false;
     for (const [recipient, pane] of eyePanes.entries()) {
+      if (visibleOnly && !visibleCanvases.has(pane.canvas)) continue;
       const source = swap && videoPatch.value === 'cross' ? 1 - recipient : recipient;
       const head = participantHeads[source];
       eyeCamera.position.set(0, .006, swap ? .154 : .082);
@@ -238,17 +275,33 @@ async function start() {
       head.localToWorld(eyeTarget);
       eyeCamera.lookAt(eyeTarget);
       head.visible = false;
-      eyeRenderer.render(scene, eyeCamera);
-      pane.context.drawImage(eyeRenderer.domElement, 0, 0);
+      pane.renderer.render(scene, eyeCamera);
       head.visible = true;
     }
     lab.visible = labWasVisible;
   }
 
-  function renderScene() {
-    render();
-    renderEyes();
+  function renderScene(visibleOnly = false) {
+    if (!visibleOnly || visibleCanvases.has(canvas)) {
+      if (!visibleOnly || shadowFrame++ % 4 === 0) renderer.shadowMap.needsUpdate = true;
+      render();
+    }
+    renderEyes(visibleOnly);
   }
+
+  const visibility = new IntersectionObserver(entries => {
+    let entered = false;
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) {
+        visibleCanvases.add(target);
+        entered = true;
+      } else {
+        visibleCanvases.delete(target);
+      }
+    }
+    if (entered && clockStart === undefined) renderScene(true);
+  });
+  observedCanvases.forEach(canvas => visibility.observe(canvas));
 
   function fit() {
     const aspect = canvas.clientWidth / canvas.clientHeight;
@@ -271,48 +324,105 @@ async function start() {
     camera.zoom = 1;
     lab.visible = Boolean(preset.lab);
     stage.dataset.view = view.value;
+    renderer.shadowMap.needsUpdate = true;
     orbit.update();
     fit();
   }
 
-  const tasks = {
-    a: { suffix: 'A leads', roles: ['Leader', 'Follower'] },
-    b: { suffix: 'B leads', roles: ['Follower', 'Leader'] },
-    joint: { suffix: 'Joint action', roles: ['Joint action', 'Joint action'] },
-  };
   const timeFormatter = new Intl.NumberFormat('en', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-  function showTime() {
+  function formatTime(seconds) {
+    const tenths = Math.round(seconds * 10);
+    const mins = Math.floor(tenths / 600);
+    const rest = timeFormatter.format((tenths % 600) / 10).padStart(4, '0');
+    return `${mins}:${rest}`;
+  }
+
+  function showTime(force = false) {
+    const tenth = Math.round(time * 10);
+    if (!force && tenth === shownTime) return;
+    shownTime = tenth;
     timeline.value = String(time);
     const seconds = timeFormatter.format(time);
     timeline.setAttribute('aria-valuetext', `${seconds} seconds`);
-    timeDisplay.textContent = `${seconds} / ${timeFormatter.format(active.getClip().duration)} s`;
+    timeDisplay.textContent = `${formatTime(time)} / ${formatTime(recording.length)}`;
+  }
+
+  function showFrame(seconds, forceTime = false) {
+    time = seconds;
+    const sourceTime = recording.start + time;
+    applyRecordingFrame(recording, sourceTime);
+    if (recording.curtainKeyframes) {
+      showCurtain(curtainDeploymentAt(recording.curtainKeyframes, sourceTime));
+    }
+    showTime(forceTime);
+    renderScene(!forceTime);
   }
 
   function updateRoles() {
-    const { roles: [roleA, roleB], suffix } = tasks[roles.value];
+    const [roleA, roleB] = describeRoles(roles.value);
     get('role-a').textContent = roleA;
     get('role-b').textContent = roleB;
-    const direct = condition.value === 'control';
-    const newAction = actions.get(`${direct ? 'Control mirror' : 'Body swap'} - ${suffix}`);
-    if (active && active !== newAction) active.stop();
-    active = newAction;
-    active.play();
-    active.time = time;
-    mixer.update(0);
+    eyePanes[0].role.textContent = `Participant A · ${roleA}`;
+    eyePanes[1].role.textContent = `Participant B · ${roleB}`;
     stage.dataset.task = roles.value;
-    timeline.max = String(active.getClip().duration);
-    showTime();
-    const timing = {
-      a: 'A leads. B follows after an illustrative delay.',
-      b: 'B leads. A follows after an illustrative delay.',
-      joint: 'Both avatars start the gesture together.',
-    }[roles.value];
-    const mapping = direct
-      ? 'The facing avatars use opposite arms to mirror each other.'
-      : 'Both avatars use the same anatomical arm in the cross-fed view.';
-    get('movement-description').textContent = `${timing} ${mapping}`;
-    renderScene();
+  }
+
+  async function loadRecording() {
+    setPlaying(false);
+    request?.abort();
+    request = new AbortController();
+    const { signal } = request;
+    if (recording) restoreRestPose(recording);
+    recording = undefined;
+    time = 0;
+    timeline.value = '0';
+    timeline.removeAttribute('aria-valuetext');
+    timeline.disabled = playback.disabled = true;
+    timeDisplay.textContent = '';
+    replayStatus.textContent = 'Loading the recorded trial…';
+    stage.dataset.replay = 'loading';
+    updateRoles();
+    if (stage.dataset.condition !== condition.value) {
+      updateCondition();
+    } else {
+      showCurtain(Number(condition.value === 'swap'));
+      renderScene();
+    }
+    announceView();
+
+    const selectedCondition = condition.value;
+    const selectedRole = roles.value;
+    const file = new URL(`./replays/${selectedCondition}-${selectedRole}.json.gz`, import.meta.url);
+
+    try {
+      const response = await fetch(file, { signal });
+      if (!response.ok || !response.body) throw new Error('The recorded trial could not be opened.');
+      const decoded = response.body.pipeThrough(new DecompressionStream('gzip'));
+      const data = await new Response(decoded).json();
+      if (signal.aborted) return;
+      if (data.condition !== selectedCondition || data.role !== selectedRole) {
+        throw new Error('Trial labels do not match the requested replay.');
+      }
+      const next = prepareRecording(data, model);
+      if (!(Number.isFinite(next.start) && Number.isFinite(next.stop) &&
+            next.start >= 0 && next.stop > next.start && next.stop <= next.duration)) {
+        throw new Error('The recorded trial has invalid playback boundaries.');
+      }
+
+      recording = { ...next, length: next.stop - next.start };
+      captureRestPose(recording);
+      timeline.max = String(recording.length);
+      showFrame(0, true);
+      timeline.disabled = playback.disabled = false;
+      stage.dataset.replay = 'ready';
+      replayStatus.textContent = '';
+    } catch (error) {
+      if (signal.aborted) return;
+      stage.dataset.replay = 'unavailable';
+      replayStatus.textContent = 'The recorded trial could not load. Select a different trial or reload the page to retry.';
+      console.error(error);
+    }
   }
 
   function showCurtain(deployment) {
@@ -334,8 +444,6 @@ async function start() {
     equipment.forEach(part => { part.visible = headset.checked; });
     plugs.forEach(({lead}) => { lead.visible = headset.checked; });
     stage.dataset.headsets = headset.checked ? 'on' : 'off';
-    fit();
-    renderEyes();
   }
 
   function updatePatch() {
@@ -363,7 +471,10 @@ async function start() {
       open: ['Camera lead unplugged', 'Camera lead unplugged'],
       moved: ['Replugged example · camera A', 'Replugged example · camera B'],
     }[state];
-    eyePanes.forEach(({summary}, i) => { summary.textContent = viewSources[i]; });
+    eyePanes.forEach(({ summary, noSignal }, i) => {
+      summary.textContent = viewSources[i];
+      noSignal.hidden = direct || state !== 'open';
+    });
     renderScene();
   }
 
@@ -378,32 +489,32 @@ async function start() {
     conditionHelp.textContent = `The curtain is ${curtainDown ? 'down' : 'up'}. ${feed}`;
     stage.dataset.condition = condition.value;
     updateEquipment();
-    updateRoles();
     updatePatch();
   }
 
   function advance(timestamp) {
-    if (!playing) return;
-    if (lastFrame !== undefined) {
-      mixer.update(Math.min((timestamp - lastFrame) / 1000, .05));
-      time = active.time;
-      showTime();
-      renderScene();
-    }
-    lastFrame = timestamp;
-    animationRequest = requestAnimationFrame(advance);
+    if (clockStart === undefined) return;
+    const position = T.MathUtils.clamp((timestamp - clockStart) / 1000, 0, recording.length);
+    const ended = position === recording.length;
+    if (ended) setPlaying(false);
+    showFrame(position, ended);
+    if (!ended) animationRequest = requestAnimationFrame(advance);
   }
 
   function setPlaying(next) {
-    playing = next;
-    lastFrame = undefined;
-    playback.firstElementChild.textContent = playing ? 'Pause movement' : 'Play movement';
     cancelAnimationFrame(animationRequest);
-    if (playing) animationRequest = requestAnimationFrame(advance);
+    playback.firstElementChild.textContent = next ? 'Pause movement' : 'Play movement';
+    if (!next) {
+      clockStart = undefined;
+      return;
+    }
+    if (time >= recording.length) showFrame(0, true);
+    clockStart = performance.now() - time * 1000;
+    animationRequest = requestAnimationFrame(advance);
   }
 
   function announceView() {
-    const [roleA, roleB] = tasks[roles.value].roles;
+    const [roleA, roleB] = describeRoles(roles.value);
     get('status').textContent = `${conditionHelp.textContent} ${presets[view.value].description}. Participant A, ${roleA}. Participant B, ${roleB}. ` +
       `Headsets ${headset.checked ? 'visible' : 'hidden to reveal caps'}. ` +
       patchDescriptions[videoPatch.value];
@@ -429,10 +540,15 @@ async function start() {
 
   orbit.addEventListener('change', render);
   new ResizeObserver(fit).observe(canvas);
-  condition.addEventListener('change', () => { updateCondition(); announceView(); });
-  roles.addEventListener('change', () => { updateRoles(); announceView(); });
+  condition.addEventListener('change', loadRecording);
+  roles.addEventListener('change', loadRecording);
   view.addEventListener('change', () => { updateView(); announceView(); });
-  headset.addEventListener('change', () => { updateEquipment(); announceView(); });
+  headset.addEventListener('change', () => {
+    updateEquipment();
+    if (recording) showFrame(time);
+    else renderScene();
+    announceView();
+  });
   videoPatch.addEventListener('change', () => {
     view.value = 'bench';
     updatePatch();
@@ -440,7 +556,15 @@ async function start() {
     announceView();
   });
   get('reset').addEventListener('click', updateView);
-  playback.addEventListener('click', () => setPlaying(!playing));
+  playback.addEventListener('click', () => {
+    if (clockStart === undefined) {
+      setPlaying(true);
+      return;
+    }
+    const position = Math.min(recording.length, (performance.now() - clockStart) / 1000);
+    setPlaying(false);
+    showFrame(position, true);
+  });
   jointToggle.addEventListener('change', () => {
     if (jointToggle.checked) camera.layers.enable(1);
     else camera.layers.disable(1);
@@ -449,25 +573,24 @@ async function start() {
     render();
   });
   timeline.addEventListener('input', () => {
-    time = Number(timeline.value);
-    active.time = time;
-    mixer.update(0);
-    showTime();
-    renderScene();
+    const position = Number(timeline.value);
+    if (clockStart !== undefined) clockStart = performance.now() - position * 1000;
+    showFrame(position, true);
   });
 
   updateView();
-  updateCondition();
   get('scene-poster').hidden = true;
   sceneMessage.hidden = true;
   controlsPanel.disabled = false;
   sizeLabels();
   stage.dataset.ready = 'true';
+  void loadRecording();
 }
 
 sceneMessage.textContent = 'Loading the 3D model…';
 start().catch(error => {
   canvas.tabIndex = -1;
   sceneMessage.textContent = 'The interactive model is unavailable. Showing a still view of the setup.';
+  replayStatus.textContent = '';
   console.error(error);
 });

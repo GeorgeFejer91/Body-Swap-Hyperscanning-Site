@@ -6,6 +6,7 @@ const vector = values => new T.Vector3(...values);
 const up = new T.Vector3(0, 1, 0);
 const down = new T.Vector3(0, -1, 0);
 const sphere = new T.SphereGeometry(1, 24, 16);
+const smallSphere = new T.SphereGeometry(1, 12, 8);
 const boxes = new Map();
 const unitCylinder = new T.CylinderGeometry(1, 1, 1, 16);
 const material = (name, color, roughness = .78, metalness = 0) =>
@@ -56,7 +57,8 @@ function mesh(parent, name, geometry, paint, position) {
 }
 
 function oval(parent, name, position, radii, paint) {
-  const part = mesh(parent, name, sphere, paint, position);
+  const geometry = Math.max(...radii) < .02 ? smallSphere : sphere;
+  const part = mesh(parent, name, geometry, paint, position);
   part.scale.set(...radii);
   return part;
 }
@@ -696,49 +698,16 @@ function divider(parent) {
   }
 }
 
-const period = 5.6;
-
-function gesture(arm, time) {
-  const t = 2 * Math.PI * time / period;
-  const lift = .5 - .5 * Math.cos(t);
-  const travel = Math.sin(t) * .15;
-  const hand = -arm.side;
-  return poseArm(arm, [hand * (-.21 + travel), -.93 + .30 * lift, .25 + .25 * lift],
-    [hand * (.12 + .55 * travel), -.45 + 1.33 * lift, .88 - .42 * lift], hand * (-.12 + .42 * Math.sin(t - .3)));
-}
-
 function restPose(arm) {
   const side = arm.side;
   return poseArm(arm, [side * .21, -.973, .11], [side * -.19, -.46, .87], side * .30);
-}
-
-function roleClip(avatars, label, leaderIndex, mirror = false) {
-  const samples = 112;
-  const times = Array.from({ length: samples + 1 }, (_, i) => period * i / samples);
-  const tracks = [];
-  for (const [index, avatar] of avatars.entries()) {
-    const useLeft = mirror && index !== (leaderIndex ?? 0);
-    const active = useLeft ? avatar.left : avatar.right;
-    const inactive = useLeft ? avatar.right : avatar.left;
-    const delay = leaderIndex === null || index === leaderIndex ? 0 : .38;
-    const tracksForArm = (arm, keyTimes, poses) => {
-      for (const [jointIndex, joint] of [arm.shoulder, arm.elbow, arm.wrist].entries()) {
-        const rotations = poses.flatMap(pose => pose[jointIndex].toArray());
-        tracks.push(new T.QuaternionKeyframeTrack(joint.name + '.quaternion', keyTimes, rotations));
-      }
-    };
-    tracksForArm(active, times, times.map(time => gesture(active, time - delay)));
-    const resting = restPose(inactive);
-    tracksForArm(inactive, [0, period], [resting, resting]);
-  }
-  return new T.AnimationClip(label, period, tracks);
 }
 
 export function makeStudy() {
   const world = new T.Scene();
   world.name = 'Body-swap hyperscanning · representative setup';
   world.userData = {
-    units: 'meters', movement: 'Illustrative imitation; timing is not derived from study recordings',
+    units: 'meters',
     reference: 'Seat orientation, divider, and floor marks referenced to three study-room camera recordings; dimensions approximate',
     cap: 'mBrainTrain SMARTING RBE-24-STD, 24 channels plus CMS and DRL',
   };
@@ -755,12 +724,7 @@ export function makeStudy() {
   makeLab(world);
   setArm(a.right, restPose(a.right));
   setArm(b.right, restPose(b.right));
-  const pair = [a, b];
-  return { world, clips: [
-    roleClip(pair, 'Body swap - A leads', 0), roleClip(pair, 'Body swap - B leads', 1),
-    roleClip(pair, 'Control mirror - A leads', 0, true), roleClip(pair, 'Control mirror - B leads', 1, true),
-    roleClip(pair, 'Body swap - Joint action', null), roleClip(pair, 'Control mirror - Joint action', null, true),
-  ] };
+  return { world };
 }
 
 function floorMarks(parent) {
