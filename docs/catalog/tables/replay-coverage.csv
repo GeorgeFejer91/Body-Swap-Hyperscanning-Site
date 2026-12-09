@@ -275,7 +275,7 @@ trial_id,staged_public_preview,original_camera_catalogued,local_browser_evidence
 061-062/1pp_leader,replays/061-062/1pp_leader.json.gz,True,full condition,7b3547a594e081fd2e8385e03b6672b84b5b5e04ca933103917c02a59aa420d2,841ea926845a3a:a54cbbce29f4a2:12:13,False,40,True,7,full_trial,2,
 061-062/1pp_follower,replays/061-062/1pp_follower.json.gz,True,full condition,7b3547a594e081fd2e8385e03b6672b84b5b5e04ca933103917c02a59aa420d2,841ea926845a3a:a54cbbce29f4a2:14:15,False,41,True,7,full_trial,2,
 061-062/1pp_freeflow,replays/061-062/1pp_freeflow.json.gz,True,full condition,7b3547a594e081fd2e8385e03b6672b84b5b5e04ca933103917c02a59aa420d2,841ea926845a3a:a54cbbce29f4a2:16:17,False,41,True,7,full_trial,2,
-061-062/3pp_leader,,True,pending,,,,,,,,,
+061-062/3pp_leader,replays/061-062/3pp_leader.json.gz,True,full condition,7b3547a594e081fd2e8385e03b6672b84b5b5e04ca933103917c02a59aa420d2,841ea926845a3a:a54cbbce29f4a2:22:23,False,41,True,7,full_trial,2,
 061-062/3pp_follower,,True,pending,,,,,,,,,
 061-062/3pp_freeflow,replays/061-062/3pp_freeflow.json.gz,True,full condition,7b3547a594e081fd2e8385e03b6672b84b5b5e04ca933103917c02a59aa420d2,841ea926845a3a:a54cbbce29f4a2:26:27,False,41,True,7,full_trial,2,
 063-064/control_leader,,True,pending,,,,,,,,,
