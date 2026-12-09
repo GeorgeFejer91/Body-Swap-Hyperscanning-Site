@@ -1,0 +1,7 @@
+item,measure,recorded_scale,interpretation,evidence
+selfOther,Pictorial self–other overlap,0–6,Higher scores indicate greater overlap. Baseline used the intake pictorial relationship item.,Unity prefab and Qualtrics intake
+boundaries,Salience of body boundaries,0–1,Imperceptible to extremely salient body boundaries.,Unity prefab
+sync1,Perceived synchrony of the viewed body and one’s physical movements,0–1,Unity recorded a slider value.,Unity prefab SyncQuestion1
+sync2,Perceived ownership of the viewed body,0–1,Unity recorded a slider value.,Unity prefab SyncQuestion2
+sync3,Perceived control over the viewed body’s movements,0–1,Unity recorded a slider value.,Unity prefab SyncQuestion3
+sync4,Feeling that the other person controlled one’s physical movements,0–1,Unity recorded a slider value.,Unity prefab SyncQuestion4
