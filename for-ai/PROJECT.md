@@ -98,11 +98,15 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   Seat B's shoe fit covers all 6,207 original camera frames and follows
   the opening leg exchange and separate foot slides at 107–109 s. The
   fit removes the 47.50 s shoe jump and carries both contacts through the
-  catalogue lead-in and outro. Hip tracking still moves the knees during
-  several late holds, with the largest between-frame shoe displacement
-  near 169.25 s. The private 025–026 reviews hold the source and browser
-  evidence. The original catalogue clock and EEG remain available. The
-  nine packed trial windows retain their original presentation timestamps.
+  catalogue lead-in and outro. Source tracking also steadies seat B's
+  pelvis, knees, torso, and headset from 110.33 s through the outro.
+  The fit preserves the gradual forward lean and the upward head tilt
+  near 190 s. Two short left-wrist reversals at 154.24 s and 174.11 s
+  were repaired against the camera holds. Other arm and earlier body
+  artifacts remain under review. The private 025–026 reviews hold the
+  source and browser evidence. The original catalogue clock and EEG
+  remain available. The nine packed trial windows retain their original
+  presentation timestamps.
 - [ ] Retarget each participant's motion to the corresponding existing avatar
   and play each take in the browser with the original timing, relative
   positions, and leader, follower, or joint-action roles.

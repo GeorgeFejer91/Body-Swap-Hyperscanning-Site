@@ -33,7 +33,7 @@ const extentLabels = {
 };
 const reviewedReplayPaths = new Map([
   ['control-a', 'replays/control-a.bin.gz?v=4'],
-  ['swap-open-a', 'replays/swap-open-a.bin.gz?v=6'],
+  ['swap-open-a', 'replays/swap-open-a.bin.gz?v=7'],
 ]);
 const sampleEntries = Object.fromEntries(Object.entries(sampleDyads).map(([id, entry]) => {
   const { participants, takes } = entry;
