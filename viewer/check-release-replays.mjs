@@ -47,6 +47,16 @@ try {
         assert.equal(await page.locator('.eeg-traces canvas:visible').count(), take.views);
         const duration = Number(await timeline.getAttribute('max'));
         assert(duration > 0);
+        if (take.sourceDisplayEnd) {
+          const { seconds, conditionWindow } = take.sourceDisplayEnd;
+          assert(Math.abs(duration - seconds) < 0.000001, `Playback ended at ${duration}s`);
+          const { start, end, basis } = conditionWindow;
+          const label = basis === 'visual' ? 'Visual movement window' : 'Estimated condition window';
+          const window = page.locator('#eeg-condition');
+          assert(await window.isVisible());
+          const note = start < 0 || end > duration ? ' · extends beyond the source excerpt' : '';
+          assert.equal(await window.textContent(), `${label} ${start.toFixed(2)} to ${end.toFixed(2)} s${note}`);
+        }
         if (Object.hasOwn(expectedEnds, take.key)) {
           assert(Math.abs(duration - expectedEnds[take.key]) < 0.000001, `Playback ended at ${duration}s`);
         }

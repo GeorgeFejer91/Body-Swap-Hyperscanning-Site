@@ -293,7 +293,7 @@ trial_id,staged_public_preview,original_camera_catalogued,local_browser_evidence
 065-066/1pp_leader,replays/065-066/1pp_leader.json.gz,True,full condition,607c08e1b618b62ae13398beff562d4c14e79f4d5d2a6dfac4ae1addf9d9009b,30f8d2be61f24c:keyboard5:201:203,False,0,True,7,full_trial,2,
 065-066/1pp_follower,replays/065-066/1pp_follower.json.gz,True,full condition,8dda10f993df8612b64f2662eabc4383923b263ae713673e027da9f871560ef0,30f8d2be61f24c:keyboard5:225:227,False,0,True,7,full_trial,2,
 065-066/1pp_freeflow,replays/065-066/1pp_freeflow.json.gz,True,full condition,8dda10f993df8612b64f2662eabc4383923b263ae713673e027da9f871560ef0,30f8d2be61f24c:keyboard5:217:219,False,0,True,7,full_trial,2,
-065-066/3pp_leader,,True,pending,,,,,,,,,
+065-066/3pp_leader,replays/065-066/3pp_leader.json.gz,True,full condition,8dda10f993df8612b64f2662eabc4383923b263ae713673e027da9f871560ef0,30f8d2be61f24c:keyboard6:87:89,False,0,True,7,full_trial,2,
 065-066/3pp_follower,replays/065-066/3pp_follower.json.gz,True,mid-trial excerpt,8dda10f993df8612b64f2662eabc4383923b263ae713673e027da9f871560ef0,30f8d2be61f24c:keyboard6:113:115,True,0,True,5,excerpt,2,
 065-066/3pp_freeflow,,True,pending,,,,,,,,,
 067-068/control_leader,replays/067-068/control_leader.json.gz,True,pending,bc369d4fffb1181340be1c30f91de9ce1f9b0eb8e9b54a1bc12d794095c273a9,,,,,,camera_window,0,camera movement window fits the original; native event and EEG alignment remain unverified
