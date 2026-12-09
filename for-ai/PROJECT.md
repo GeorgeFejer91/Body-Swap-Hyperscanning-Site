@@ -74,13 +74,13 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   document occluded or uncertain motion and any interpolated intervals.
   The packer applies [source-reviewed pose repairs](../viewer/reviewed-pose-repairs.json)
   to matching exports. The review repaired 104 brief pose failures across
-  eight clips and reconstructed both of seat A's legs in `control-a` from
-  measured shoe holds and transitions. All nine clips retain their 43,964
-  presentation timestamps. Source frames confirm seat B holds both shoes
-  steady from 76–88 s. Reconstruct that hold and its entry and exit, then
-  review the remaining abrupt wrist motion in `control-a`. The fitted take
-  and matched camera evidence live in the analysis repository's private
-  control-follower foot review.
+  eight clips and reconstructed both participants' legs in `control-a`
+  from measured shoe holds and transitions. All nine clips retain their
+  43,964 presentation timestamps. The fitted take and matched camera
+  evidence live in the analysis repository's private control-follower
+  foot review. Review seat A's left arm around 30–42 s and seat B's right
+  arm around 90–104 s against the source. The footage shows continuous
+  gestures where shoulder and elbow estimates are intermittent.
 - [ ] Retarget each participant's motion to the corresponding existing avatar
   and play each take in the browser with the original timing, relative
   positions, and leader, follower, or joint-action roles.
