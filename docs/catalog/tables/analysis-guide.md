@@ -26,9 +26,13 @@ The analysis tables use original study IDs and portable relative file paths. Tri
 
 `pose_motion_status` in `trials.csv` records the pose evidence available to the movement-order audit. Use `replay-coverage.csv` for current playback availability, including replays with unavailable opening frames. Use `assigned_role` for source-verified participant roles and `protocol_role_candidate` for the expected study assignment.
 
+In `replay-coverage.csv`, `staged_public_preview` is the release path of the qualified replay for the planned trial. An empty path means no replay qualified for that trial. `local_browser_evidence` preserves the upstream EEG preview review status. Use `staged_extent` and `staged_eeg_views_with_trace` for the extent and EEG coverage of the published replay.
+
 The portable replay `role` field preserves the source preview tag. The website displays individual leader and follower badges when the trial has a reviewed, complementary pair of wearer assignments. Individual roles remain unresolved for interrupted attempts. Joint action identifies the shared task.
 
 The reviewed pose tracks for eight 017–018 replays and two 019–020 replays preserve the previous frame timestamps, trial edges, camera references and EEG traces. The 027–028 third-person follower replay now covers the full recorded trial with both EEG traces.
+
+For `017-018/control_freeflow`, the ankle and leg estimates use the reviewed camera-plane fit for all four planted shoes. Foot depth remains estimated.
 
 ## Time and units
 
