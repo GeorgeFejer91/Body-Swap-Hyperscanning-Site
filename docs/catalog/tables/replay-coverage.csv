@@ -159,7 +159,7 @@ trial_id,staged_public_preview,original_camera_catalogued,local_browser_evidence
 035-036/1pp_follower,replays/035-036/1pp_follower.json.gz,True,full condition,2587eea5382c568d3f94de492bddd5048f0d6c31f87092d74cdb5eabb0a2a0f0,d87a4002268ab6:keyboard6:107:109,False,0,True,7,full_trial,2,
 035-036/1pp_freeflow,replays/035-036/1pp_freeflow.json.gz,True,full condition,2587eea5382c568d3f94de492bddd5048f0d6c31f87092d74cdb5eabb0a2a0f0,d87a4002268ab6:keyboard6:77:89,False,0,True,7,full_trial,2,
 035-036/3pp_leader,replays/035-036/3pp_leader.json.gz,True,single wearer,2587eea5382c568d3f94de492bddd5048f0d6c31f87092d74cdb5eabb0a2a0f0,d87a4002268ab6:keyboard6:211:213,False,0,True,7,full_trial,1,
-035-036/3pp_follower,,True,pending,,,,,,,,,
+035-036/3pp_follower,replays/035-036/3pp_follower.json.gz,True,single wearer,2587eea5382c568d3f94de492bddd5048f0d6c31f87092d74cdb5eabb0a2a0f0,d87a4002268ab6:keyboard6:219:221,False,0,True,7,full_trial,1,
 035-036/3pp_freeflow,replays/035-036/3pp_freeflow.json.gz,True,single wearer,2587eea5382c568d3f94de492bddd5048f0d6c31f87092d74cdb5eabb0a2a0f0,d87a4002268ab6:keyboard6:203:205,False,0,True,7,full_trial,1,
 037-038/control_leader,,True,pending,,,,,,,,,
 037-038/control_follower,,True,pending,,,,,,,,,
