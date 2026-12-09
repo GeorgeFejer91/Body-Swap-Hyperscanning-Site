@@ -7,7 +7,7 @@ The analysis tables use original study IDs and portable relative file paths. Tri
 | Table | Contents and joins |
 |---|---|
 | `participants.csv` | Study ID, dyad ID, age in years, self-reported gender, and four handedness responses. One record per ID. Blank demographic fields indicate unavailable evidence. |
-| `demographics-evidence.csv` | Intake and workbook SHA-256, source row coordinates, and match status. Participant 007 has an incomplete anonymous intake without demographic answers. |
+| `demographics-evidence.csv` | Intake and workbook SHA-256, source row coordinates, and match status. Participant 007 lacks verified intake demographics. |
 | `dyads.csv`, `captures.csv` | Dyad roster and native XDF capture groups. Some dyads have multiple capture groups or recording variants. |
 | `trials.csv` | All 432 planned trials with supported clock, task, condition, camera and behavioral evidence. Preserve review flags when filtering. |
 | `trial-participants.csv` | Both study IDs for each trial, seat where known, reviewed role and protocol-derived role candidate, and per-wearer EEG checkpoint checks. |
@@ -17,6 +17,7 @@ The analysis tables use original study IDs and portable relative file paths. Tri
 | `historical-intervals.csv` | Preserved event-table variants and original marker links. Some rows describe alternative labels, repeats, and rest starts. |
 | `xdf-streams.csv`, `interval-signal-coverage.csv` | Native stream IDs and observed coverage. Join by XDF SHA-256 and stream ID. Interval-level records use the original interval ID. |
 | `signal-files.csv` | Numerical payload paths, SHA-256, stream IDs, shapes, and time base. |
+| `trial-eeg-windows.csv` | Sample bounds for each wearer in the 344 matched original camera windows. Join to `signal-files.csv` by both `xdf_sha256` and `stream_id`. These can identify a companion XDF when the trial's own XDF carries only markers. |
 | `recovered-signal-files.csv` | The 120 recovered EEG rows for participant 066, with exact source byte range, checksum, and original sample clock. Four partial rows could not be recovered. |
 | `replay-coverage.csv`, `replay-files.csv` | Coverage by planned trial and the portable replay assets. Join by `trial_id`. Interrupted attempts have distinct `replay_id` values and are kept outside the 432 planned trial rows. |
 | `source-inventory.csv` | Source checksums and bytes. Use checksums to associate archive assets and their versions. Release derivatives have independent checksums. |
@@ -28,6 +29,46 @@ Each signal archive is a NumPy NPZ with ordered `values` samples by channel and 
 Cardiac arrays keep the original waveform words, heart-rate values, and R–R stream values under their corresponding stream IDs. The packet audit identifies recoverable waveform candidates and clock limitations. ECG voltage scaling, per-sample timing, and absolute alignment with EEG remain unresolved where indicated. Recording one or more cardiac streams in an XDF does not establish a participant assignment.
 
 The camera clock uses seconds from the original video's presented timeline. The trial clock uses LSL seconds in the recorded source XDF. Excerpt timing is measured relative to the replay's first presented pose. Skeletal quality flags describe observed, interpolated, or unavailable pose estimates. The EEG replay displays a filtered Cz trace as a preview. Use the full-channel numerical arrays for signal analysis.
+
+For the EEG window table, the camera time of an exported sample is
+
+```text
+camera_time = lsl_offset_corrected_time_s + offset_s
+              + (lsl_offset_corrected_time_s - reference_event_lsl_s) * drift_ppm / 1e6
+```
+
+The window table stores the first and exclusive stop row indices in the exported NumPy arrays. Empty indices indicate no samples inside the window. Where `sample_index_state` is `mask_required`, apply the camera-time bounds to each row in the indexed slice. The finite Cz counts distinguish the numerical export from the earlier browser audit, which applied filtering and timestamp dejittering. Keep the per-window clock witness and original audit checksums when using the alignment.
+
+### Load a trial EEG window in Python
+
+```python
+import csv
+from pathlib import Path
+import numpy as np
+
+root = Path("study-data")
+with (root / "trial-eeg-windows.csv").open(newline="", encoding="utf-8") as file:
+    window = next(r for r in csv.DictReader(file)
+                  if r["trial_id"] == "005-006/control_leader"
+                  and r["participant_id"] == "005")
+
+with (root / "signal-files.csv").open(newline="", encoding="utf-8") as file:
+    asset = next(r for r in csv.DictReader(file)
+                 if r["xdf_sha256"] == window["xdf_sha256"]
+                 and r["stream_id"] == window["stream_id"])
+
+if not window["first_sample_index"]:
+    raise ValueError("This wearer has no EEG samples in the selected window")
+rows = slice(int(window["first_sample_index"]), int(window["exclusive_stop_index"]))
+with np.load(root / asset["payload_path"], allow_pickle=False) as signal:
+    lsl = signal["lsl_offset_corrected_time_s"][rows]
+    time = (lsl + float(window["offset_s"])
+            + (lsl - float(window["reference_event_lsl_s"])) * float(window["drift_ppm"]) / 1e6)
+    inside = (time >= float(window["camera_start_s"])) & (time <= float(window["camera_stop_s"]))
+    camera_seconds = time[inside]
+    eeg = signal["values"][rows][inside]
+    channels = signal["channels"]
+```
 
 Run `sha256sum -c SHA256SUMS` from the directory containing the extracted tables, signals, and replays to verify the complete package. Source inventory rows document the retained originals that support the numerical arrays and replay derivatives. The package uses the original study identifiers.
 

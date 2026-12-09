@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
-const [site, executablePath] = process.argv.slice(2);
+const [site, executablePath, ...requested] = process.argv.slice(2);
 const catalogUrl = new URL('./assets/study/replay-library/index.json', site);
 const response = await fetch(catalogUrl);
 assert(response.ok, `Could not load catalog: ${response.status}`);
@@ -20,8 +20,10 @@ try {
   await page.waitForSelector('#stage[data-replay="ready"]', { timeout: 60000 });
   let tested = 0;
   for (const [dyad, { takes, participants }] of Object.entries(dyads)) {
+    const selection = requested.length ? takes.filter(take => requested.includes(take.key)) : takes;
+    if (!selection.length) continue;
     await page.getByLabel('Participant dyad', { exact: true }).selectOption(dyad);
-    for (const take of takes) {
+    for (const take of selection) {
       try {
         await page.getByLabel('Trial', { exact: true }).selectOption(take.key);
         await page.waitForFunction(() => ['ready', 'unavailable'].includes(document.querySelector('#stage').dataset.replay));
@@ -48,6 +50,7 @@ try {
       }
     }
   }
+  if (requested.length) assert.equal(tested, new Set(requested).size);
   assert.deepEqual(errors, []);
   const visibleState = await page.locator('#replay-status').textContent();
   for (const [width, height] of [[320, 740], [390, 844], [844, 390], [1440, 900]]) {

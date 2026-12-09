@@ -15,6 +15,7 @@ study-tables.tar.zst,replay-coverage.csv
 study-tables.tar.zst,replay-files.csv
 study-tables.tar.zst,signal-files.csv
 study-tables.tar.zst,source-inventory.csv
+study-tables.tar.zst,trial-eeg-windows.csv
 study-tables.tar.zst,trial-participants.csv
 study-tables.tar.zst,trials.csv
 study-tables.tar.zst,xdf-streams.csv
@@ -722,3 +723,5 @@ study-signals-17.tar.zst,signals/ffa53f4ba1ee7ec289c3e4105b1cefabed2b970393a20c4
 study-signals-17.tar.zst,signals/ffa53f4ba1ee7ec289c3e4105b1cefabed2b970393a20c4c047aa4ac93be1f9e/stream-8.npz
 study-signals-17.tar.zst,signals/fff7db120ee5165c6f080da0b62339d8bb70088bfa3e55284402b94aa1c8d8a8/stream-2.npz
 study-signals-17.tar.zst,signals/fff7db120ee5165c6f080da0b62339d8bb70088bfa3e55284402b94aa1c8d8a8/stream-4.npz
+study-replays-supplement.tar.zst,replays/057-058/1pp_leader.json.gz
+study-replays-supplement.tar.zst,replays/065-066/1pp_freeflow.json.gz

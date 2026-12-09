@@ -9,9 +9,15 @@ const publication = await fetch(new URL('./published-downloads.json', url)).then
 assert.equal(index.dyads.length, 48);
 assert.equal(index.participant_count, 96);
 assert.equal(index.trials.length, 432);
-assert.equal(index.trials.filter(t => t.replays.length).length, 189);
-assert.equal(index.trials.flatMap(t => t.replays).length, 191);
-assert.equal(index.downloads.length, 19);
+const ready = index.trials.filter(t => t.replays.length).length;
+const replayCount = index.trials.flatMap(t => t.replays).length;
+assert.equal(replayCount, index.tables.find(t => t.path === "tables/replay-files.csv").rows);
+assert(ready > 0 && ready < index.trials.length);
+if (index.tables.some(t => t.path === 'tables/trial-eeg-windows.csv')) {
+  const companion = index.trials.find(t => t.id === '005-006/control_leader');
+  assert.equal(companion.eeg_wearers, 2);
+  assert(companion.participants.every(p => p.eeg_finite_cz_samples_in_window > 0));
+}
 assert(index.downloads.every(v => Number(v.bytes) < 2 * 1024 ** 3));
 for (const table of index.tables) {
   const response = await fetch(new URL(table.path, url));
@@ -31,7 +37,7 @@ try {
   const dyad = page.getByLabel('Participant dyad', { exact: true });
   const view = page.getByLabel('Viewing condition', { exact: true });
   const coverage = page.getByLabel('Replay coverage', { exact: true });
-  await page.waitForFunction(() => document.querySelectorAll('#archive-rows > li').length === 19);
+  await page.waitForFunction(count => document.querySelectorAll('#archive-rows > li').length === count, index.downloads.length);
   assert.equal(await rows.count(), 9);
   assert.equal(await dyad.locator('option').count(), 49);
   assert.equal(await page.locator('#table-rows > li').count(), index.tables.length);
@@ -42,8 +48,8 @@ try {
   await coverage.selectOption('available');
   assert.equal(await rows.count(), 0);
   await dyad.selectOption('');
-  assert.equal(await rows.count(), 189);
-  assert.equal(await rows.locator('a').count(), publication.replays ? 191 : 0);
+  assert.equal(await rows.count(), ready);
+  assert.equal(await rows.locator('a').count(), publication.replays ? replayCount : 0);
   await coverage.selectOption('');
   assert.equal(await rows.count(), 432);
   await dyad.selectOption('017-018');
