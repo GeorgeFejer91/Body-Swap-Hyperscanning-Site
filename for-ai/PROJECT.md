@@ -75,12 +75,13 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   The packer applies [source-reviewed pose repairs](../viewer/reviewed-pose-repairs.json)
   to matching exports. The review repaired 104 brief pose failures across
   eight clips and reconstructed both participants' legs in `control-a`
-  from measured shoe holds and transitions. All nine clips retain their
-  43,964 presentation timestamps. The fitted take and matched camera
-  evidence live in the analysis repository's private control-follower
-  foot review. Review seat A's left arm around 30–42 s and seat B's right
-  arm around 90–104 s against the source. The footage shows continuous
-  gestures where shoulder and elbow estimates are intermittent.
+  from measured shoe holds and transitions. In the same replay, the
+  source-based fit covers seat A's left arm at 28.64–42.98 s and seat B's
+  right arm at 81.83–105.00 s. The fitted take and camera comparisons live
+  in the analysis repository's private control-follower review. All nine
+  clips retain their 43,964 presentation timestamps. Review the remaining
+  wrist reversals, starting with seat A near 102.628 s and seat B near
+  38.516 s and 50.308 s.
 - [ ] Retarget each participant's motion to the corresponding existing avatar
   and play each take in the browser with the original timing, relative
   positions, and leader, follower, or joint-action roles.
