@@ -4,8 +4,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { prepare, layout } from '@chenglou/pretext';
 import { patchGeometry, plugAngle } from './patch.mjs';
 import { decodeReplay } from './replay-format.mjs';
-import replayDyads from './replay-dyads.json' with { type: 'json' };
+import sampleDyads from './replay-dyads.json' with { type: 'json' };
 import { applyRecordingFrame, captureRestPose, curtainDeploymentAt, describeRoles, recordingFrameAt, prepareRecording, restoreRestPose } from './recording.mjs';
+import { createEegReplay, prepareEeg } from './eeg-replay.mjs';
 
 const get = id => document.getElementById(id);
 const stage = get('stage');
@@ -13,6 +14,7 @@ const canvas = get('scene');
 const controlsPanel = get('controls');
 const sceneMessage = get('scene-message');
 const dyad = get('dyad');
+const trial = get('trial');
 const conditionHelp = get('condition-help');
 const headset = get('headset');
 const playback = get('play');
@@ -22,14 +24,44 @@ const jointToggle = get('joints');
 const timeline = get('movement-time');
 const timeDisplay = get('time-display');
 const replayStatus = get('replay-status');
+const eeg = createEegReplay();
 const textMeasures = [...document.querySelectorAll('[data-fit]')];
 const participantViewTitles = document.querySelectorAll('[data-participant-seat]');
+const extentLabels = {
+  full_trial: 'Full trial', excerpt: 'Excerpt', interrupted: 'Interrupted attempt', camera_window: 'Camera window',
+};
+const sampleEntries = Object.fromEntries(Object.entries(sampleDyads).map(([id, entry]) => {
+  const { participants, takes } = entry;
+  return [[participants.B, participants.A].join('-'), { participants,
+    takes: takes.map(key => ({ key, label: key, path: `replays/${key}.bin.gz`, sample: id })) }];
+}));
+let replayDyads = sampleEntries;
+
+async function loadCatalog() {
+  try {
+    const response = await fetch(new URL('./replay-library/index.json', import.meta.url));
+    if (!response.ok) return;
+    const { dyads } = await response.json();
+    if (Object.keys(dyads).length) replayDyads = dyads;
+  } catch (error) {
+    console.warn('Replay library unavailable. Using the study samples.', error);
+  }
+}
 
 function updateParticipantViewTitles() {
   const { participants } = replayDyads[dyad.value];
   for (const title of participantViewTitles) {
     title.textContent = `Participant ${participants[title.dataset.participantSeat]}’s view`;
   }
+  get('eeg-a-title').textContent = `EEG for participant ${participants.A}`;
+  get('eeg-b-title').textContent = `EEG for participant ${participants.B}`;
+}
+
+function updateTrialOptions(preferred) {
+  const { takes } = replayDyads[dyad.value];
+  trial.replaceChildren(...takes.map(take => new Option(take.label, take.key)));
+  if (takes.some(take => take.key === preferred)) trial.value = preferred;
+  updateParticipantViewTitles();
 }
 
 function sizeLabels() {
@@ -264,7 +296,6 @@ async function start() {
   let request;
   let condition;
   let role;
-  let takeIndex;
   let view = 'setup';
   let time = 0;
   let clockStart;
@@ -424,6 +455,7 @@ async function start() {
     if (recording.curtainKeyframes) {
       showCurtain(curtainDeploymentAt(recording.curtainKeyframes, poseTime));
     }
+    eeg.show(sourceTime);
     renderScene(!exact);
   }
 
@@ -431,25 +463,26 @@ async function start() {
     const [roleA, roleB] = describeRoles(role);
     get('role-a').textContent = roleA;
     get('role-b').textContent = roleB;
-    eyePanes[0].role.textContent = `Participant A · ${roleA}`;
-    eyePanes[1].role.textContent = `Participant B · ${roleB}`;
-    stage.dataset.task = role;
+    const { A, B } = replayDyads[dyad.value].participants;
+    get('identity-a').textContent = `Participant ${A}`;
+    get('identity-b').textContent = `Participant ${B}`;
+    eyePanes[0].role.textContent = roleA;
+    eyePanes[1].role.textContent = roleB;
+    stage.dataset.task = role ?? 'unresolved';
   }
 
-  async function loadRecording(index, playWhenReady = false) {
-    const key = replayDyads[dyad.value].takes[index];
-    const separator = key.lastIndexOf('-');
-    const selectedCondition = key.slice(0, separator);
-    const selectedRole = key.slice(separator + 1);
-    takeIndex = index;
-    condition = selectedCondition;
-    role = selectedRole;
+  async function loadRecording() {
+    const { participants, takes } = replayDyads[dyad.value];
+    const take = takes[trial.selectedIndex];
+    condition = take.condition ?? take.key.slice(0, take.key.lastIndexOf('-'));
+    role = null;
     setPlaying(false);
     request?.abort();
     request = new AbortController();
     const { signal } = request;
     if (recording) restoreRestPose(recording);
     recording = undefined;
+    eeg.load(undefined, false);
     time = 0;
     timeline.value = '0';
     timeline.removeAttribute('aria-valuetext');
@@ -461,36 +494,55 @@ async function start() {
     updateCondition();
     announceView();
 
-    const file = new URL(`./replays/${key}.bin.gz`, import.meta.url);
+    const file = new URL(take.path, import.meta.url);
 
     try {
       const response = await fetch(file, { signal });
       if (!response.ok || !response.body) throw new Error('The recorded trial could not be opened.');
       const decoded = response.body.pipeThrough(new DecompressionStream('gzip'));
-      const bytes = await new Response(decoded).arrayBuffer();
+      const body = new Response(decoded);
+      const data = take.sample ? decodeReplay(new Uint8Array(await body.arrayBuffer())) : await body.json();
       if (signal.aborted) return;
-      const data = decodeReplay(new Uint8Array(bytes));
-      if (data.condition !== selectedCondition || data.role !== selectedRole) {
+      if (data.condition !== condition || (take.sample
+        ? data.role !== take.key.split('-').at(-1)
+        : data.title !== take.trial || data.participants?.A !== participants.A || data.participants?.B !== participants.B)) {
         throw new Error('Trial labels do not match the requested replay.');
       }
       const next = prepareRecording(data, model);
+      if (!take.sample) {
+        next.start = 0;
+        next.stop = next.duration;
+      }
       if (!(Number.isFinite(next.start) && Number.isFinite(next.stop) &&
             next.start >= 0 && next.stop > next.start && next.stop <= next.duration)) {
         throw new Error('The recorded trial has invalid playback boundaries.');
       }
 
+      const traces = data.eeg ? prepareEeg(data.eeg, next) : undefined;
       recording = { ...next, length: next.stop - next.start };
+      eeg.load(traces, Boolean(data.eeg));
+      role = data.role;
+      updateRoles();
+      if (!take.sample) {
+        conditionHelp.textContent = recording.curtainKeyframes
+          ? 'Divider motion follows the camera.'
+          : take.divider ? `Original camera observation. Divider ${take.divider}.`
+          : 'The diagram shows the planned divider position.';
+      }
       captureRestPose(recording);
       timeline.max = String(recording.length);
       showFrame(0, true);
       timeline.disabled = playback.disabled = false;
       stage.dataset.replay = 'ready';
-      replayStatus.textContent = '';
-      if (playWhenReady) setPlaying(true);
+      replayStatus.textContent = take.sample ? '' : [
+        extentLabels[take.extent],
+        take.views === 2 ? 'EEG for both wearers' : take.views === 1 ? 'EEG for one wearer' : 'Motion only',
+      ].join(' · ');
+      announceView();
     } catch (error) {
       if (signal.aborted) return;
       stage.dataset.replay = 'unavailable';
-      replayStatus.textContent = 'The recorded trial could not load. Select a different dyad or reload the page to retry.';
+      replayStatus.textContent = 'The recording could not load. Select another trial or reload the page to retry.';
       console.error(error);
     }
   }
@@ -510,7 +562,8 @@ async function start() {
   }
 
   function updateEquipment() {
-    showCurtain(Number(condition === 'swap'));
+    const take = replayDyads[dyad.value].takes[trial.selectedIndex];
+    showCurtain(Number(take.divider ? take.divider === 'down' : condition === 'swap'));
     equipment.forEach(part => { part.visible = headset.checked; });
     cameraSources.forEach(({ lead }) => { lead.visible = headset.checked; });
     stage.dataset.headsets = headset.checked ? 'on' : 'off';
@@ -552,8 +605,7 @@ async function start() {
 
   function updateCondition() {
     videoPatch.value = condition === 'control' ? 'moved' : 'cross';
-    const curtainDown = condition === 'swap';
-    conditionHelp.textContent = `The curtain is ${curtainDown ? 'down' : 'up'} at the start of the trial.`;
+    conditionHelp.textContent = '';
     stage.dataset.condition = condition;
     updateEquipment();
     updatePatch();
@@ -566,8 +618,6 @@ async function start() {
     showFrame(position, ended);
     if (!ended) {
       animationRequest = requestAnimationFrame(advance);
-    } else if (takeIndex + 1 < replayDyads[dyad.value].takes.length) {
-      void loadRecording(takeIndex + 1, true);
     } else {
       setPlaying(false);
     }
@@ -612,7 +662,11 @@ async function start() {
 
   orbit.addEventListener('change', render);
   new ResizeObserver(fit).observe(canvas);
-  dyad.addEventListener('change', () => { void loadRecording(0); });
+  dyad.addEventListener('change', () => {
+    updateTrialOptions();
+    void loadRecording();
+  });
+  trial.addEventListener('change', () => { void loadRecording(); });
   headset.addEventListener('change', () => {
     updateEquipment();
     if (recording) showFrame(time, true);
@@ -627,8 +681,7 @@ async function start() {
   get('reset').addEventListener('click', () => { updateView(); announceView(); });
   playback.addEventListener('click', () => {
     if (clockStart === undefined) {
-      if (time >= recording.length && takeIndex > 0) void loadRecording(0, true);
-      else setPlaying(true);
+      setPlaying(true);
       return;
     }
     const position = Math.min(recording.length, (performance.now() - clockStart) / 1000);
@@ -654,12 +707,15 @@ async function start() {
   controlsPanel.disabled = false;
   sizeLabels();
   stage.dataset.ready = 'true';
-  void loadRecording(0);
+  void loadRecording();
 }
 
-dyad.replaceChildren(...Object.keys(replayDyads).map(number => new Option(number, number)));
-updateParticipantViewTitles();
-dyad.addEventListener('change', updateParticipantViewTitles);
+await loadCatalog();
+dyad.replaceChildren(...Object.keys(replayDyads).map(id => new Option(id.replace('-', '–'), id)));
+const deepLink = new URL(location.href).searchParams.get('trial');
+const requestedDyad = deepLink?.split('/')[0];
+if (Object.hasOwn(replayDyads, requestedDyad)) dyad.value = requestedDyad;
+updateTrialOptions(deepLink);
 sceneMessage.textContent = 'Loading the 3D model…';
 start().catch(error => {
   canvas.tabIndex = -1;

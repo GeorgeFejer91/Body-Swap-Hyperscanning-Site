@@ -5,10 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore the experimental setup and recorded avatar motion of the Body-Swap Hyperscanning Study.">
   <title>Body-Swap Hyperscanning Study</title>
-  <link rel="stylesheet" href="./assets/study/preview.css?v=6">
+  <link rel="stylesheet" href="./assets/study/preview.css?v=7">
   <link rel="preload" href="./assets/study/setup.glb?v=5" as="fetch" crossorigin>
-  <link rel="preload" href="./assets/study/replays/swap-open-a.bin.gz" as="fetch" crossorigin fetchpriority="low">
-  <script type="module" src="./assets/study/preview.js?v=8"></script>
+  <script type="module" src="./assets/study/preview.js?v=9"></script>
 </head>
 <body>
   <main>
@@ -19,12 +18,18 @@
 
     <section aria-labelledby="preview-title" class="preview">
       <h2 id="preview-title">3D setup and movement mapping</h2>
-      <p>Explore the lab and replay recorded avatar movements from each numbered dyad.</p>
+      <p>Choose an available dyad and trial to replay recorded movement and any matched EEG.</p>
 
       <fieldset id="controls" disabled aria-labelledby="preview-title">
-        <div class="field dyad-picker">
-          <label for="dyad" data-fit>Participant dyad</label>
-          <select id="dyad"></select>
+        <div class="replay-picker">
+          <div class="field">
+            <label for="dyad" data-fit>Participant dyad</label>
+            <select id="dyad"></select>
+          </div>
+          <div class="field">
+            <label for="trial" data-fit>Trial</label>
+            <select id="trial"></select>
+          </div>
         </div>
 
         <p id="condition-help" class="view-help" data-fit>The curtain is up at the start of the trial.</p>
@@ -33,11 +38,11 @@
           <figure class="overview">
             <div class="role-assignment" id="role-assignment" role="group" aria-label="Participant roles">
               <div class="participant-role b">
-                <span class="identity" data-fit>Participant B</span>
+                <span class="identity" id="identity-b" data-fit>Participant 025</span>
                 <span class="role" id="role-b" data-fit>Follower</span>
               </div>
               <div class="participant-role a">
-                <span class="identity" data-fit>Participant A</span>
+                <span class="identity" id="identity-a" data-fit>Participant 026</span>
                 <span class="role" id="role-a" data-fit>Leader</span>
               </div>
             </div>
@@ -102,6 +107,21 @@
 
         <p id="replay-status" class="view-help" data-fit role="status">Loading the recorded trial…</p>
         <p class="view-help" data-fit>Playback follows the recorded trials at 1× speed. When a joint is obscured and its pose is unavailable, the avatar uses its resting pose for that joint.</p>
+        <div class="eeg-traces">
+          <section id="eeg-b" hidden aria-labelledby="eeg-b-title">
+            <h3 id="eeg-b-title" data-fit>EEG for participant B</h3>
+            <p class="eeg-detail" data-fit></p>
+            <canvas role="img" aria-labelledby="eeg-b-title" aria-describedby="eeg-condition"></canvas>
+            <p class="eeg-status" data-fit></p>
+          </section>
+          <section id="eeg-a" hidden aria-labelledby="eeg-a-title">
+            <h3 id="eeg-a-title" data-fit>EEG for participant A</h3>
+            <p class="eeg-detail" data-fit></p>
+            <canvas role="img" aria-labelledby="eeg-a-title" aria-describedby="eeg-condition"></canvas>
+            <p class="eeg-status" data-fit></p>
+          </section>
+        </div>
+        <p id="eeg-condition" class="view-help" data-fit hidden></p>
 
         <p id="joint-key" class="view-help" hidden>Joint markers show each avatar’s shoulders, elbows, and wrists.</p>
 
@@ -130,6 +150,7 @@
     <section id="data-availability">
       <h2>Data availability</h2>
       <p><a href="./catalog/">Browse the study data catalogue</a> for trial coverage, analysis tables, replays and archive checksums.</p>
+      <p><a href="./assets/study/replay-library/coverage.csv">Download replay coverage for all 432 planned trials (CSV)</a></p>
       <p>No standalone datasets have been released yet. When data are available, this page will link to the release and its documentation, including how to access and reuse the data.</p>
       <a href="https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases">View study releases on GitHub</a>
     </section>

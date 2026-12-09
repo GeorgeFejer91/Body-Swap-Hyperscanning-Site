@@ -37,8 +37,10 @@ fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
   display: grid;
   gap: .75rem 1rem;
 }
-.dyad-picker {
-  max-inline-size: 15rem;
+.replay-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 23rem);
+  gap: .75rem 1rem;
   margin-block-start: 1rem;
 }
 .field, .timeline {
@@ -201,6 +203,23 @@ figcaption { margin-block-start: .5rem; color: var(--subtle); font-size: .875rem
 .time-label { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0 .75rem; }
 #time-display { color: var(--subtle); font-variant-numeric: tabular-nums; }
 .timeline input { min-inline-size: 0; inline-size: 100%; margin: 0; block-size: 1.6rem; }
+.eeg-traces {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.eeg-traces section { min-inline-size: 0; }
+.eeg-traces h3 { font-size: 1rem; }
+.eeg-traces p { font-size: .875rem; color: var(--subtle); }
+.eeg-traces p:empty { display: none; }
+.eeg-traces canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 4.5rem;
+  margin-block: .35rem;
+  border: 1px solid var(--line);
+}
+.eeg-traces canvas[hidden] { display: none; }
 .check {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -236,5 +255,5 @@ footer { margin-block: 0 1.5rem; color: var(--subtle); font-size: .875rem; }
   #play, .timeline { grid-column: 1 / -1; }
 }
 @media (max-width: 28rem) {
-  .equipment { grid-template-columns: minmax(0, 1fr); }
+  .equipment, .replay-picker, .eeg-traces { grid-template-columns: minmax(0, 1fr); }
 }
