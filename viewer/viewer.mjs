@@ -284,8 +284,9 @@ async function start() {
   orbit.zoomSpeed = .85;
 
   const presets = {
-    setup: { focus: [0, .93, -.62], eye: [.66, 3.48, 4.75], width: 3.52, height: 2.35,
-      description: 'Participants face each other in front of the equipment table and computers' },
+    // View the setup from the desk side so the odd-numbered wearer (B) is on screen-left.
+    setup: { focus: [0, .93, -.62], eye: [-.44, 7.5, -5.99], width: 3.52, height: 2.9,
+      description: 'Participants face each other with odd-numbered Participant B on the left in the default view' },
     bench: { focus: [0, .88, -1.38], eye: [.35, 2.65, -.08], width: 2.96, height: 1.35,
       description: 'Seated researcher manually switching the camera leads at the control desk' },
   };
@@ -586,7 +587,7 @@ async function start() {
 
   function announceView() {
     const [roleA, roleB] = describeRoles(role);
-    get('status').textContent = `Participant dyad ${dyad.value}. ${conditionHelp.textContent} ${presets[view].description}. Participant A, ${roleA}. Participant B, ${roleB}. ` +
+    get('status').textContent = `Participant dyad ${dyad.value}. ${conditionHelp.textContent} ${presets[view].description}. Participant B, ${roleB}. Participant A, ${roleA}. ` +
       `Headsets ${headset.checked ? 'visible' : 'hidden to reveal caps'}. ` +
       patchHelp.textContent;
   }

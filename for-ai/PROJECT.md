@@ -24,8 +24,11 @@ Maintain the [public project website](https://georgefejer91.github.io/Body-Swap-
   playback. The homepage groups nine approved avatar replays into seven dyads
   using [public display numbers](../viewer/replay-dyads.json). These are assigned
   for the website. First-person panels display the approved original study IDs
-  for the headset wearers in seats A and B. If an approved clip changes source
-  dyad, verify its camera and seat assignments before updating the mapping.
+  for the headset wearers in seats A and B. The default 3D view, role labels,
+  and first-person panels place odd-numbered B on screen-left and even-numbered
+  A on screen-right. This viewpoint is opposite the audited room-camera
+  viewpoint. If an approved clip changes source dyad, verify its camera and seat
+  assignments before updating the mapping.
   The toolbar selects a dyad, and playback advances through that dyad’s
   available clips. One shared `setup.glb` supplies the rig and scene. Each trial
   ships a separate compressed motion clip with every retained source timestamp
