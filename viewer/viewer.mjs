@@ -31,17 +31,26 @@ const participantViewTitles = document.querySelectorAll('[data-participant-seat]
 const extentLabels = {
   full_trial: 'Full trial', excerpt: 'Excerpt', interrupted: 'Interrupted attempt', camera_window: 'Camera window',
 };
-const reviewedControlReplayPath = 'replays/control-a.bin.gz?v=4';
+const reviewedReplayPaths = new Map([
+  ['control-a', 'replays/control-a.bin.gz?v=4'],
+  ['swap-open-a', 'replays/swap-open-a.bin.gz?v=3'],
+]);
 const sampleEntries = Object.fromEntries(Object.entries(sampleDyads).map(([id, entry]) => {
   const { participants, takes } = entry;
   return [[participants.B, participants.A].join('-'), { participants,
     takes: takes.map(key => ({ key, label: key, sample: id,
-      path: key === 'control-a' ? reviewedControlReplayPath : `replays/${key}.bin.gz?v=2` })) }];
+      path: reviewedReplayPaths.get(key) ?? `replays/${key}.bin.gz?v=2` })) }];
 }));
 let replayDyads = sampleEntries;
 const reviewedMotion = {
+  '025-026/3pp_follower': {
+    path: reviewedReplayPaths.get('swap-open-a'),
+    referenceSha256: 'e3d632b1fbcaf22d327c7fe846d54df41a0c6db4c4440799561b29a0ffd93d65',
+    rigModelSha256: '6a7b1fc02f227c9cc9608205ab403f17e6253853e3bbd89b10fbb647714bb496',
+    firstFrame: 341,
+  },
   '065-066/control_follower': {
-    path: reviewedControlReplayPath,
+    path: reviewedReplayPaths.get('control-a'),
     referenceSha256: '00de2695ac5b49ad3b141870306ac5cd1e5dd32df9a9c37f26abb2fd71865aee',
     rigModelSha256: '6a7b1fc02f227c9cc9608205ab403f17e6253853e3bbd89b10fbb647714bb496',
     firstFrame: 3,

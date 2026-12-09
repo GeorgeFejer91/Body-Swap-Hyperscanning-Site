@@ -86,7 +86,12 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   Two seat A pose samples at 14.37 s and 14.47 s were corrected
   against the original torso and arm hold. The fitted take and source
   comparisons live in the analysis repository's private control-follower
-  review. All nine clips retain their 43,964 presentation timestamps.
+  review. In the 025–026 open-curtain swap replay, source fits cover seat
+  A's opening left-arm hold through 12.99 s and paired arm gestures at
+  49.01–62.94 s and 73.01–94.01 s. The catalogue viewer applies the fitted
+  motion on the matching original frames. The original catalogue clock and
+  EEG remain available. All nine packed clips retain their 43,964
+  presentation timestamps.
 - [ ] Retarget each participant's motion to the corresponding existing avatar
   and play each take in the browser with the original timing, relative
   positions, and leader, follower, or joint-action roles.
