@@ -2,11 +2,15 @@
 
 ## Goal
 
-Maintain the [public project website](https://georgefejer91.github.io/Body-Swap-Hyperscanning-Site/) and publish finished, approved data releases for the Body-Swap Hyperscanning Study. The site gives researchers and other visitors a study overview, release documentation, and access information.
+Maintain the [public project website](https://georgefejer91.github.io/Body-Swap-Hyperscanning-Site/) and publish finished, approved data releases for the Body-Swap Hyperscanning Study. The site gives researchers and other visitors a study overview, an interactive 3D setup and movement preview, release documentation, and access information.
 
 ## Ownership
 
-- GitHub Pages builds the website from `docs/` on `main`. The site uses GitHub Pages' Minimal Jekyll theme.
+- GitHub Pages publishes the static homepage and its assets from `main:/docs`.
+- [`viewer/`](../viewer/) owns the representative setup and illustrative movement
+  clips. The homepage covers all nine viewing-condition and movement-task
+  combinations. Participant-derived motion and source records require approval
+  before publication.
 - The [public repository](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site) owns the website and [release records](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases).
 - The separate analysis repository owns working data, source reconciliation, and analysis. Bring only material approved for public sharing into this repository.
 - Keep agent guidance in `for-ai/` and public deliverables outside it.

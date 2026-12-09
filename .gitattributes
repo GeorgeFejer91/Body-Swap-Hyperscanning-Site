@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# The generated browser bundle embeds upstream GLSL source.
+/docs/assets/study/preview.js linguist-generated=true -whitespace
