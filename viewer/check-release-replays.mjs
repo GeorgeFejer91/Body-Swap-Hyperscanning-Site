@@ -8,6 +8,12 @@ const response = await fetch(catalogUrl);
 assert(response.ok, `Could not load catalog: ${response.status}`);
 const { dyads } = await response.json();
 assert(Object.keys(dyads).length > 0);
+const expectedRoles = new Map([
+  ['a', ['Leader', 'Follower']],
+  ['b', ['Follower', 'Leader']],
+  ['joint', ['Joint action', 'Joint action']],
+  [null, ['Role unresolved', 'Role unresolved']],
+]);
 const browser = await chromium.launch({ executablePath, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
   const page = await browser.newPage({ viewport: { width: 900, height: 720 } });
@@ -32,6 +38,12 @@ try {
         assert.equal(await stage.getAttribute('data-condition'), take.condition);
         assert.equal(await page.locator('#identity-a').textContent(), `Participant ${participants.A}`);
         assert.equal(await page.locator('#identity-b').textContent(), `Participant ${participants.B}`);
+        assert(expectedRoles.has(take.assignedRole), 'Missing or invalid reviewed role in catalogue');
+        const [roleA, roleB] = expectedRoles.get(take.assignedRole);
+        assert.equal(await page.locator('#role-a').textContent(), roleA);
+        assert.equal(await page.locator('#role-b').textContent(), roleB);
+        assert.equal(await page.locator('#pov-a-role').textContent(), roleA);
+        assert.equal(await page.locator('#pov-b-role').textContent(), roleB);
         assert.equal(await page.locator('.eeg-traces canvas:visible').count(), take.views);
         const duration = Number(await timeline.getAttribute('max'));
         assert(duration > 0);
@@ -64,6 +76,11 @@ try {
       `Viewport overflows at ${width} × ${height}.`);
     assert.equal(await page.locator('#replay-status').textContent(), visibleState);
   }
+  await page.setViewportSize({ width: 640, height: 900 });
+  const overrides = await page.addStyleTag({ content: 'html { font-size: 200% !important } .role, .pov-role { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important }' });
+  assert(await page.evaluate(() => [...document.querySelectorAll('.role, .pov-role')].every(label =>
+    label.clientWidth === 0 || label.scrollWidth <= label.clientWidth)));
+  await overrides.evaluate(style => style.remove());
   await page.getByLabel('Participant dyad', { exact: true }).focus();
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'trial');
