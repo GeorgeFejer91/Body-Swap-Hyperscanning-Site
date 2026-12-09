@@ -2,17 +2,18 @@ import { Quaternion, Vector3 } from 'three';
 
 const rotationJoint = /^(A|B)_(Torso|Head|(Left|Right)(Shoulder|Elbow|Wrist|Hip|Knee|Ankle))$/;
 const rootJoint = /^(A|B)_BodyRoot$/;
-const qualities = new Set(['estimated', 'interpolated', 'unavailable']);
+export const poseQualities = ['unavailable', 'estimated', 'interpolated'];
 const conditions = new Set(['control', 'swap-open', 'swap']);
 const roles = new Set(['a', 'b', 'joint', null]);
 const videoTimePrecision = .000001;
 
 export function prepareRecording(data, model) {
   const { times, tracks } = data ?? {};
-  if (data?.version !== 1 || typeof data.title !== 'string' || !data.title.trim() ||
+  const packed = data?.version === 2;
+  if ((data?.version !== 1 && !packed) || typeof data.title !== 'string' || !data.title.trim() ||
       !conditions.has(data.condition) || !roles.has(data.role) ||
       (data.reference && !/^[0-9a-f]{64}$/.test(data.reference.sha256)) ||
-      !Array.isArray(times) || times.length < 2 || times[0] !== 0 ||
+      !(packed ? times instanceof Float64Array : Array.isArray(times)) || times.length < 2 || times[0] !== 0 ||
       !times.every((t, i) => Number.isFinite(t) && (!i || t > times[i - 1])) ||
       !Array.isArray(tracks) || tracks.length !== 30) {
     throw new Error('The recording lacks a valid condition, role, clock, or two-avatar rig.');
@@ -32,15 +33,42 @@ export function prepareRecording(data, model) {
     const position = property === 'position';
     const isAllowed = position ? rootJoint.test(name) : property === 'quaternion' && rotationJoint.test(name);
     const node = isAllowed && model.getObjectByName(name);
-    if (!node || seen.has(name) || !Array.isArray(values) || !Array.isArray(quality) ||
-        values.length !== times.length || quality.length !== times.length || !values.every((value, i) =>
-          qualities.has(quality[i]) && (value === null ? quality[i] === 'unavailable' :
-          quality[i] !== 'unavailable' && Array.isArray(value) && value.length === (position ? 3 : 4) &&
-          value.every(Number.isFinite) && (position || Math.abs(Math.hypot(...value) - 1) < .001)))) {
-      throw new Error('The recording contains an invalid or duplicate joint track.');
-    }
+    const width = position ? 3 : 4;
+    if (!node || seen.has(name)) throw new Error('The recording contains an invalid or duplicate joint track.');
     seen.add(name);
-    return { node, property, position, values, quality, first: position ? new Vector3() : new Quaternion(),
+    let components = values;
+    let statuses = quality;
+    if (packed) {
+      if (!(values instanceof Float64Array) || values.length !== times.length * width ||
+          !(quality instanceof Uint8Array) || quality.length !== times.length) {
+        throw new Error('The recording contains an invalid packed joint track.');
+      }
+      for (let i = 0; i < times.length; i++) {
+        if (quality[i] === 0 || position) continue;
+        const offset = i * width;
+        const norm = Math.hypot(values[offset], values[offset + 1], values[offset + 2], values[offset + 3]);
+        if (!(Math.abs(norm - 1) < .001)) throw new Error('The recording contains an invalid joint rotation.');
+      }
+    } else {
+      if (!Array.isArray(values) || !Array.isArray(quality) ||
+          values.length !== times.length || quality.length !== times.length) {
+        throw new Error('The recording contains an invalid joint track.');
+      }
+      components = new Float64Array(times.length * width);
+      statuses = new Uint8Array(times.length);
+      for (let i = 0; i < times.length; i++) {
+        const value = values[i];
+        const status = poseQualities.indexOf(quality[i]);
+        if (status < 0 || (value === null ? status !== 0 :
+            status === 0 || !Array.isArray(value) || value.length !== width ||
+            !value.every(Number.isFinite) || (!position && Math.abs(Math.hypot(...value) - 1) >= .001))) {
+          throw new Error('The recording contains an invalid joint sample.');
+        }
+        if (value !== null) components.set(value, i * width);
+        statuses[i] = status;
+      }
+    }
+    return { node, property, position, width, values: components, quality: statuses,
       second: position ? new Vector3() : new Quaternion() };
   });
   const { seatPositionsM } = data;
@@ -68,8 +96,7 @@ export function restoreRestPose(recording) {
   for (const seat of recording.seats) seat.node.position.x = seat.rest;
 }
 
-export function applyRecordingFrame(recording, time) {
-  const { times, bindings } = recording;
+export function recordingFrameAt(times, time) {
   let lo = 0;
   let hi = times.length - 1;
   while (lo < hi) {
@@ -80,27 +107,30 @@ export function applyRecordingFrame(recording, time) {
   // Browser video timestamps are reported to microsecond precision, even for a fractional source time base.
   const following = times[lo + 1];
   if (following !== undefined && following - time <= videoTimePrecision && following - time < time - times[lo]) lo++;
+  return lo;
+}
+
+export function applyRecordingFrame(recording, time, lo = recordingFrameAt(recording.times, time)) {
+  const { times, bindings } = recording;
   const next = Math.min(lo + 1, times.length - 1);
   const onSample = Math.abs(time - times[lo]) <= videoTimePrecision;
   const fraction = next === lo || onSample ? 0 : Math.max(0, (time - times[lo]) / (times[next] - times[lo]));
   const counts = { estimated: 0, interpolated: 0, unavailable: 0 };
-  for (const { node, property, position, rest, values, quality, first, second } of bindings) {
-    const a = values[lo];
-    const b = values[next];
+  for (const { node, property, position, width, rest, values, quality, second } of bindings) {
     const change = node[property];
-    if (!a || (fraction && (!b || times[next] - times[lo] > .20))) {
+    if (!quality[lo] || (fraction && (!quality[next] || times[next] - times[lo] > .20))) {
       change.copy(rest);
       counts.unavailable++;
       continue;
     }
-    change.copy(first.fromArray(a));
+    change.fromArray(values, lo * width);
     if (fraction) {
-      second.fromArray(b);
+      second.fromArray(values, next * width);
       if (position) change.lerp(second, fraction);
       else change.slerp(second, fraction);
     }
-    const status = fraction && quality[next] === 'interpolated' ? 'interpolated' : quality[lo];
-    counts[status]++;
+    const status = fraction && quality[next] === 2 ? 2 : quality[lo];
+    counts[poseQualities[status]]++;
   }
   return counts;
 }

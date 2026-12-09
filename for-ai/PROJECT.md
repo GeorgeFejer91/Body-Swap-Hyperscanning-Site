@@ -9,8 +9,11 @@ Maintain the [public project website](https://georgefejer91.github.io/Body-Swap-
 - GitHub Pages publishes the static homepage and its assets from `main:/docs`.
 - [`viewer/`](../viewer/) owns the representative setup and recorded-motion
   playback. The homepage provides one de-identified avatar replay for each of the
-  nine viewing-condition and movement-task combinations. Playback starts and ends
-  at the checked trial boundaries and uses elapsed wall time. The default setup
+  nine viewing-condition and movement-task combinations. One shared `setup.glb`
+  supplies the rig and scene. Each trial ships a separate compressed motion clip
+  with every retained source timestamp and joint sample at the existing export
+  precision. Playback uses elapsed wall time and the source frame clock. Seeking
+  and trial boundaries can interpolate between source frames. The default setup
   view shows the equipment table and camera routing. Both body-swap conditions
   cross-feed the cameras to the opposite Vive laptop. The control condition
   routes each camera to its own Vive laptop. Laptop outlines and first-person

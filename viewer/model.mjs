@@ -8,6 +8,7 @@ const down = new T.Vector3(0, -1, 0);
 const sphere = new T.SphereGeometry(1, 24, 16);
 const smallSphere = new T.SphereGeometry(1, 12, 8);
 const boxes = new Map();
+const keyGeometry = new RoundedBoxGeometry(.016, .003, .016, 1, .001);
 const unitCylinder = new T.CylinderGeometry(1, 1, 1, 16);
 const material = (name, color, roughness = .78, metalness = 0) =>
   new T.MeshStandardMaterial({ name, color, roughness, metalness });
@@ -755,8 +756,8 @@ function laptop(parent, name, x, z, functionColor, cameraReceiver = false) {
   box(unit, 'Keyboard', [0, .028, -.028], [.294, .006, .113], .003, keys);
   for (let row = 0; row < 5; row++) {
     for (let column = 0; column < 13; column++) {
-      const key = box(unit, 'Keyboard key', [(-6 + column) * .0214, .033, -.074 + .022 * row],
-        [.016, .003, .016], .001, rubber);
+      const key = mesh(unit, 'Keyboard key', keyGeometry, rubber,
+        [(-6 + column) * .0214, .033, -.074 + .022 * row]);
       key.castShadow = false;
     }
   }

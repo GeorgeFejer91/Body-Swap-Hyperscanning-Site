@@ -3,7 +3,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { prepare, layout } from '@chenglou/pretext';
 import { patchPoints, plugAngle } from './patch.mjs';
-import { applyRecordingFrame, captureRestPose, curtainDeploymentAt, describeRoles, prepareRecording, restoreRestPose } from './recording.mjs';
+import { decodeReplay } from './replay-format.mjs';
+import { applyRecordingFrame, captureRestPose, curtainDeploymentAt, describeRoles, recordingFrameAt, prepareRecording, restoreRestPose } from './recording.mjs';
 
 const get = id => document.getElementById(id);
 const stage = get('stage');
@@ -129,7 +130,7 @@ async function start() {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const gltf = await new GLTFLoader().loadAsync(new URL('./setup.glb?v=3', import.meta.url).href);
+  const gltf = await new GLTFLoader().loadAsync(new URL('./setup.glb?v=4', import.meta.url).href);
   const model = gltf.scene;
   // Small repeated headset parts and curtain links follow their existing parent.
   // Batch their draws without combining any articulated body joints.
@@ -146,7 +147,8 @@ async function start() {
   model.traverse(part => {
     if (!part.isMesh) return;
     if (part.isSkinnedMesh) part.frustumCulled = false;
-    part.castShadow = part.name !== 'Lab_Floor' && !part.name.startsWith('Tape_');
+    part.castShadow = part.name !== 'Lab_Floor' && !part.name.startsWith('Tape_') &&
+      !part.name.startsWith('Keyboard_key');
     part.receiveShadow = part.name === 'Lab_Floor';
   });
   scene.add(model);
@@ -257,6 +259,7 @@ async function start() {
   let clockStart;
   let animationRequest;
   let shownTime;
+  let lastRenderedFrame;
   let shadowFrame = 0;
   const observedCanvases = [canvas, ...eyePanes.map(pane => pane.canvas)];
   const visibleCanvases = new Set(observedCanvases);
@@ -400,15 +403,21 @@ async function start() {
     timeDisplay.textContent = `${formatTime(time)} / ${formatTime(recording.length)}`;
   }
 
-  function showFrame(seconds, forceTime = false) {
+  function showFrame(seconds, exact = false) {
     time = seconds;
+    showTime(exact);
     const sourceTime = recording.start + time;
-    applyRecordingFrame(recording, sourceTime);
+    const frame = recordingFrameAt(recording.times, sourceTime);
+    if (!exact && lastRenderedFrame === frame) return;
+    lastRenderedFrame = frame;
+    // Playback follows the recorded frame clock. Scrubs and trial boundaries
+    // can land between samples and still use the continuous pose.
+    const poseTime = exact ? sourceTime : Math.max(recording.start, recording.times[frame]);
+    applyRecordingFrame(recording, poseTime, frame);
     if (recording.curtainKeyframes) {
-      showCurtain(curtainDeploymentAt(recording.curtainKeyframes, sourceTime));
+      showCurtain(curtainDeploymentAt(recording.curtainKeyframes, poseTime));
     }
-    showTime(forceTime);
-    renderScene(!forceTime);
+    renderScene(!exact);
   }
 
   function updateRoles() {
@@ -445,14 +454,15 @@ async function start() {
 
     const selectedCondition = condition.value;
     const selectedRole = roles.value;
-    const file = new URL(`./replays/${selectedCondition}-${selectedRole}.json.gz`, import.meta.url);
+    const file = new URL(`./replays/${selectedCondition}-${selectedRole}.bin.gz`, import.meta.url);
 
     try {
       const response = await fetch(file, { signal });
       if (!response.ok || !response.body) throw new Error('The recorded trial could not be opened.');
       const decoded = response.body.pipeThrough(new DecompressionStream('gzip'));
-      const data = await new Response(decoded).json();
+      const bytes = await new Response(decoded).arrayBuffer();
       if (signal.aborted) return;
+      const data = decodeReplay(new Uint8Array(bytes));
       if (data.condition !== selectedCondition || data.role !== selectedRole) {
         throw new Error('Trial labels do not match the requested replay.');
       }
@@ -597,7 +607,7 @@ async function start() {
   view.addEventListener('change', () => { updateView(); announceView(); });
   headset.addEventListener('change', () => {
     updateEquipment();
-    if (recording) showFrame(time);
+    if (recording) showFrame(time, true);
     else renderScene();
     announceView();
   });

@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { gzipSync, gunzipSync } from 'node:zlib';
+import { encodeReplay } from './replay-format.mjs';
 import { makeStudy } from './model.mjs';
 import { curtainDeploymentAt, describeRoles, prepareRecording } from './recording.mjs';
 
@@ -65,7 +66,7 @@ for (const { condition, role, motion, report } of manifest) {
     ];
   }
   prepareRecording(clip, model);
-  clips.set(key, gzipSync(JSON.stringify(clip), { level: 9 }));
+  clips.set(key, gzipSync(encodeReplay(clip), { level: 9 }));
   console.log(`${key} ${(clip.stop - clip.start).toFixed(2)} seconds, ${clip.times.length} source frames`);
 }
 
@@ -73,4 +74,4 @@ if (expected.size) throw new Error('The approved replay selection does not cover
 const assets = new URL('../docs/assets/study/replays/', import.meta.url);
 await mkdir(assets, { recursive: true });
 await Promise.all([...clips].map(([key, bytes]) =>
-  writeFile(new URL(`${key}.json.gz`, assets), bytes)));
+  writeFile(new URL(`${key}.bin.gz`, assets), bytes)));

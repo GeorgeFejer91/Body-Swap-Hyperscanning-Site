@@ -22,4 +22,11 @@ To regenerate the approved replay assets, pass a local JSON manifest to
 combination with `condition`, `role`, and paths to the checked compressed
 `motion` and browser `report` files. Keep this manifest with the private study
 evidence. The packer checks the role labels and trial bounds before exporting
-only the fields used for public avatar playback.
+only the fields used for public avatar playback. It writes one compressed
+`.bin.gz` motion file per trial. Each clip retains every selected source
+timestamp, the pose values at the existing six-decimal export precision,
+and the exact trial boundaries. The browser loads the shared `setup.glb`
+once per page and requests the selected clip as needed.
+
+Run `node --test viewer/replay-format.test.mjs` to check the replay format
+and source-time playback.
