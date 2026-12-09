@@ -553,8 +553,10 @@ async function start() {
         throw new Error('Trial labels do not match the requested replay.');
       }
       const next = prepareRecording(data, model);
+      const traces = data.eeg ? prepareEeg(data.eeg, next) : undefined;
       if (!take.sample) {
         next.start = 0;
+        next.duration = Math.max(next.duration, traces?.videoDuration ?? 0);
         next.stop = next.duration;
         await loadReviewedMotion(take, next, model, signal);
         if (signal.aborted) return;
@@ -564,7 +566,6 @@ async function start() {
         throw new Error('The recorded trial has invalid playback boundaries.');
       }
 
-      const traces = data.eeg ? prepareEeg(data.eeg, next) : undefined;
       recording = { ...next, length: next.stop - next.start };
       eeg.load(traces, Boolean(data.eeg));
       role = data.role;

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
 const [site, executablePath, ...requested] = process.argv.slice(2);
+const expectedEnds = JSON.parse(process.env.REPLAY_ENDS ?? '{}');
 const catalogUrl = new URL('./assets/study/replay-library/index.json', site);
 const response = await fetch(catalogUrl);
 assert(response.ok, `Could not load catalog: ${response.status}`);
@@ -34,6 +35,9 @@ try {
         assert.equal(await page.locator('.eeg-traces canvas:visible').count(), take.views);
         const duration = Number(await timeline.getAttribute('max'));
         assert(duration > 0);
+        if (Object.hasOwn(expectedEnds, take.key)) {
+          assert(Math.abs(duration - expectedEnds[take.key]) < 0.000001, `Playback ended at ${duration}s`);
+        }
         await timeline.evaluate((input, duration) => {
           for (const value of [duration, duration / 2, 0]) {
             input.value = String(value);

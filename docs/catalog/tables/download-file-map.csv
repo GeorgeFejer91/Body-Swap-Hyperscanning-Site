@@ -107,13 +107,6 @@ study-replays-part-04.tar.zst,replays/053-054/control_freeflow.json.gz
 study-replays-part-04.tar.zst,replays/057-058/1pp_follower.json.gz
 study-replays-part-04.tar.zst,replays/057-058/1pp_freeflow.json.gz
 study-replays-part-04.tar.zst,replays/057-058/3pp_follower.json.gz
-study-replays-part-07.tar.zst,replays/093-094/control_freeflow.json.gz
-study-replays-part-07.tar.zst,replays/095-096/1pp_follower.json.gz
-study-replays-part-07.tar.zst,replays/095-096/1pp_freeflow.json.gz
-study-replays-part-07.tar.zst,replays/095-096/1pp_leader.json.gz
-study-replays-part-07.tar.zst,replays/095-096/control_follower.json.gz
-study-replays-part-07.tar.zst,replays/095-096/control_freeflow.json.gz
-study-replays-part-07.tar.zst,replays/095-096/control_leader.json.gz
 study-signals-01-part-01.tar.zst,signals/00bcbe26b36323b083498576c77bc05ef1f98ed69f2a6663d2dab01f38d59b25/stream-1.npz
 study-signals-01-part-01.tar.zst,signals/00bcbe26b36323b083498576c77bc05ef1f98ed69f2a6663d2dab01f38d59b25/stream-5.npz
 study-signals-01-part-02.tar.zst,signals/00bcbe26b36323b083498576c77bc05ef1f98ed69f2a6663d2dab01f38d59b25/stream-7.npz
@@ -689,6 +682,7 @@ study-replays-part-05.tar.zst,replays/073-074/control_follower.json.gz
 study-replays-part-05.tar.zst,replays/073-074/control_freeflow.json.gz
 study-replays-part-05.tar.zst,replays/073-074/control_leader.json.gz
 study-replays-part-05.tar.zst,replays/075-076/1pp_follower.json.gz
+study-replays-supplement-03.tar.zst,replays/095-096/3pp_follower.json.gz
 study-replays-part-06.tar.zst,replays/075-076/1pp_freeflow.json.gz
 study-replays-part-06.tar.zst,replays/075-076/1pp_leader.json.gz
 study-replays-part-06.tar.zst,replays/077-078/1pp_follower.json.gz
@@ -731,4 +725,11 @@ study-replays-part-06.tar.zst,replays/091-092/control_follower.json.gz
 study-replays-part-06.tar.zst,replays/091-092/control_freeflow.json.gz
 study-replays-part-06.tar.zst,replays/091-092/control_leader.json.gz
 study-replays-part-06.tar.zst,replays/093-094/3pp_freeflow.json.gz
-study-replays-supplement-03.tar.zst,replays/095-096/3pp_follower.json.gz
+study-replays-part-07.tar.zst,replays/093-094/control_freeflow.json.gz
+study-replays-part-07.tar.zst,replays/095-096/1pp_follower.json.gz
+study-replays-part-07.tar.zst,replays/095-096/1pp_freeflow.json.gz
+study-replays-part-07.tar.zst,replays/095-096/1pp_leader.json.gz
+study-replays-part-07.tar.zst,replays/095-096/control_follower.json.gz
+study-replays-part-07.tar.zst,replays/095-096/control_freeflow.json.gz
+study-replays-part-07.tar.zst,replays/095-096/control_leader.json.gz
+study-replays-supplement-04.tar.zst,replays/075-076/control_freeflow.json.gz
