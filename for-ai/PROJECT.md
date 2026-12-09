@@ -73,16 +73,16 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   hand and foot positions. Use matching camera views where available and
   document occluded or uncertain motion and any interpolated intervals.
   The packer applies [source-reviewed pose repairs](../viewer/reviewed-pose-repairs.json)
-  to matching exports. The review repaired 104 brief pose failures across
-  eight clips and reconstructed both participants' legs in `control-a`
+  to matching exports. The review repaired 105 brief pose failures across
+  nine clips and reconstructed both participants' legs in `control-a`
   from measured shoe holds and transitions. In the same replay, the
   source-based fit covers seat A's left arm at 21.57–42.98 s and
   78.63–107.24 s, and seat B's right arm at 28.50–64.02 s and
   81.83–105.00 s. The fitted take and camera comparisons live in the
   analysis repository's private control-follower review. All nine clips
-  retain their 43,964 presentation timestamps. The next source-reviewed
-  wrist reversals occur in seat A's left arm around 48.7–53.1 s and seat
-  B's left arm near 43.972 s.
+  retain their 43,964 presentation timestamps. The remaining
+  source-reviewed wrist reversals occur in seat A's left arm around
+  48.7–53.1 s.
 - [ ] Retarget each participant's motion to the corresponding existing avatar
   and play each take in the browser with the original timing, relative
   positions, and leader, follower, or joint-action roles.
@@ -92,9 +92,12 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   and body posture. Apply the [replay smoothness gate](VERIFICATION.md#replay-smoothness)
   to the nine existing replays and every additional take. The browser now
   samples at display time and batches rigid meshes across compatible
-  materials. Paired Chromium tests kept the checked interval synchronized
-  and still missed display frames. Finish the pose review and frame pacing
-  checks before marking a replay verified.
+  materials. Paired Chromium tests kept the checked intervals synchronized
+  and still missed display frames. The desktop diagnostic measured 0.3 ms
+  median per pose update and 40–72 ms median GPU time for the overview.
+  The analysis repository's private frame pacing review records the tests.
+  Finish the pose review and frame pacing checks before marking a replay
+  verified.
 
 ### Dataset release
 

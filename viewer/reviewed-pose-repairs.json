@@ -1,4 +1,13 @@
 {
+  "9fbc0cc63e0fbb6fe4d90c46aa657326a5dea7cea866a9ba461eff49a3eac147": {
+    "replay": "control-a",
+    "joints": [
+      {
+        "names": ["B_LeftShoulder", "B_LeftElbow", "B_LeftWrist"],
+        "spans": [[1323, 1323]]
+      }
+    ]
+  },
   "2de0b7561a5b1245c5692893255a4ae0f05807ed40c9f630623808c04cc377da": {
     "replay": "control-b",
     "joints": [
