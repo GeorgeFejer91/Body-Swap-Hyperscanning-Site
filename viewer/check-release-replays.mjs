@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+
+const [site, executablePath, ...requested] = process.argv.slice(2);
+const catalogUrl = new URL('./assets/study/replay-library/index.json', site);
+const response = await fetch(catalogUrl);
+assert(response.ok, `Could not load catalog: ${response.status}`);
+const { dyads } = await response.json();
+assert(Object.keys(dyads).length > 0);
+const browser = await chromium.launch({ executablePath, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+try {
+  const page = await browser.newPage({ viewport: { width: 900, height: 720 } });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(site);
+  const stage = page.locator('#stage');
+  const timeline = page.getByRole('slider', { name: 'Movement time' });
+  const play = page.getByRole('button', { name: 'Play movement' });
+  const pause = page.getByRole('button', { name: 'Pause movement' });
+  await page.waitForSelector('#stage[data-replay="ready"]', { timeout: 60000 });
+  let tested = 0;
+  for (const [dyad, { takes, participants }] of Object.entries(dyads)) {
+    const selection = requested.length ? takes.filter(take => requested.includes(take.key)) : takes;
+    if (!selection.length) continue;
+    await page.getByLabel('Participant dyad', { exact: true }).selectOption(dyad);
+    for (const take of selection) {
+      try {
+        await page.getByLabel('Trial', { exact: true }).selectOption(take.key);
+        await page.waitForFunction(() => ['ready', 'unavailable'].includes(document.querySelector('#stage').dataset.replay));
+        assert.equal(await stage.getAttribute('data-replay'), 'ready');
+        assert.equal(await stage.getAttribute('data-condition'), take.condition);
+        assert.equal(await page.locator('#identity-a').textContent(), `Participant ${participants.A}`);
+        assert.equal(await page.locator('#identity-b').textContent(), `Participant ${participants.B}`);
+        assert.equal(await page.locator('.eeg-traces canvas:visible').count(), take.views);
+        const duration = Number(await timeline.getAttribute('max'));
+        assert(duration > 0);
+        await timeline.evaluate((input, duration) => {
+          for (const value of [duration, duration / 2, 0]) {
+            input.value = String(value);
+            input.dispatchEvent(new Event('input'));
+          }
+        }, duration);
+        await play.click();
+        await page.waitForFunction(() => Number(document.querySelector('#movement-time').value) > 0);
+        await pause.click();
+        tested++;
+        if (tested % 20 === 0) console.log(`Verified ${tested} replays`);
+      } catch (error) {
+        throw new Error(take.key, { cause: error });
+      }
+    }
+  }
+  if (requested.length) assert.equal(tested, new Set(requested).size);
+  assert.deepEqual(errors, []);
+  const visibleState = await page.locator('#replay-status').textContent();
+  for (const [width, height] of [[320, 740], [390, 844], [844, 390], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => document.fonts.ready);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+      `Viewport overflows at ${width} × ${height}.`);
+    assert.equal(await page.locator('#replay-status').textContent(), visibleState);
+  }
+  await page.getByLabel('Participant dyad', { exact: true }).focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'trial');
+  console.log(`Verified ${tested} replays, four viewport sizes and keyboard focus order.`);
+} finally {
+  await browser.close();
+}

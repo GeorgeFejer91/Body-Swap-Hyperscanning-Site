@@ -69,8 +69,9 @@ function showTrial(row) {
     return `${p.id} ${evidence.toLowerCase()}`;
   });
   details.append(fitted('p', row.camera), fitted('p', roles.join(' · ')));
-  if (row.eeg_wearers !== null) {
-    const eeg = `EEG in window for ${row.eeg_wearers} of 2 wearers`;
+  if (row.eeg_wearers !== null || row.ecg_streams !== null) {
+    const eeg = row.eeg_wearers === null ? 'EEG overlap unverified'
+      : `EEG in window for ${row.eeg_wearers} of ${row.eeg_assessed_wearers ?? 2} checked wearers`;
     const ecg = row.ecg_streams
       ? `${row.ecg_streams} linked ECG streams`
       : row.unlinked_ecg_streams ? 'ECG clock unlinked' : 'ECG overlap unverified';

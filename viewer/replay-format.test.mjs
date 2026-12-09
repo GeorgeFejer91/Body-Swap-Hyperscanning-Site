@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Group } from 'three';
 import { decodeReplay, encodeReplay } from './replay-format.mjs';
-import { applyRecordingFrame, captureRestPose, poseQualities, prepareRecording, recordingFrameAt } from './recording.mjs';
+import { applyRecordingFrame, captureRestPose, overlayRecording, poseQualities, prepareRecording, recordingFrameAt } from './recording.mjs';
 
 const times = [0, 1001 / 30000, .07123456789, .106];
 const trackNames = ['Torso', 'Head', ...['Left', 'Right'].flatMap(side =>
@@ -89,4 +89,28 @@ test('display samples blend on the source clock and keep a valid pose until the 
 
   assert.equal(applyRecordingFrame(packed, times[2]).unavailable, 30);
   assert.deepEqual(position.toArray(), [0, 0, 0]);
+});
+
+test('a clock-matched excerpt repairs only its frames in a longer recording', () => {
+  const rig = model();
+  const recording = prepareRecording(clip, rig);
+  const duration = times[2] - times[1];
+  const revised = {
+    ...clip, start: 0, stop: duration, times: [0, duration], curtainKeyframes: undefined,
+    tracks: tracks.map(track => ({
+      ...track, values: [track.values[0], track.values[1]], quality: ['estimated', 'interpolated'],
+    })),
+  };
+  const correction = prepareRecording(decodeReplay(encodeReplay(revised)), rig);
+  const position = recording.bindings.find(track => track.node.name === 'A_BodyRoot');
+  const original = position.values.slice();
+  assert.throws(() => overlayRecording(recording, correction, 0), /frame clock/);
+  assert.deepEqual(position.values, original);
+
+  overlayRecording(recording, correction, 1);
+  const correctedPosition = revised.tracks.find(track => track.name === 'A_BodyRoot');
+  assert.deepEqual(recording.times, times);
+  assert.deepEqual(recording.curtainKeyframes, clip.curtainKeyframes);
+  assert.deepEqual([...position.values], [...original.slice(0, 3), ...correctedPosition.values.flat(), ...original.slice(9)]);
+  assert.deepEqual([...position.quality], [1, 1, 2, 1]);
 });

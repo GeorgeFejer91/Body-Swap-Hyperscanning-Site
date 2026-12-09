@@ -31,19 +31,21 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
 
 - GitHub Pages publishes the static homepage and its assets from `main:/docs`.
 - [`viewer/`](../viewer/) owns the representative setup and recorded-motion
-  playback. The homepage groups nine approved avatar replays into seven dyads
-  using [public display numbers](../viewer/replay-dyads.json). These are assigned
-  for the website. First-person panels display the approved original study IDs
-  for the headset wearers in seats A and B. The default 3D view, role labels,
+  playback. The homepage loads the released replay catalogue, which currently
+  indexes 197 recordings across 38 dyads. The
+  [nine representative clips](../viewer/replay-dyads.json) are available when
+  the catalogue cannot load. First-person panels display the approved original
+  study IDs for the headset wearers in seats A and B. The default 3D view, role labels,
   and first-person panels place odd-numbered B on screen-left and even-numbered
   A on screen-right. This viewpoint is opposite the audited room-camera
   viewpoint. If an approved clip changes source dyad, verify its camera and seat
   assignments before updating the mapping.
-  The toolbar selects a dyad, and playback advances through that dyad’s
-  available clips. One shared `setup.glb` supplies the rig and scene. Each trial
-  ships a separate compressed motion clip with every retained source timestamp
-  and joint sample at the existing export precision. Playback uses elapsed wall
-  time and interpolates between samples on the recorded source frame clock.
+  The toolbar selects a dyad and trial. One shared `setup.glb` supplies the rig
+  and scene. Each trial ships a separate compressed recording with its source
+  timestamps and joint samples. Playback uses elapsed wall time and interpolates
+  on the source frame clock. The released 065–066 control follower trial uses
+  the reviewed motion excerpt after camera, rig and frame checks. It plays on
+  the full trial clock with its recorded EEG.
   The setup shows color-matched camera outlines and cables from the headsets
   to the Vive laptops. In both body-swap conditions the
   leads cross in front of the desktop monitor and feed the opposite laptops.
@@ -90,7 +92,7 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   browser playback. Check participant identity, condition and role labels,
   timing, and movement correspondence for both avatars, including hands, feet,
   and body posture. Apply the [replay smoothness gate](VERIFICATION.md#replay-smoothness)
-  to the nine existing replays and every additional take. The browser now
+  to the representative clips and the released replay catalogue. The browser
   samples at display time and batches rigid meshes across compatible
   materials. Paired Chromium tests kept the checked intervals synchronized
   and still missed display frames. The desktop diagnostic measured 0.3 ms

@@ -87,6 +87,25 @@ export function prepareRecording(data, model) {
   return { ...data, duration: times.at(-1), bindings, seats };
 }
 
+// Keep the full release clock and its other data while applying a matching motion excerpt.
+export function overlayRecording(recording, correction, firstFrame) {
+  const start = recording.times[firstFrame];
+  if (recording.condition !== correction.condition || recording.role !== correction.role ||
+      !Number.isInteger(firstFrame) || firstFrame < 0 ||
+      firstFrame + correction.times.length > recording.times.length ||
+      !correction.times.every((time, i) => Math.abs(recording.times[firstFrame + i] - start - time) <= videoTimePrecision)) {
+    throw new Error('The reviewed motion does not match the released frame clock.');
+  }
+
+  // Both recordings were validated against the same rig before this copy.
+  const bindings = new Map(recording.bindings.map(track => [track.node.name, track]));
+  for (const track of correction.bindings) {
+    const target = bindings.get(track.node.name);
+    target.values.set(track.values, firstFrame * target.width);
+    target.quality.set(track.quality, firstFrame);
+  }
+}
+
 export function captureRestPose(recording) {
   for (const seat of recording.seats) {
     seat.rest = seat.node.position.x;

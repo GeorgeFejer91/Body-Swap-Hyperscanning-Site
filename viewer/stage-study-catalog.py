@@ -18,11 +18,14 @@ TABLES = {
     "dyads": ("Dyads", "Verified pair roster."),
     "captures": ("Capture groups", "Recording groups and session evidence by dyad."),
     "questionnaire-ratings": ("Questionnaire ratings", "Observed values, historical estimates, exclusions, and exact trial links."),
+    "questionnaire-source-links": ("Questionnaire source links", "Original prompt windows, matching workbook records, and conflicting labels."),
     "questionnaire-codebook": ("Questionnaire codebook", "Item definitions and recorded scales."),
     "additional-unity-ratings": ("Additional Unity ratings", "Original logged responses with separate trial-link status."),
     "xdf-streams": ("XDF streams", "Stream IDs, acquisition metadata, wearer evidence, and complete sample counts."),
     "interval-signal-coverage": ("Signal coverage by interval", "Stream overlap and sample counts on the assigned XDF clocks."),
     "signal-files": ("EEG and cardiac file index", "Portable NPZ paths, clocks, sample shapes, and checksums."),
+    "cardiac-stream-evidence": ("Cardiac stream evidence", "Recoverable ECG packets, reported heart-rate and R–R data, and clock and wearer evidence."),
+    "trial-eeg-windows": ("Trial EEG sample ranges", "Wearer-specific EEG arrays and sample bounds on reviewed camera clocks."),
     "recovered-signal-files": ("Recovered EEG fragment", "Verified source byte range, clock, and checksum for the recovered samples."),
     "historical-intervals": ("Historical intervals", "Archived trigger-table variants and original marker links."),
     "replay-coverage": ("Replay coverage", "Preview disposition for every planned trial."),
@@ -55,10 +58,14 @@ def trial_catalog(tables, replay_library):
     entries = defaultdict(list)
     ratings = Counter(r["verified_trial_id"] for r in tables["questionnaire-ratings"] if r["observed_rating"])
     evidence = defaultdict(list)
+    sample_ranges = {(r["trial_id"], r["participant_id"]): r for r in tables.get("trial-eeg-windows", [])}
     for row in tables["trial-participants"]:
+        samples = sample_ranges.get((row["trial_id"], row["participant_id"]))
+        count = samples["finite_cz_sample_count"] if samples else row["eeg_samples_inside_window"]
         evidence[row["trial_id"]].append({
             "id": row["participant_id"], "role": row["assigned_role"],
             "role_candidate": row["protocol_role_candidate"], "seat": row["image_seat"],
+            "eeg_finite_cz_samples_in_window": int(count) if count else None,
         })
     for pair, row in replay_library["dyads"].items():
         for take in row["takes"]:
@@ -69,20 +76,19 @@ def trial_catalog(tables, replay_library):
         marker, modality = s["interval_id"], s["modality"]
         if modality == "ecg" and s["coverage"] == "clock_not_linked" and int(s["stream_sample_rows"] or 0) > 0:
             signals[marker].setdefault("unlinked_ecg", set()).add((s["xdf_sha256"], s["stream_id"]))
-        if s["modality"] not in {"eeg", "ecg"} or int(s["samples_observed_in_interval"] or 0) <= 0:
+        if modality != "ecg" or int(s["samples_observed_in_interval"] or 0) <= 0:
             continue
-        keys = signals[marker].setdefault(modality, set())
-        if modality == "eeg" and s["participant"]:
-            keys.add(s["participant"])
-        if modality == "ecg":
-            keys.add((s["xdf_sha256"], s["stream_id"]))
+        signals[marker].setdefault(modality, set()).add((s["xdf_sha256"], s["stream_id"]))
     trials = []
     for t in tables["trials"]:
         key, marker = t["trial_id"], t["native_interval_id"]
+        counts = [p["eeg_finite_cz_samples_in_window"] for p in evidence[key]]
+        assessed = sum(value is not None for value in counts)
+        eeg_wearers = sum((value or 0) > 0 for value in counts) if assessed else None
         trials.append({"id": key, "dyad": t["dyad_id"], "view": t["planned_condition"], "task": t["planned_odd_task"],
                        "camera": WINDOW_STATUS[t["camera_window_status"]], "exposure": t["exposure_observation"],
                        "participants": evidence[key],
-                       "eeg_wearers": len(signals[marker].get("eeg", [])) if marker else None,
+                       "eeg_wearers": eeg_wearers, "eeg_assessed_wearers": assessed,
                        "ecg_streams": len(signals[marker].get("ecg", [])) if marker else None,
                        "unlinked_ecg_streams": len(signals[marker].get("unlinked_ecg", [])) if marker else None,
                        "exact_rating_cells": ratings[key], "replays": entries[key]})
@@ -103,6 +109,8 @@ def main():
     tables, descriptors = {}, []
     for key, (title, description) in TABLES.items():
         name = f"{key}.csv"
+        if key in {"trial-eeg-windows", "questionnaire-source-links", "cardiac-stream-evidence"} and name not in checksums:
+            continue
         target = files / name
         copy_checked(args.payload / name, target, checksums[name])
         rows = read_csv(target)

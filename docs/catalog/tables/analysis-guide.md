@@ -7,16 +7,19 @@ The analysis tables use original study IDs and portable relative file paths. Tri
 | Table | Contents and joins |
 |---|---|
 | `participants.csv` | Study ID, dyad ID, age in years, self-reported gender, and four handedness responses. One record per ID. Blank demographic fields indicate unavailable evidence. |
-| `demographics-evidence.csv` | Intake and workbook SHA-256, source row coordinates, and match status. Participant 007 has an incomplete anonymous intake without demographic answers. |
+| `demographics-evidence.csv` | Intake and workbook SHA-256, source row coordinates, and match status. Participant 007 lacks verified intake demographics. |
 | `dyads.csv`, `captures.csv` | Dyad roster and native XDF capture groups. Some dyads have multiple capture groups or recording variants. |
 | `trials.csv` | All 432 planned trials with supported clock, task, condition, camera and behavioral evidence. Preserve review flags when filtering. |
 | `trial-participants.csv` | Both study IDs for each trial, seat where known, reviewed role and protocol-derived role candidate, and per-wearer EEG checkpoint checks. |
 | `questionnaire-ratings.csv` | Historical workbook ratings and explicit exclusion or estimate states. Use `observed_rating` for observed work. `planned_trial_id` maps the workbook condition and role to the protocol. `verified_trial_id` requires a reviewed questionnaire block tied to the exact selected interval. |
+| `questionnaire-source-links.csv` | Original Unity block fingerprints, log row numbers, native prompt events, workbook matches, and review disposition. Source clock and workbook label disagreements remain visible. |
 | `additional-unity-ratings.csv` | Verified original questionnaire recordings outside the main workbook linkage and early Unity evidence with unresolved perspective. Rows without a trial ID carry a recorded result with unverified placement. |
 | `questionnaire-codebook.csv` | Item definitions and scales. `selfOther` uses 0–6. The five other items use 0–1. |
 | `historical-intervals.csv` | Preserved event-table variants and original marker links. Some rows describe alternative labels, repeats, and rest starts. |
 | `xdf-streams.csv`, `interval-signal-coverage.csv` | Native stream IDs and observed coverage. Join by XDF SHA-256 and stream ID. Interval-level records use the original interval ID. |
 | `signal-files.csv` | Numerical payload paths, SHA-256, stream IDs, shapes, and time base. |
+| `cardiac-stream-evidence.csv` | ECG packet evidence, original heart-rate and R–R stream classifications, wearer evidence, and clock limitations. Join to `signal-files.csv` using `xdf_sha256` and `stream_id`. |
+| `trial-eeg-windows.csv` | Sample bounds for each wearer in the 344 matched original camera windows. Join to `signal-files.csv` by both `xdf_sha256` and `stream_id`. These can identify a companion XDF when the trial's own XDF carries only markers. |
 | `recovered-signal-files.csv` | The 120 recovered EEG rows for participant 066, with exact source byte range, checksum, and original sample clock. Four partial rows could not be recovered. |
 | `replay-coverage.csv`, `replay-files.csv` | Coverage by planned trial and the portable replay assets. Join by `trial_id`. Interrupted attempts have distinct `replay_id` values and are kept outside the 432 planned trial rows. |
 | `source-inventory.csv` | Source checksums and bytes. Use checksums to associate archive assets and their versions. Release derivatives have independent checksums. |
@@ -27,10 +30,54 @@ Each signal archive is a NumPy NPZ with ordered `values` samples by channel and 
 
 Cardiac arrays keep the original waveform words, heart-rate values, and R–R stream values under their corresponding stream IDs. The packet audit identifies recoverable waveform candidates and clock limitations. ECG voltage scaling, per-sample timing, and absolute alignment with EEG remain unresolved where indicated. Recording one or more cardiac streams in an XDF does not establish a participant assignment.
 
+For `decode_status=historical_packet_payload`, a matching packet has 73 original integer rows at the same recorded device timestamp. The six-word prefix has words 2–4 equal to 1, 73, and 0, and word 6 equal to 73. The remaining 67 words fit the signed 24-bit range and are multiples of 256. Select complete matching packets from the beginning of each contiguous equal-timestamp group in the recorded tick range `5.9e17` to `6.1e17`. Stop at the first nonmatching packet in each group. Retain the source row indices and original packet timestamps with the extracted values. Some `RawECG`, `RawECG1` and `RawECG2` streams use an uncharacterized layout. Use the original stored values for `reported_scalar` streams and retain the recorded timestamp basis.
+
 The camera clock uses seconds from the original video's presented timeline. The trial clock uses LSL seconds in the recorded source XDF. Excerpt timing is measured relative to the replay's first presented pose. Skeletal quality flags describe observed, interpolated, or unavailable pose estimates. The EEG replay displays a filtered Cz trace as a preview. Use the full-channel numerical arrays for signal analysis.
+
+For the EEG window table, the camera time of an exported sample is
+
+```text
+camera_time = lsl_offset_corrected_time_s + offset_s
+              + (lsl_offset_corrected_time_s - reference_event_lsl_s) * drift_ppm / 1e6
+```
+
+The window table stores the first and exclusive stop row indices in the exported NumPy arrays. Empty indices indicate no samples inside the window. Where `sample_index_state` is `mask_required`, apply the camera-time bounds to each row in the indexed slice. The finite Cz counts distinguish the numerical export from the earlier browser audit, which applied filtering and timestamp dejittering. Keep the per-window clock witness and original audit checksums when using the alignment.
+
+### Load a trial EEG window in Python
+
+```python
+import csv
+from pathlib import Path
+import numpy as np
+
+root = Path("study-data")
+with (root / "trial-eeg-windows.csv").open(newline="", encoding="utf-8") as file:
+    window = next(r for r in csv.DictReader(file)
+                  if r["trial_id"] == "005-006/control_leader"
+                  and r["participant_id"] == "005")
+
+with (root / "signal-files.csv").open(newline="", encoding="utf-8") as file:
+    asset = next(r for r in csv.DictReader(file)
+                 if r["xdf_sha256"] == window["xdf_sha256"]
+                 and r["stream_id"] == window["stream_id"])
+
+if not window["first_sample_index"]:
+    raise ValueError("This wearer has no EEG samples in the selected window")
+rows = slice(int(window["first_sample_index"]), int(window["exclusive_stop_index"]))
+with np.load(root / asset["payload_path"], allow_pickle=False) as signal:
+    lsl = signal["lsl_offset_corrected_time_s"][rows]
+    time = (lsl + float(window["offset_s"])
+            + (lsl - float(window["reference_event_lsl_s"])) * float(window["drift_ppm"]) / 1e6)
+    inside = (time >= float(window["camera_start_s"])) & (time <= float(window["camera_stop_s"]))
+    camera_seconds = time[inside]
+    eeg = signal["values"][rows][inside]
+    channels = signal["channels"]
+```
 
 Run `sha256sum -c SHA256SUMS` from the directory containing the extracted tables, signals, and replays to verify the complete package. Source inventory rows document the retained originals that support the numerical arrays and replay derivatives. The package uses the original study identifiers.
 
 ## Selection
 
 Use the verified trial key and explicit evidence columns when combining outcomes, movement, and signals. Source paths and original evidence remain available in the private source crosswalk. Old names and case-specific annotations appear in the correction ledger. A blank means the relevant evidence is unavailable or unverified. A numerical zero is a value. Keep assigned tasks distinct from observed exposure and movement order.
+
+The questionnaire source crosswalk compares the complete six-item response signature within each participant's workbook records. A verified link also requires a corroborated two-participant camera candidate and all response times inside the corresponding native prompt window. Workbook values and labels remain available as recorded. Use `workbook_value_agreement` and `prompt_timing_status` to identify a disagreement or unresolved clock. The additional Unity table retains responses without a matching verified workbook row. Where `assignment_evidence` is `both_prompt_linked_workbook_roles`, both participants' prompt-linked records corroborate the assigned roles.
