@@ -47,15 +47,6 @@
       ]
     }
   },
-  "aa920ac9106ee40eb2ac6ae0cd11ebc1f08636d3438b18b8902830bfa9f57e0c": {
-    "replay": "swap-open-a",
-    "joints": [
-      {
-        "names": ["B_LeftShoulder", "B_LeftElbow", "B_LeftWrist"],
-        "spans": [[4966, 4974], [5560, 5564]]
-      }
-    ]
-  },
   "97decfddf0ef0b67fe87a85d38be4ae333cc210b8fb4177e4281c258e293b486": {
     "replay": "swap-open-b",
     "seats": {
