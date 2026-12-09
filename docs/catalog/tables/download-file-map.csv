@@ -3,6 +3,7 @@ study-tables.tar.zst,SHA256SUMS
 study-tables.tar.zst,README.md
 study-tables.tar.zst,additional-unity-ratings.csv
 study-tables.tar.zst,captures.csv
+study-tables.tar.zst,cardiac-stream-evidence.csv
 study-tables.tar.zst,demographics-evidence.csv
 study-tables.tar.zst,dyads.csv
 study-tables.tar.zst,historical-intervals.csv
@@ -726,3 +727,7 @@ study-signals-17.tar.zst,signals/fff7db120ee5165c6f080da0b62339d8bb70088bfa3e552
 study-signals-17.tar.zst,signals/fff7db120ee5165c6f080da0b62339d8bb70088bfa3e55284402b94aa1c8d8a8/stream-4.npz
 study-replays-supplement.tar.zst,replays/057-058/1pp_leader.json.gz
 study-replays-supplement.tar.zst,replays/065-066/1pp_freeflow.json.gz
+study-replays-supplement-02.tar.zst,replays/011-012/1pp_freeflow.json.gz
+study-replays-supplement-02.tar.zst,replays/035-036/3pp_leader.json.gz
+study-replays-supplement-02.tar.zst,replays/049-050/3pp_leader.json.gz
+study-replays-supplement-02.tar.zst,replays/061-062/1pp_follower.json.gz

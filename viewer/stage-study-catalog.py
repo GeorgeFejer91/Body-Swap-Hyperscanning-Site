@@ -24,6 +24,7 @@ TABLES = {
     "xdf-streams": ("XDF streams", "Stream IDs, acquisition metadata, wearer evidence, and complete sample counts."),
     "interval-signal-coverage": ("Signal coverage by interval", "Stream overlap and sample counts on the assigned XDF clocks."),
     "signal-files": ("EEG and cardiac file index", "Portable NPZ paths, clocks, sample shapes, and checksums."),
+    "cardiac-stream-evidence": ("Cardiac stream evidence", "Recoverable ECG packets, reported heart-rate and R–R data, and clock and wearer evidence."),
     "trial-eeg-windows": ("Trial EEG sample ranges", "Wearer-specific EEG arrays and sample bounds on reviewed camera clocks."),
     "recovered-signal-files": ("Recovered EEG fragment", "Verified source byte range, clock, and checksum for the recovered samples."),
     "historical-intervals": ("Historical intervals", "Archived trigger-table variants and original marker links."),
@@ -108,7 +109,7 @@ def main():
     tables, descriptors = {}, []
     for key, (title, description) in TABLES.items():
         name = f"{key}.csv"
-        if key in {"trial-eeg-windows", "questionnaire-source-links"} and name not in checksums:
+        if key in {"trial-eeg-windows", "questionnaire-source-links", "cardiac-stream-evidence"} and name not in checksums:
             continue
         target = files / name
         copy_checked(args.payload / name, target, checksums[name])
