@@ -5,7 +5,9 @@
 Reconstruct every recorded participant interaction as synchronized skeletal
 motion on the two existing browser-based 3D avatars. Keep the same avatars
 across conditions and drive their movements from the corresponding original
-video frames.
+video frames. Both avatars must look as smooth as the synchronized original
+footage at normal speed while preserving the timing and detail of their
+movements.
 
 Cover all nine combinations of the three viewing conditions (curtain up with
 body swap, curtain down with body swap, and curtain up with normal view) and
@@ -67,14 +69,21 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   take, including body position and orientation, posture, limb movement, and
   hand and foot positions. Use matching camera views where available and
   document occluded or uncertain motion and any interpolated intervals.
+  The packer applies [source-reviewed pose repairs](../viewer/reviewed-pose-repairs.json)
+  to matching exports. The first review repaired false torso rotations
+  across 46 frames in seven clips while retaining all 43,964 timestamps in
+  the nine clips. Continue the source review around 124 s in `swap-a` and
+  13.325 s in `swap-open-a`, then compare frame pacing in synchronized
+  normal-speed playback on the target display.
 - [ ] Retarget each participant's motion to the corresponding existing avatar
   and play each take in the browser with the original timing, relative
   positions, and leader, follower, or joint-action roles.
 - [ ] Verify every take against its original recordings using synchronized
   browser playback. Check participant identity, condition and role labels,
   timing, and movement correspondence for both avatars, including hands, feet,
-  and body posture. Record reconstruction gaps and keep the goal open while
-  source takes lack a verified browser replay.
+  and body posture. Apply the [replay smoothness gate](VERIFICATION.md#replay-smoothness)
+  to the nine existing replays and every additional take. Record reconstruction
+  gaps and keep the goal open while source takes lack a verified browser replay.
 
 ### Dataset release
 

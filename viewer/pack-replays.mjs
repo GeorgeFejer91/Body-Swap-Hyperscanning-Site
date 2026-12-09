@@ -1,15 +1,50 @@
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { gzipSync, gunzipSync } from 'node:zlib';
+import { Quaternion, Vector3 } from 'three';
 import { encodeReplay } from './replay-format.mjs';
 import { makeStudy } from './model.mjs';
 import { curtainDeploymentAt, describeRoles, prepareRecording } from './recording.mjs';
+import poseRepairs from './reviewed-pose-repairs.json' with { type: 'json' };
 
 const [manifestPath] = process.argv.slice(2);
 if (!manifestPath) throw new Error('Provide the private manifest of nine approved replay exports.');
 
-async function readJson(path, compressed = false) {
-  const bytes = await readFile(path);
-  return JSON.parse(compressed ? gunzipSync(bytes) : bytes);
+async function readJson(path) {
+  return JSON.parse(await readFile(path));
+}
+
+function repairReviewedPoses(source, repair, key, first, last) {
+  const { replay, seats } = repair;
+  const { times, tracks } = source;
+  const invalidRepair = () => new Error(`The reviewed pose repair does not match ${key}.`);
+  if (replay !== key) throw invalidRepair();
+  for (const [seat, spans] of Object.entries(seats)) {
+    if (seat !== 'A' && seat !== 'B') throw invalidRepair();
+    const seatTracks = tracks.filter(({ name }) => name.startsWith(seat + '_'));
+    let previousEnd = first - 1;
+    for (const [from, to] of spans) {
+      const before = from - 1;
+      const after = to + 1;
+      const duration = times[after] - times[before];
+      if (!Number.isInteger(from) || !Number.isInteger(to) || from > to ||
+          from <= previousEnd + 1 || after > last || !(duration > 0 && duration <= .20)) throw invalidRepair();
+      previousEnd = to;
+      for (const { property, quality, values } of seatTracks) {
+        if (!values[before] || !values[after]) continue;
+        const Transform = property === 'position' ? Vector3 : Quaternion;
+        const left = new Transform().fromArray(values[before]);
+        const right = new Transform().fromArray(values[after]);
+        for (let frame = from; frame <= to; frame++) {
+          if (!values[frame]) continue;
+          const fraction = (times[frame] - times[before]) / duration;
+          const pose = left.clone();
+          values[frame] = (property === 'position' ? pose.lerp(right, fraction) : pose.slerp(right, fraction)).toArray();
+          quality[frame] = 'interpolated';
+        }
+      }
+    }
+  }
 }
 
 const manifest = await readJson(manifestPath);
@@ -21,7 +56,8 @@ const clips = new Map();
 for (const { condition, role, motion, report } of manifest) {
   const key = `${condition}-${role}`;
   if (!expected.delete(key)) throw new Error('Invalid or duplicate replay selection.');
-  const source = await readJson(motion, true);
+  const bytes = await readFile(motion);
+  const source = JSON.parse(gunzipSync(bytes));
   const review = await readJson(report);
   const { conditionStart, conditionEnd } = review;
   const [roleA, roleB] = describeRoles(role);
@@ -35,6 +71,10 @@ for (const { condition, role, motion, report } of manifest) {
   // Retain the adjacent source samples so the exact trial boundaries can be interpolated.
   const first = Math.max(0, source.times.findIndex(time => time >= conditionStart) - 1);
   const last = source.times.findIndex(time => time >= conditionEnd);
+  // The comparison footage confirmed these brief pose failures. Bind
+  // the repairs to the reviewed export so a replacement take never inherits them.
+  const repair = poseRepairs[createHash('sha256').update(bytes).digest('hex')];
+  if (repair) repairReviewedPoses(source, repair, key, first, last);
   const offset = source.times[first];
   const clip = {
     version: 1,

@@ -53,6 +53,22 @@ changes, build the assets, serve `docs/`, and check the affected view or
 interaction in a browser. Confirm GitHub Pages publishes `main:/docs` before
 publishing.
 
+### Replay smoothness
+
+Compare the website's 3D replay side by side with the matching original video
+in the same browser and on the same display at normal speed. Align the trial
+boundaries to the original presentation timestamps. Review both avatars through
+stillness, movement onsets, fast motion, stops, and occlusions. The replay
+passes when both avatars look at least as smooth as their source movements
+throughout the take, with no visible added shake, stepping, freezes, or lag.
+Check that the replay preserves deliberate quick movements, their timing,
+and the participants' relative timing.
+
+Record the replay build, source interval, browser and display, and any failing
+timestamps. Compare source frame timing, browser render cadence, and adjacent
+pose samples when diagnosing a discrepancy. Keep unverified intervals open.
+Timing measurements and isolated screenshots are diagnostic evidence.
+
 ## Gate 4: publication
 
 1. Review status and diff; preserve unrelated changes.
