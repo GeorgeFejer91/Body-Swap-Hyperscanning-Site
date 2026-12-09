@@ -6,6 +6,7 @@ from collections import defaultdict
 import csv
 import hashlib
 import json
+from math import isfinite
 from pathlib import Path
 import re
 import shutil
@@ -15,6 +16,29 @@ VIEWS = {"control": ("Control", "control"), "1pp": ("1PP swap", "swap"),
          "3pp": ("3PP swap", "swap-open")}
 TASKS = {"leader": "Odd leader task", "follower": "Even leader task", "freeflow": "Joint action"}
 KEY = re.compile(r"(\d{3}-\d{3})/(control|1pp|3pp)_(leader|follower|freeflow)(?:/attempt-\d+)?")
+
+
+def source_display_ends(index, audit):
+    results = {}
+    if index.is_file():
+        existing = json.loads(index.read_text(encoding="utf-8"))
+        results.update({take["key"]: take["sourceDisplayEnd"] for dyad in existing["dyads"].values()
+                        for take in dyad["takes"] if "sourceDisplayEnd" in take})
+    if audit:
+        rows = json.loads(audit.read_text(encoding="utf-8"))["replays"]
+        for row in rows:
+            if "indexed_clip_duration_s" not in row:
+                continue
+            seconds = row["indexed_clip_duration_s"]
+            start, end = (time - row["source_start_s"] for time in row["original_condition_s"])
+            if not all(map(isfinite, (start, end, seconds))) or not (seconds > 0 and start < min(seconds, end) and end > 0):
+                raise ValueError(f"Condition window does not intersect the replay for {row['replay']}")
+            basis = {"native Start and Stop": "native", "visual movement bounds": "visual"}[row["condition_endpoints"]]
+            results[row["replay"]] = {
+                "seconds": seconds, "assetSha256": row["release_sha256"], "referenceSha256": row["reference_sha256"],
+                "conditionWindow": {"start": start, "end": end, "basis": basis},
+            }
+    return results
 
 
 def reviewed_leader(assignments, even, odd):
@@ -28,8 +52,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("payload", type=Path)
     parser.add_argument("--assets", type=Path, default=Path("docs/assets/study"))
+    parser.add_argument("--motion-timing", type=Path, help="Verified motion-only source display-end audit.")
     args = parser.parse_args()
     root = args.assets / "replay-library"
+    index = root / "index.json"
+    display_ends = source_display_ends(index, args.motion_timing)
     with (args.payload / "trials.csv").open(newline="", encoding="utf-8") as file:
         trials = {r["trial_id"]: r for r in csv.DictReader(file)}
     assignments = defaultdict(dict)
@@ -72,11 +99,14 @@ def main():
         role = "joint" if task == "freeflow" else None
         if task != "freeflow" and row["extent"] != "interrupted":
             role = reviewed_leader(assignments[row["trial_id"]], even, odd)
-        for_pair["takes"].append(dict(key=key, path=f"replay-library/{key}.json.gz?v={digest[:12]}", label=label,
-                                      trial=row["trial_id"], condition=condition, extent=row["extent"],
-                                      views=int(row["eeg_views_with_trace"]), divider=divider, assignedRole=role))
-    (root / "index.json").write_text(json.dumps({"dyads": dyads}, ensure_ascii=False, separators=(",", ":")) + "\n",
-                                    encoding="utf-8")
+        take = dict(key=key, path=f"replay-library/{key}.json.gz?v={digest[:12]}", label=label,
+                    trial=row["trial_id"], condition=condition, extent=row["extent"],
+                    views=int(row["eeg_views_with_trace"]), divider=divider, assignedRole=role)
+        endpoint = display_ends.get(key)
+        if endpoint and not take["views"] and endpoint["assetSha256"] == digest:
+            take["sourceDisplayEnd"] = endpoint
+        for_pair["takes"].append(take)
+    index.write_text(json.dumps({"dyads": dyads}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     shutil.copyfile(args.payload / "replay-coverage.csv", root / "coverage.csv")
     print(f"Installed {len(rows)} replays across {len(dyads)} dyads")
 

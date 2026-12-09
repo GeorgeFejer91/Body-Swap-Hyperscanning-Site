@@ -510,18 +510,32 @@ async function start() {
       }
       const next = prepareRecording(data, model);
       const traces = data.eeg ? prepareEeg(data.eeg, next) : undefined;
+      // Keep the final camera frame visible through its recorded display interval.
+      let displayEnd = Math.max(next.duration, traces?.videoDuration ?? 0);
+      let motionWindow;
+      const sourceEnd = take.sourceDisplayEnd;
+      if (!traces && sourceEnd && sourceEnd.referenceSha256 === data.reference?.sha256 &&
+          Number.isFinite(sourceEnd.seconds) && sourceEnd.seconds > next.duration &&
+          sourceEnd.seconds < next.duration + .2) {
+        displayEnd = sourceEnd.seconds;
+        const window = sourceEnd.conditionWindow;
+        if (window && ['native', 'visual'].includes(window.basis) &&
+            Number.isFinite(window.start) && Number.isFinite(window.end) &&
+            window.start < Math.min(displayEnd, window.end) && window.end > 0) {
+          motionWindow = { ...window, duration: displayEnd };
+        }
+      }
       if (!take.sample) {
         next.start = 0;
-        next.duration = Math.max(next.duration, traces?.videoDuration ?? 0);
-        next.stop = next.duration;
+        next.stop = displayEnd;
       }
       if (!(Number.isFinite(next.start) && Number.isFinite(next.stop) &&
-            next.start >= 0 && next.stop > next.start && next.stop <= next.duration)) {
+            next.start >= 0 && next.stop > next.start && next.stop <= displayEnd)) {
         throw new Error('The recorded trial has invalid playback boundaries.');
       }
 
       recording = { ...next, length: next.stop - next.start };
-      eeg.load(traces, Boolean(data.eeg));
+      eeg.load(traces, Boolean(data.eeg), motionWindow);
       role = take.sample ? data.role : take.assignedRole;
       updateRoles();
       if (!take.sample) {

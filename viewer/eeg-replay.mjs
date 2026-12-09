@@ -108,7 +108,7 @@ export function createEegReplay() {
   panels.forEach(({ canvas }) => observer.observe(canvas));
 
   return {
-    load(data, recorded, error) {
+    load(data, recorded, motionWindow) {
       eeg = data;
       time = 0;
       const windowLabel = eeg && (eeg.videoDuration < windowSeconds ? eeg.videoDuration.toFixed(2) : windowSeconds);
@@ -122,7 +122,7 @@ export function createEegReplay() {
           ? `${trace.channel} (${eeg.filter}, µV) · ${windowLabel} s window · ±${eeg.scale} µV`
           : '';
         if (!eeg || !hasTrace) {
-          status.textContent = eeg ? 'EEG unavailable for this view.' : error ?? 'No matched EEG for this take.';
+          status.textContent = eeg ? 'EEG unavailable for this view.' : 'No matched EEG for this take.';
         } else {
           const lastSample = trace.times[trace.values.findLastIndex(Number.isFinite)];
           const endsEarly = lastSample + gapSeconds < Math.min(eeg.conditionEnd, eeg.videoDuration);
@@ -130,12 +130,19 @@ export function createEegReplay() {
             endsEarly && `EEG ends at ${lastSample.toFixed(2)} s.`].filter(Boolean).join(' · ');
         }
       }
-      windowStatus.hidden = !eeg;
+      windowStatus.hidden = !eeg && !motionWindow;
       if (eeg) {
         const quality = eeg.alignment === 'estimated' ? 'Estimated condition window' : 'Condition window';
         windowStatus.textContent = `${quality} ${eeg.conditionStart.toFixed(2)} to ${eeg.conditionEnd.toFixed(2)} s` +
           (eeg.conditionStart < 0 || eeg.conditionEnd > eeg.videoDuration ? ' · extends beyond the source excerpt' : '');
         draw();
+      } else if (motionWindow) {
+        const { start, end, duration, basis } = motionWindow;
+        const label = basis === 'visual' ? 'Visual movement window' : 'Estimated condition window';
+        windowStatus.textContent = `${label} ${start.toFixed(2)} to ${end.toFixed(2)} s` +
+          (start < 0 || end > duration ? ' · extends beyond the source excerpt' : '');
+      } else {
+        windowStatus.textContent = '';
       }
     },
     show(value) {
