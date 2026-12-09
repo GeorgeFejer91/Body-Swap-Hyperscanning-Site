@@ -168,7 +168,10 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   100–133 ms. The middle review matched 119 original frames per browser
   version. The packed audit found zero reversals at its 4 cm threshold
   in 025–026. The seven middle passages at 1× still had 95th-percentile
-  render intervals of 100–133 ms. The replay still needs frame pacing
+  render intervals of 100–133 ms. An experimental cache for fixed scene
+  geometry cut the regular overview draw to 131,740 triangles. With
+  shadows enabled, the measured comparison still had a 117 ms
+  95th-percentile render interval. The replay still needs frame pacing
   improvements and a full-speed comparison of the complete take. The
   control follower fit still shows seat B elbow motion near 42.31 s.
 
