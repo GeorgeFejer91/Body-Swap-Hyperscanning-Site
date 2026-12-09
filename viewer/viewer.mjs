@@ -31,7 +31,7 @@ const participantViewTitles = document.querySelectorAll('[data-participant-seat]
 const extentLabels = {
   full_trial: 'Full trial', excerpt: 'Excerpt', interrupted: 'Interrupted attempt', camera_window: 'Camera window',
 };
-const reviewedControlReplayPath = 'replays/control-a.bin.gz?v=3';
+const reviewedControlReplayPath = 'replays/control-a.bin.gz?v=4';
 const sampleEntries = Object.fromEntries(Object.entries(sampleDyads).map(([id, entry]) => {
   const { participants, takes } = entry;
   return [[participants.B, participants.A].join('-'), { participants,

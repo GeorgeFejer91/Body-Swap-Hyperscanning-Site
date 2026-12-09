@@ -79,12 +79,14 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   nine clips and reconstructed both participants' legs in `control-a`
   from measured shoe holds and transitions. In the same replay, the
   source-based fit covers seat A's left arm at 21.57–42.98 s,
-  46.00–66.69 s, and 78.63–107.24 s, and seat B's right arm at
-  28.50–64.02 s and 81.83–105.00 s. The middle left-arm passage retains
-  the hand contact, separation, sustained point, and next lift on 621
-  original camera frames. The fitted take and source comparisons live in the
-  analysis repository's private control-follower review. All nine clips
-  retain their 43,964 presentation timestamps.
+  46.00–66.69 s, and 78.63–107.24 s, seat B's right arm at
+  28.50–64.02 s and 81.83–105.00 s, and seat B's left arm at
+  35.88–57.41 s. The new left-arm fit follows the wrist turn, hand
+  overlap, separation, and lowering on 647 original camera frames.
+  Two seat A pose samples at 14.37 s and 14.47 s were corrected
+  against the original torso and arm hold. The fitted take and source
+  comparisons live in the analysis repository's private control-follower
+  review. All nine clips retain their 43,964 presentation timestamps.
 - [ ] Retarget each participant's motion to the corresponding existing avatar
   and play each take in the browser with the original timing, relative
   positions, and leader, follower, or joint-action roles.
@@ -97,11 +99,10 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   materials. Simplifying small equipment meshes cut the measured overview
   geometry from 287,980 to 240,956 triangles. Both avatars retain the
   same meshes and rig transforms. The paired test still missed display
-  frames. The analysis
-  repository's private control-follower review holds the cadence traces,
-  four full-trial source clock checks, and source frames for the next left
-  wrist and head corrections. Finish the pose review and frame pacing
-  checks before marking a replay verified.
+  frames. The analysis repository's private control-follower review holds
+  the cadence traces and source checks. The new seat B wrist fit still
+  shows elbow motion inherited from the shoulder near 42.31 s. Finish the
+  pose review and frame pacing checks before marking a replay verified.
 
 ### Dataset release
 
