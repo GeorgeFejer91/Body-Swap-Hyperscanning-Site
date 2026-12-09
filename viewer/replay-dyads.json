@@ -1,0 +1,9 @@
+{
+  "1": ["swap-open-a"],
+  "2": ["control-a", "control-joint"],
+  "3": ["control-b"],
+  "4": ["swap-a", "swap-b"],
+  "5": ["swap-joint"],
+  "6": ["swap-open-b"],
+  "7": ["swap-open-joint"]
+}

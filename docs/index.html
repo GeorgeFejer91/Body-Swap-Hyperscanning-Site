@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore the experimental setup and recorded avatar motion of the Body-Swap Hyperscanning Study.">
   <title>Body-Swap Hyperscanning Study</title>
-  <link rel="stylesheet" href="./assets/study/preview.css?v=3">
+  <link rel="stylesheet" href="./assets/study/preview.css?v=4">
   <link rel="preload" href="./assets/study/setup.glb?v=4" as="fetch" crossorigin>
   <link rel="preload" href="./assets/study/replays/swap-open-a.bin.gz" as="fetch" crossorigin fetchpriority="low">
-  <script type="module" src="./assets/study/preview.js?v=4"></script>
+  <script type="module" src="./assets/study/preview.js?v=5"></script>
 </head>
 <body>
   <main>
@@ -19,38 +19,12 @@
 
     <section aria-labelledby="preview-title" class="preview">
       <h2 id="preview-title">3D setup and movement mapping</h2>
-      <p>Explore the lab and replay de-identified avatar movements from a recorded take for each condition and task.</p>
+      <p>Explore the lab and replay de-identified avatar movements from each numbered dyad.</p>
 
       <fieldset id="controls" disabled aria-labelledby="preview-title">
-        <div class="controls">
-          <div class="field">
-            <label for="condition" data-fit>Viewing condition</label>
-            <select id="condition" aria-describedby="condition-help">
-              <option value="control">Control, curtain up</option>
-              <option value="swap-open" selected>Body swap, up</option>
-              <option value="swap">Body swap, down</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="roles" data-fit>Movement task</label>
-            <select id="roles" aria-describedby="movement-description">
-              <option value="a">A leads, B follows</option>
-              <option value="b">B leads, A follows</option>
-              <option value="joint">Joint action</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="view" data-fit>Camera view</label>
-            <select id="view">
-              <option value="setup">Study setup</option>
-              <option value="overhead">Floor tape</option>
-              <option value="lab">Full lab</option>
-              <option value="bench">Control desk</option>
-              <option value="a">A close-up</option>
-              <option value="b">B close-up</option>
-            </select>
-          </div>
-          <button type="button" id="play" disabled><span data-fit>Play movement</span></button>
+        <div class="field dyad-picker">
+          <label for="dyad" data-fit>Participant dyad</label>
+          <select id="dyad"></select>
         </div>
 
         <p id="condition-help" class="view-help" data-fit>The curtain is up at the start of the trial.</p>
@@ -113,6 +87,7 @@
         </div>
 
         <div class="movement">
+          <button type="button" id="play" disabled><span data-fit>Play movement</span></button>
           <div class="timeline">
             <div class="time-label">
               <label for="movement-time" data-fit>Movement time</label>
@@ -128,7 +103,7 @@
         </div>
 
         <p id="replay-status" class="view-help" data-fit role="status">Loading the recorded trial…</p>
-        <p id="movement-description" class="view-help" data-fit>Playback follows the recorded trial at 1× speed. When a joint is obscured and its pose is unavailable, the avatar uses its resting pose for that joint.</p>
+        <p class="view-help" data-fit>Playback follows the recorded trials at 1× speed. When a joint is obscured and its pose is unavailable, the avatar uses its resting pose for that joint.</p>
 
         <p id="joint-key" class="view-help" hidden>Joint markers show each avatar’s shoulders, elbows, and wrists.</p>
 

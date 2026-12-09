@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { prepare, layout } from '@chenglou/pretext';
 import { patchPoints, plugAngle } from './patch.mjs';
 import { decodeReplay } from './replay-format.mjs';
+import replayDyads from './replay-dyads.json' with { type: 'json' };
 import { applyRecordingFrame, captureRestPose, curtainDeploymentAt, describeRoles, recordingFrameAt, prepareRecording, restoreRestPose } from './recording.mjs';
 
 const get = id => document.getElementById(id);
@@ -11,10 +12,8 @@ const stage = get('stage');
 const canvas = get('scene');
 const controlsPanel = get('controls');
 const sceneMessage = get('scene-message');
-const roles = get('roles');
-const condition = get('condition');
+const dyad = get('dyad');
 const conditionHelp = get('condition-help');
-const view = get('view');
 const headset = get('headset');
 const playback = get('play');
 const videoPatch = get('video-patch');
@@ -255,6 +254,10 @@ async function start() {
 
   let recording;
   let request;
+  let condition;
+  let role;
+  let takeIndex;
+  let view = 'setup';
   let time = 0;
   let clockStart;
   let animationRequest;
@@ -273,18 +276,10 @@ async function start() {
   orbit.zoomSpeed = .85;
 
   const presets = {
-    setup: { focus: [0, .93, -.62], eye: [.66, 3.48, 4.75], width: 3.52, height: 2.35, lab: true,
+    setup: { focus: [0, .93, -.62], eye: [.66, 3.48, 4.75], width: 3.52, height: 2.35,
       description: 'Participants face each other in front of the equipment table and computers' },
-    overhead: { focus: [0, .15, .02], eye: [.16, 5, 1.38], width: 2.84, height: 1.78,
-      description: 'Overhead view of the chair placement and floor tape' },
-    lab: { focus: [0, 1.02, -.62], eye: [2.41, 4.11, 4.93], width: 4.57, height: 3.13, lab: true,
-      description: 'The researcher sits on the far side of the control desk behind the two participants' },
-    bench: { focus: [0, .85, -1.62], eye: [1.28, 2.71, -3.58], width: 2.96, height: 1.35, lab: true,
+    bench: { focus: [0, .85, -1.62], eye: [1.28, 2.71, -3.58], width: 2.96, height: 1.35,
       description: 'Seated researcher manually switching the camera leads at the control desk' },
-    a: { focus: [-.965, 1.239, .006], eye: [-.26, 1.57, .85], width: .33, height: .34,
-      description: 'Participant A’s center-mounted camera, Vive headset and EEG cap' },
-    b: { focus: [.965, 1.225, .006], eye: [.26, 1.55, .85], width: .33, height: .34,
-      description: 'Participant B’s center-mounted camera, Vive headset and EEG cap' },
   };
 
   function followCameraLeads() {
@@ -307,7 +302,7 @@ async function start() {
   function render() {
     if (lab.visible) followCameraLeads();
     renderer.render(scene, camera);
-    if (view.value === 'bench') {
+    if (view === 'bench') {
       for (const {label, anchor} of machineLabels) {
         labelPosition.copy(anchor).project(camera);
         label.style.left = `${50 * (1 + labelPosition.x)}%`;
@@ -361,7 +356,7 @@ async function start() {
   function fit() {
     const aspect = canvas.clientWidth / canvas.clientHeight;
     if (!Number.isFinite(aspect) || aspect <= 0) return;
-    const preset = presets[view.value];
+    const preset = presets[view];
     const visibleHeight = Math.max(preset.height, preset.width / aspect) / .86;
     Object.assign(camera, {
       left: -visibleHeight * aspect / 2, right: visibleHeight * aspect / 2,
@@ -372,13 +367,13 @@ async function start() {
     render();
   }
 
-  function updateView() {
-    const preset = presets[view.value];
+  function updateView(next = 'setup') {
+    view = next;
+    const preset = presets[view];
     orbit.target.set(...preset.focus);
     camera.position.set(...preset.eye);
     camera.zoom = 1;
-    lab.visible = Boolean(preset.lab);
-    stage.dataset.view = view.value;
+    stage.dataset.view = view;
     renderer.shadowMap.needsUpdate = true;
     orbit.update();
     fit();
@@ -421,15 +416,22 @@ async function start() {
   }
 
   function updateRoles() {
-    const [roleA, roleB] = describeRoles(roles.value);
+    const [roleA, roleB] = describeRoles(role);
     get('role-a').textContent = roleA;
     get('role-b').textContent = roleB;
     eyePanes[0].role.textContent = `Participant A · ${roleA}`;
     eyePanes[1].role.textContent = `Participant B · ${roleB}`;
-    stage.dataset.task = roles.value;
+    stage.dataset.task = role;
   }
 
-  async function loadRecording() {
+  async function loadRecording(index, playWhenReady = false) {
+    const key = replayDyads[dyad.value][index];
+    const separator = key.lastIndexOf('-');
+    const selectedCondition = key.slice(0, separator);
+    const selectedRole = key.slice(separator + 1);
+    takeIndex = index;
+    condition = selectedCondition;
+    role = selectedRole;
     setPlaying(false);
     request?.abort();
     request = new AbortController();
@@ -444,17 +446,10 @@ async function start() {
     replayStatus.textContent = 'Loading the recorded trial…';
     stage.dataset.replay = 'loading';
     updateRoles();
-    if (stage.dataset.condition !== condition.value) {
-      updateCondition();
-    } else {
-      showCurtain(Number(condition.value === 'swap'));
-      renderScene();
-    }
+    updateCondition();
     announceView();
 
-    const selectedCondition = condition.value;
-    const selectedRole = roles.value;
-    const file = new URL(`./replays/${selectedCondition}-${selectedRole}.bin.gz`, import.meta.url);
+    const file = new URL(`./replays/${key}.bin.gz`, import.meta.url);
 
     try {
       const response = await fetch(file, { signal });
@@ -479,10 +474,11 @@ async function start() {
       timeline.disabled = playback.disabled = false;
       stage.dataset.replay = 'ready';
       replayStatus.textContent = '';
+      if (playWhenReady) setPlaying(true);
     } catch (error) {
       if (signal.aborted) return;
       stage.dataset.replay = 'unavailable';
-      replayStatus.textContent = 'The recorded trial could not load. Select a different trial or reload the page to retry.';
+      replayStatus.textContent = 'The recorded trial could not load. Select a different dyad or reload the page to retry.';
       console.error(error);
     }
   }
@@ -502,7 +498,7 @@ async function start() {
   }
 
   function updateEquipment() {
-    showCurtain(Number(condition.value === 'swap'));
+    showCurtain(Number(condition === 'swap'));
     equipment.forEach(part => { part.visible = headset.checked; });
     cameraSources.forEach(({ lead }) => { lead.visible = headset.checked; });
     stage.dataset.headsets = headset.checked ? 'on' : 'off';
@@ -546,10 +542,10 @@ async function start() {
   }
 
   function updateCondition() {
-    videoPatch.value = condition.value === 'control' ? 'moved' : 'cross';
-    const curtainDown = condition.value === 'swap';
+    videoPatch.value = condition === 'control' ? 'moved' : 'cross';
+    const curtainDown = condition === 'swap';
     conditionHelp.textContent = `The curtain is ${curtainDown ? 'down' : 'up'} at the start of the trial.`;
-    stage.dataset.condition = condition.value;
+    stage.dataset.condition = condition;
     updateEquipment();
     updatePatch();
   }
@@ -558,9 +554,14 @@ async function start() {
     if (clockStart === undefined) return;
     const position = T.MathUtils.clamp((timestamp - clockStart) / 1000, 0, recording.length);
     const ended = position === recording.length;
-    if (ended) setPlaying(false);
     showFrame(position, ended);
-    if (!ended) animationRequest = requestAnimationFrame(advance);
+    if (!ended) {
+      animationRequest = requestAnimationFrame(advance);
+    } else if (takeIndex + 1 < replayDyads[dyad.value].length) {
+      void loadRecording(takeIndex + 1, true);
+    } else {
+      setPlaying(false);
+    }
   }
 
   function setPlaying(next) {
@@ -576,8 +577,8 @@ async function start() {
   }
 
   function announceView() {
-    const [roleA, roleB] = describeRoles(roles.value);
-    get('status').textContent = `${conditionHelp.textContent} ${presets[view.value].description}. Participant A, ${roleA}. Participant B, ${roleB}. ` +
+    const [roleA, roleB] = describeRoles(role);
+    get('status').textContent = `Participant dyad ${dyad.value}. ${conditionHelp.textContent} ${presets[view].description}. Participant A, ${roleA}. Participant B, ${roleB}. ` +
       `Headsets ${headset.checked ? 'visible' : 'hidden to reveal caps'}. ` +
       patchHelp.textContent;
   }
@@ -602,9 +603,7 @@ async function start() {
 
   orbit.addEventListener('change', render);
   new ResizeObserver(fit).observe(canvas);
-  condition.addEventListener('change', loadRecording);
-  roles.addEventListener('change', loadRecording);
-  view.addEventListener('change', () => { updateView(); announceView(); });
+  dyad.addEventListener('change', () => { void loadRecording(0); });
   headset.addEventListener('change', () => {
     updateEquipment();
     if (recording) showFrame(time, true);
@@ -612,15 +611,15 @@ async function start() {
     announceView();
   });
   videoPatch.addEventListener('change', () => {
-    view.value = 'bench';
     updatePatch();
-    updateView();
+    updateView('bench');
     announceView();
   });
-  get('reset').addEventListener('click', updateView);
+  get('reset').addEventListener('click', () => { updateView(); announceView(); });
   playback.addEventListener('click', () => {
     if (clockStart === undefined) {
-      setPlaying(true);
+      if (time >= recording.length && takeIndex > 0) void loadRecording(0, true);
+      else setPlaying(true);
       return;
     }
     const position = Math.min(recording.length, (performance.now() - clockStart) / 1000);
@@ -646,9 +645,10 @@ async function start() {
   controlsPanel.disabled = false;
   sizeLabels();
   stage.dataset.ready = 'true';
-  void loadRecording();
+  void loadRecording(0);
 }
 
+dyad.replaceChildren(...Object.keys(replayDyads).map(number => new Option(number, number)));
 sceneMessage.textContent = 'Loading the 3D model…';
 start().catch(error => {
   canvas.tabIndex = -1;
