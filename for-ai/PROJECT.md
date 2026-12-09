@@ -94,12 +94,14 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   and body posture. Apply the [replay smoothness gate](VERIFICATION.md#replay-smoothness)
   to the representative clips and the released replay catalogue. The browser
   samples at display time and batches rigid meshes across compatible
-  materials. Paired Chromium tests kept the checked intervals synchronized
-  and still missed display frames. The desktop diagnostic measured 0.3 ms
-  median per pose update and 40–72 ms median GPU time for the overview.
-  The analysis repository's private frame pacing review records the tests.
-  Finish the pose review and frame pacing checks before marking a replay
-  verified.
+  materials. Simplifying small equipment meshes cut the measured overview
+  geometry from 287,980 to 240,956 triangles. Both avatars retain the
+  same meshes and rig transforms. The paired test still missed display
+  frames. The analysis
+  repository's private control-follower review holds the cadence traces,
+  four full-trial source clock checks, and source frames for the next left
+  wrist and head corrections. Finish the pose review and frame pacing
+  checks before marking a replay verified.
 
 ### Dataset release
 

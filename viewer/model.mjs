@@ -8,7 +8,7 @@ const down = new T.Vector3(0, -1, 0);
 const sphere = new T.SphereGeometry(1, 24, 16);
 const smallSphere = new T.SphereGeometry(1, 12, 8);
 const boxes = new Map();
-const keyGeometry = new RoundedBoxGeometry(.016, .003, .016, 1, .001);
+const keyGeometry = new T.BoxGeometry(.016, .003, .016);
 const unitCylinder = new T.CylinderGeometry(1, 1, 1, 16);
 const material = (name, color, roughness = .78, metalness = 0) =>
   new T.MeshStandardMaterial({ name, color, roughness, metalness });
@@ -676,7 +676,7 @@ function divider(parent) {
   const back = front + width;
   const roll = cylinder(feature, 'Curtain_Roll', [0, rollerY, front], [0, rollerY, back], .029, hem);
   roll.userData.raisedRadius = .049;
-  const link = new T.TorusGeometry(.016, .0036, 6, 14);
+  const link = new T.TorusGeometry(.016, .0036, 4, 10);
   for (const [end, z] of [[-1, front], [1, back]]) {
     const bracketZ = z + end * .041;
     cylinder(feature, 'Curtain axle end', [0, rollerY, z], [0, rollerY, bracketZ], .018, steel);
@@ -774,10 +774,10 @@ function laptop(parent, name, x, z, functionColor, cameraReceiver = false) {
   box(display, 'Laptop lid', [0,.112,0], [.344,.224,.013], .006, shell);
   box(display, 'Display panel', [0,.115,.008], [.315,.193,.003], .0015, screen);
   const screenInk = new T.MeshBasicMaterial({ color: functionColor });
-  box(display, 'Screen status header', [0,.185,.010], [.275,.019,.0016], .0007, screenInk).castShadow = false;
+  mesh(display, 'Screen status header', new T.BoxGeometry(.275,.019,.0016), screenInk, [0,.185,.010]).castShadow = false;
   for (let i = 0; i < 3; i++) {
-    box(display, 'Screen activity row', [-.045 + i * .013,.145 - .039 * i,.010],
-      [.165 + i * .022,.010,.0014], .0005, screenInk).castShadow = false;
+    mesh(display, 'Screen activity row', new T.BoxGeometry(.165 + i * .022,.010,.0014),
+      screenInk, [-.045 + i * .013,.145 - .039 * i,.010]).castShadow = false;
   }
   if (cameraReceiver) {
     addReceiverOutline(unit, [[-.177,.034,-.121],[.177,.034,-.121],[.177,.034,.121],[-.177,.034,.121]]);

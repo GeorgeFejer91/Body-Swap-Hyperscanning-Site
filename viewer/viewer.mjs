@@ -197,7 +197,7 @@ async function start() {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const gltf = await new GLTFLoader().loadAsync(new URL('./setup.glb?v=5', import.meta.url).href);
+  const gltf = await new GLTFLoader().loadAsync(new URL('./setup.glb?v=6', import.meta.url).href);
   const model = gltf.scene;
   // Small repeated headset parts and curtain links follow their existing parent.
   // Batch their draws without combining any articulated body joints.
