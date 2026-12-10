@@ -32,7 +32,11 @@ The Unity corrections preserve the logger's phase and role vocabulary. `verified
 
 In `replay-coverage.csv`, `staged_public_preview` is the release path of the qualified replay for the planned trial. An empty path means no replay qualified for that trial. `local_browser_evidence` preserves the upstream EEG preview review status. Use `staged_extent` and `staged_eeg_views_with_trace` for the extent and EEG coverage of the published replay.
 
+For a published replay, `opening_frames_without_pose` counts the consecutive frames before the first timestamp with any available joint track. A later frame can still have unavailable joints.
+
 The portable replay `role` field preserves the source preview tag. The website displays individual leader and follower badges when the trial has a reviewed, complementary pair of wearer assignments. Individual roles remain unresolved for interrupted attempts. Joint action identifies the shared task.
+
+In `trial-participants.csv`, `native_task_key_and_reviewed_camera_seat` identifies assignments supported by the original role key and reviewed seating. `assignment_keyboard_events_sha256` identifies the original keyboard export. `assignment_task_key_lsl_s` gives the role key timestamp on the trial clock. `assignment_movement_onset_agreement` records whether the reviewed movement sequence agreed with that assignment. The broader observed behavior audit is in `trials.csv`.
 
 The reviewed pose tracks for eight 017–018 replays and two 019–020 replays preserve the previous frame timestamps, trial edges, camera references and EEG traces. The 027–028 third-person follower replay now covers the full recorded trial with both EEG traces.
 
