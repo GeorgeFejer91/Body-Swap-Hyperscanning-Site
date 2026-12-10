@@ -31,10 +31,9 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
 
 - GitHub Pages publishes the static homepage and its assets from `main:/docs`.
 - [`viewer/`](../viewer/) owns the representative setup and recorded-motion
-  playback. The homepage loads the released replay catalogue, which currently
-  indexes 210 recordings across 38 dyads. The
-  [nine representative clips](../viewer/replay-dyads.json) are available when
-  the catalogue cannot load. First-person panels display the approved original
+  playback. The homepage loads the [released replay catalogue](../docs/assets/study/replay-library/index.json).
+  The [nine representative clips](../viewer/replay-dyads.json) are available
+  when the catalogue cannot load. First-person panels display the approved original
   study IDs for the headset wearers in seats A and B. The default 3D view, role labels,
   and first-person panels place odd-numbered B on screen-left and even-numbered
   A on screen-right. This viewpoint is opposite the audited room-camera
@@ -175,11 +174,9 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   reduced tessellation, and smaller first-person drawing buffers
   did not consistently match source playback cadence. The replay
   still needs a full-speed comparison of the complete take.
-  A native-frame screen covered all 209 selectable replays in the
-  catalogue, including the two source-matched viewer overlays. It
-  flagged reversals above 4 cm in 208 replays. In 027–028's third-person
-  follower take, the largest flagged ankle excursion was 1.70 m at
-  camera time 192.945 s while the original shoes held still. The browser
+  Before source fitting, the native-frame screen found a 1.70 m ankle
+  excursion in 027–028's third-person follower take at camera time
+  192.945 s while the original shoes held still. The browser
   applies a camera- and rig-matched fit for both participants' seated
   roots, legs, torsos, headsets, and arms over all 7,316 source frames.
   The leg fit follows the planted holds, extension, both crossings,
@@ -212,9 +209,19 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   the compact build and 133–134 ms for the previous geometry. The
   30 fps source presents a frame about every 33 ms. The replay still
   misses source cadence and needs full-take visual verification for
-  zero added jitter. The private 027–028 reviews hold the camera
-  matches and browser comparisons. The control follower fit still
-  shows seat B elbow motion near 42.31 s.
+  zero added jitter. A draw-batching probe stayed near 117 ms.
+  Moving lighting to the vertex shader or caching stationary room
+  color and depth reached about 100 ms in the same 027–028 passage,
+  with the prototype removing shadows and antialiasing. The scene
+  retains its existing renderer. The catalogue screen now uses the
+  browser's three reviewed motion overlays. It found reversals at or
+  above 4 cm in 210 of 212 takes, with zero candidates in the fitted
+  025–026 and 027–028 takes. Camera-matched frames confirmed that the
+  avatars change pose during source stillness in 005–006's
+  curtain-down leader take near 7.168 s and 015–016's curtain-up
+  joint-action take near 127.409 s. The private reviews hold
+  the comparisons. The control follower fit still shows seat B
+  elbow motion near 42.31 s.
 
 ### Dataset release
 
