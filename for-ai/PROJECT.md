@@ -215,19 +215,23 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   with the prototype removing shadows and antialiasing. The scene
   retains its existing renderer. The catalogue screen uses the
   browser's reviewed motion overlays. It found reversals at or above
-  4 cm in 210 of 212 takes, with zero candidates in the fitted 025–026
-  and 027–028 takes. Camera-matched frames confirmed avatar jumps
+  4 cm in 209 of 212 takes, with zero candidates in the fitted 015–016,
+  025–026, and 027–028 takes. Camera-matched frames confirmed avatar jumps
   during source stillness in 005–006's curtain-down leader take near
   7.168 s and 015–016's curtain-up joint-action take near 127.409 s.
   For 015–016, the seated fit now follows the planted shoe holds,
   participant 015's two opening foot placements, and both participants'
   torso and headset motion across 4,122 native frames. The packed audit
   found zero reversals at its 4 cm threshold in the 18 fitted pose tracks.
-  The 1.47 m ankle excursion at 127.409 s fell below 0.01 mm. The arms
-  still produced 757 reversal candidates. The browser comparison
-  matched 19 native camera frames per version. Across four synchronized
-  1× passages, the fitted replay still had 117–133 ms frame intervals
-  at the 95th percentile. The private reviews hold the comparisons.
+  The 1.47 m ankle excursion at 127.409 s fell below 0.01 mm. The paired
+  arm fit uses source hand observations at all 4,122 frame times and
+  reviewed hand paths through occlusions. It follows the alternating
+  raises, crossed-arm contacts, claps, chest touches, and late side
+  reaches. The arm reversal count fell from 757 to zero. The 1.04 m
+  wrist excursion at 76.449 s fell to 1.4 mm. The browser comparison
+  matched 31 camera frames per version. Across seven synchronized 1×
+  passages, the fitted replay had 117–150 ms frame intervals at the
+  95th percentile. The private reviews hold the comparisons.
   The control follower fit still shows seat B elbow motion near 42.31 s.
 
 ### Dataset release

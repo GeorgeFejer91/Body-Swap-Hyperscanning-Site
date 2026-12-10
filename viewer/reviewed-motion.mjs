@@ -7,11 +7,10 @@ export const reviewedReplayPaths = new Map([
 ]);
 const reviewedMotion = {
   '015-016/3pp_freeflow': {
-    path: 'replay-reviews/015-016-3pp-freeflow-seated.bin.gz?v=1',
+    path: 'replay-reviews/015-016-3pp-freeflow-motion.bin.gz?v=1',
     referenceSha256: 'fa9c47bb59dcefb3deded87c04745b0aa2cc8c374082fe9f92c0c412406412c0',
     rigModelSha256: '6a7b1fc02f227c9cc9608205ab403f17e6253853e3bbd89b10fbb647714bb496',
     firstFrame: 0,
-    joints: /^[AB]_(BodyRoot|Torso|Head|(Left|Right)(Hip|Knee|Ankle))$/,
   },
   '025-026/3pp_follower': {
     path: reviewedReplayPaths.get('swap-open-a'),
