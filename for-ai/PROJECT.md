@@ -179,11 +179,21 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   catalogue, including the two source-matched viewer overlays. It
   flagged reversals above 4 cm in 208 replays. In 027–028's third-person
   follower take, the largest flagged ankle excursion was 1.70 m at
-  192.95 s while the original shoes held still. The private catalogue
-  review holds the inventory and the matched source frames. Review
-  027–028's crossed-leg sequence and upper-body motion against its
-  original 7,316-frame clock. The control follower fit still shows
-  seat B elbow motion near 42.31 s.
+  camera time 192.945 s while the original shoes held still. The browser
+  applies a camera- and rig-matched fit for both participants' seated
+  roots and legs over all 7,316 source frames. The fit follows the
+  planted holds, extension, first crossing, uncrossing, second crossing,
+  and final lowering. The original catalogue data, EEG, and upper-body
+  rotation tracks remain intact. The packed audit reduced the 1.70 m
+  ankle excursion to under 0.001 mm and found zero lower-body reversals
+  at its 4 cm threshold. Upper-body jumps remain visible. Review the
+  torso, head, and arms against the same source, including seat A's
+  left wrist at camera time 224.129 s. The 027–028 browser matched 56
+  native camera frames per version. Across seven synchronized passages
+  at 1×, the fitted replay still had 100–133 ms 95th-percentile frame
+  intervals. The private seated-leg review holds the camera matches
+  and browser evidence. The control follower fit still shows seat B
+  elbow motion near 42.31 s.
 
 ### Dataset release
 

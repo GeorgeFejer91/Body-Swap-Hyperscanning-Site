@@ -49,6 +49,13 @@ const reviewedMotion = {
     rigModelSha256: '6a7b1fc02f227c9cc9608205ab403f17e6253853e3bbd89b10fbb647714bb496',
     firstFrame: 0,
   },
+  '027-028/3pp_follower': {
+    path: 'replay-reviews/027-028-3pp-follower-legs.bin.gz?v=1',
+    joints: /^[AB]_(BodyRoot|(Left|Right)(Hip|Knee|Ankle))$/,
+    referenceSha256: '1066bb94c900a12e3a7cf13f335a354b4cb8f1d26d80d0b5f2fe5a0da0b3faf7',
+    rigModelSha256: '6a7b1fc02f227c9cc9608205ab403f17e6253853e3bbd89b10fbb647714bb496',
+    firstFrame: 0,
+  },
   '065-066/control_follower': {
     path: reviewedReplayPaths.get('control-a'),
     referenceSha256: '00de2695ac5b49ad3b141870306ac5cd1e5dd32df9a9c37f26abb2fd71865aee',
@@ -68,7 +75,9 @@ async function loadReviewedMotion(take, recording, model, signal) {
     const decoded = response.body.pipeThrough(new DecompressionStream('gzip'));
     const bytes = new Uint8Array(await new Response(decoded).arrayBuffer());
     if (signal.aborted) return;
-    overlayRecording(recording, prepareRecording(decodeReplay(bytes), model), review.firstFrame);
+    const correction = prepareRecording(decodeReplay(bytes), model);
+    if (review.joints) correction.bindings = correction.bindings.filter(({ node }) => review.joints.test(node.name));
+    overlayRecording(recording, correction, review.firstFrame);
   } catch (error) {
     if (!signal.aborted) console.warn('Using the released motion for this trial.', error);
   }
