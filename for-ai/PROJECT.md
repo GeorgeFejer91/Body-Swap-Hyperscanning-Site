@@ -215,7 +215,7 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   with the prototype removing shadows and antialiasing. The scene
   retains its existing renderer. The catalogue screen uses the
   browser's reviewed motion overlays. It found reversals at or above
-  4 cm in 209 of 212 takes, with zero candidates in the fitted 015–016,
+  4 cm in 213 of 216 takes, with zero candidates in the fitted 015–016,
   025–026, and 027–028 takes. Camera-matched frames confirmed avatar jumps
   during source stillness in 005–006's curtain-down leader take near
   7.168 s and 015–016's curtain-up joint-action take near 127.409 s.
@@ -245,6 +245,31 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   percentile, with a 1.32 s gap around camera time 180 s. The private
   reviews hold the traces. The full-take smoothness gate remains open.
   The control follower fit still shows seat B elbow motion near 42.31 s.
+
+#### Replay smoothness handoff
+
+The goal is paused. The handoff covers the current fits, compact rig, and
+verification tools. The catalogue-wide zero-jitter gate is open.
+Keep source videos and comparison media in the local analysis workspace.
+The timing traces and 005–006 source registration are under
+`data-local/motion-reconstruction/replay-smoothness-review/` in that workspace.
+
+- [ ] Resume renderer testing on the same display with the original video
+  playing beside the overview and both first-person views. Start with
+  015–016 near 74.45 s and 027–028 near 179 s. Compare the full take again
+  after each promising renderer change and preserve all three interactive views.
+- [ ] Fit 005–006's curtain-down leader replay using the exact 6,238 source
+  frame times. Start with seat A's torso and left-wrist excursion near
+  7.168 s. The existing registration covers the opening and records gaps
+  in the headset landmarks after 170 s. Re-register those gaps with the
+  visible source features before fitting the full take.
+- [ ] Re-run the catalogue jitter audit after each set of source fits and
+  check the largest remaining excursions against their matching footage.
+  Preserve deliberate fast movements, pose detail, and the original clock.
+- [ ] Compare both avatars through every approved take at 1×. Record the
+  build, source interval, display, and any visible added jitter, stepping,
+  freezes, or lag. Keep the goal open until every take meets the
+  [replay smoothness gate](VERIFICATION.md#replay-smoothness).
 
 ### Dataset release
 
