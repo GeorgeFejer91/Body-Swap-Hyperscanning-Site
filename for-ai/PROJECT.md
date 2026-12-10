@@ -32,7 +32,7 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
 - GitHub Pages publishes the static homepage and its assets from `main:/docs`.
 - [`viewer/`](../viewer/) owns the representative setup and recorded-motion
   playback. The homepage loads the released replay catalogue, which currently
-  indexes 197 recordings across 38 dyads. The
+  indexes 210 recordings across 38 dyads. The
   [nine representative clips](../viewer/replay-dyads.json) are available when
   the catalogue cannot load. First-person panels display the approved original
   study IDs for the headset wearers in seats A and B. The default 3D view, role labels,
@@ -181,21 +181,28 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   follower take, the largest flagged ankle excursion was 1.70 m at
   camera time 192.945 s while the original shoes held still. The browser
   applies a camera- and rig-matched fit for both participants' seated
-  roots, legs, torsos, and headsets over all 7,316 source frames. The leg
-  fit follows the planted holds, extension, both crossings, uncrossing,
-  and final lowering. The torso and headset fit follows the collar and
-  headset landmarks and limits backward lean to the avatar backrest.
-  The original catalogue data, EEG, arm rotation tracks, and fitted leg
-  samples remain intact. The packed audit reduced the 1.70 m ankle
-  excursion to under 0.001 mm and the 1.20 m headset excursion at
-  camera time 32.752 s to under 0.02 mm. It found zero lower-body,
-  torso, and headset reversals at its 4 cm threshold. There are 1,320
-  remaining elbow and wrist flags at that threshold. The largest is
-  seat B's right wrist at camera time 141.057 s. The browser matched
-  40 native camera frames per version for the torso and headset review.
-  The seven synchronized passages at 1× still had 100–133 ms
-  95th-percentile frame intervals. The private 027–028 reviews hold the
-  camera matches and browser evidence. The control follower fit still
+  roots, legs, torsos, headsets, and arms over all 7,316 source frames.
+  The leg fit follows the planted holds, extension, both crossings,
+  uncrossing, and final lowering. The torso and headset fit follows
+  the collar and headset landmarks and limits backward lean to the
+  avatar backrest. The arm fit uses reviewed hand identities and
+  original camera measurements through the folded opening, staggered
+  reaches, forearm crossings, raised hand hold, and knee contacts.
+  It estimates elbow depth and palm roll from the single camera and
+  uses the rig's original reach and finger geometry. The original
+  catalogue data and EEG retain their recorded clock. The packed
+  audit found zero reversals at its 4 cm threshold in the fitted
+  lower body, torso, headset, elbows, and wrists. The 1.70 m ankle
+  excursion fell below 0.001 mm, the 1.20 m headset excursion at
+  camera time 32.752 s fell below 0.02 mm, and the 1.12 m right-wrist
+  excursion at camera time 141.057 s fell below 0.22 mm. The browser
+  matched 66 native camera frames per version. Across nine matched
+  passages at 1×, frame intervals remained at 117–133 ms at the 95th
+  percentile. An instrumented Chrome passage measured 88 ms at the
+  95th percentile for regular overview GPU draws and 113 ms when
+  shadows refreshed. JavaScript submission took 5 ms and 15 ms at
+  the 95th percentile. The private 027–028 reviews hold the camera
+  matches and browser comparisons. The control follower fit still
   shows seat B elbow motion near 42.31 s.
 
 ### Dataset release

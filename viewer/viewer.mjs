@@ -50,8 +50,7 @@ const reviewedMotion = {
     firstFrame: 0,
   },
   '027-028/3pp_follower': {
-    path: 'replay-reviews/027-028-3pp-follower-pose.bin.gz?v=1',
-    joints: /^[AB]_(BodyRoot|Torso|Head|(Left|Right)(Hip|Knee|Ankle))$/,
+    path: 'replay-reviews/027-028-3pp-follower-motion.bin.gz?v=1',
     referenceSha256: '1066bb94c900a12e3a7cf13f335a354b4cb8f1d26d80d0b5f2fe5a0da0b3faf7',
     rigModelSha256: '6a7b1fc02f227c9cc9608205ab403f17e6253853e3bbd89b10fbb647714bb496',
     firstFrame: 0,
