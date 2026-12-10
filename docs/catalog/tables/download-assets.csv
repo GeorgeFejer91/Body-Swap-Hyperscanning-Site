@@ -1,5 +1,5 @@
 asset,sha256,bytes,files
-study-tables.tar.zst,1dde6ce695437a4d5dec7dea9884438ed09f73faefa4bb693e008b2b24dd1bc1,487434,24
+study-tables.tar.zst,182e0a6c0b8913df5f3b245d3d8fa9d8db5d658b7d3b2c0db8591264b9316d8b,487721,24
 study-replays-supplement.tar.zst,899d6959954393813d2acac94965fb0634650066183a6c9cb70d8f1e9025b89e,9472353,2
 study-replays-supplement-02.tar.zst,c182300d49aeb269223d8c807c347e5968d43ab601c125fd95a653d5491e093a,15095129,4
 study-replays-part-03.tar.zst,5477827d3ddac3aa38bea00462aa651ccc3b450695d5662b858288463792b351,78293545,22
@@ -217,3 +217,4 @@ study-replays-supplement-10.tar.zst,604258eccda61f371cd64aa604211ae6172e2c3e9b30
 study-replays-supplement-11.tar.zst,43e626e2ef93840df16a0b0fd36378bf03bc46f459e79c166648a745f29b37f4,9864429,2
 study-replays-supplement-12.tar.zst,319384bfc2a5eafd69ea5cabc584abdad03d9f0f02dadfb7b2aa2a3bbe291090,3006052,1
 study-replays-supplement-13.tar.zst,fc665a8e1462b8027c27a34ebd2cc4fc4dea5f0cd5d2d563f4641062ff8a70d2,3605886,1
+study-replays-supplement-14.tar.zst,9bf850d0daaa797810b928aa7524a5837344c256a8ccfcfd09c5e4dbcb4e9158,3910155,1
