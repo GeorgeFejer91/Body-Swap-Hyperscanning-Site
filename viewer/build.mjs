@@ -10,6 +10,7 @@ await mkdir(assets, { recursive: true });
 execFileSync(process.execPath, [
   fileURLToPath(path('export.mjs')),
   fileURLToPath(new URL('setup.glb', assets)),
+  '--compact',
 ], { stdio: 'inherit' });
 
 const licenses = await Promise.all(['three', '@chenglou/pretext'].map(async name => {

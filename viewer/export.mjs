@@ -11,6 +11,10 @@ globalThis.FileReader = class {
 };
 
 const { world } = makeStudy();
+if (process.argv[3] === '--compact') {
+  const { compactReplayMeshes } = await import('./compact-meshes.mjs');
+  await compactReplayMeshes(world);
+}
 const data = await new GLTFExporter().parseAsync(world, { binary: true });
 const validation = await validateBytes(new Uint8Array(data), {
   uri: 'dyadic-setup.glb', maxIssues: 20,

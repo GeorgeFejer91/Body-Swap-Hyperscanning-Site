@@ -201,7 +201,18 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   percentile. An instrumented Chrome passage measured 88 ms at the
   95th percentile for regular overview GPU draws and 113 ms when
   shadows refreshed. JavaScript submission took 5 ms and 15 ms at
-  the 95th percentile. The private 027–028 reviews hold the camera
+  the 95th percentile. The browser build now simplifies rigid geometry
+  at export with a 1.3 mm world-space mesh tolerance. The GLB fell from
+  4.34 MB to 1.37 MB and the overview draw from 240,956 to 128,947
+  triangles. The model check confirmed identical joint transforms,
+  skinned geometry, materials, and deforming cable vertices. In six
+  paired 027–028 measurements, 95th-percentile regular overview GPU
+  time fell from 83–92 ms to 66–70 ms. With GPU profiling disabled,
+  browser frame intervals at the 95th percentile were 117–133 ms for
+  the compact build and 133–134 ms for the previous geometry. The
+  30 fps source presents a frame about every 33 ms. The replay still
+  misses source cadence and needs full-take visual verification for
+  zero added jitter. The private 027–028 reviews hold the camera
   matches and browser comparisons. The control follower fit still
   shows seat B elbow motion near 42.31 s.
 
