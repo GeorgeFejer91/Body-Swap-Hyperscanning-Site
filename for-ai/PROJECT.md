@@ -181,19 +181,22 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   follower take, the largest flagged ankle excursion was 1.70 m at
   camera time 192.945 s while the original shoes held still. The browser
   applies a camera- and rig-matched fit for both participants' seated
-  roots and legs over all 7,316 source frames. The fit follows the
-  planted holds, extension, first crossing, uncrossing, second crossing,
-  and final lowering. The original catalogue data, EEG, and upper-body
-  rotation tracks remain intact. The packed audit reduced the 1.70 m
-  ankle excursion to under 0.001 mm and found zero lower-body reversals
-  at its 4 cm threshold. Upper-body jumps remain visible. Review the
-  torso, head, and arms against the same source, including seat A's
-  left wrist at camera time 224.129 s. The 027–028 browser matched 56
-  native camera frames per version. Across seven synchronized passages
-  at 1×, the fitted replay still had 100–133 ms 95th-percentile frame
-  intervals. The private seated-leg review holds the camera matches
-  and browser evidence. The control follower fit still shows seat B
-  elbow motion near 42.31 s.
+  roots, legs, torsos, and headsets over all 7,316 source frames. The leg
+  fit follows the planted holds, extension, both crossings, uncrossing,
+  and final lowering. The torso and headset fit follows the collar and
+  headset landmarks and limits backward lean to the avatar backrest.
+  The original catalogue data, EEG, arm rotation tracks, and fitted leg
+  samples remain intact. The packed audit reduced the 1.70 m ankle
+  excursion to under 0.001 mm and the 1.20 m headset excursion at
+  camera time 32.752 s to under 0.02 mm. It found zero lower-body,
+  torso, and headset reversals at its 4 cm threshold. There are 1,320
+  remaining elbow and wrist flags at that threshold. The largest is
+  seat B's right wrist at camera time 141.057 s. The browser matched
+  40 native camera frames per version for the torso and headset review.
+  The seven synchronized passages at 1× still had 100–133 ms
+  95th-percentile frame intervals. The private 027–028 reviews hold the
+  camera matches and browser evidence. The control follower fit still
+  shows seat B elbow motion near 42.31 s.
 
 ### Dataset release
 
