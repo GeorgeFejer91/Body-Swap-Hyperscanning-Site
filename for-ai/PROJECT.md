@@ -213,15 +213,22 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   Moving lighting to the vertex shader or caching stationary room
   color and depth reached about 100 ms in the same 027–028 passage,
   with the prototype removing shadows and antialiasing. The scene
-  retains its existing renderer. The catalogue screen now uses the
-  browser's three reviewed motion overlays. It found reversals at or
-  above 4 cm in 210 of 212 takes, with zero candidates in the fitted
-  025–026 and 027–028 takes. Camera-matched frames confirmed that the
-  avatars change pose during source stillness in 005–006's
-  curtain-down leader take near 7.168 s and 015–016's curtain-up
-  joint-action take near 127.409 s. The private reviews hold
-  the comparisons. The control follower fit still shows seat B
-  elbow motion near 42.31 s.
+  retains its existing renderer. The catalogue screen uses the
+  browser's reviewed motion overlays. It found reversals at or above
+  4 cm in 210 of 212 takes, with zero candidates in the fitted 025–026
+  and 027–028 takes. Camera-matched frames confirmed avatar jumps
+  during source stillness in 005–006's curtain-down leader take near
+  7.168 s and 015–016's curtain-up joint-action take near 127.409 s.
+  For 015–016, the seated fit now follows the planted shoe holds,
+  participant 015's two opening foot placements, and both participants'
+  torso and headset motion across 4,122 native frames. The packed audit
+  found zero reversals at its 4 cm threshold in the 18 fitted pose tracks.
+  The 1.47 m ankle excursion at 127.409 s fell below 0.01 mm. The arms
+  still produced 757 reversal candidates. The browser comparison
+  matched 19 native camera frames per version. Across four synchronized
+  1× passages, the fitted replay still had 117–133 ms frame intervals
+  at the 95th percentile. The private reviews hold the comparisons.
+  The control follower fit still shows seat B elbow motion near 42.31 s.
 
 ### Dataset release
 
