@@ -231,7 +231,19 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   wrist excursion at 76.449 s fell to 1.4 mm. The browser comparison
   matched 31 camera frames per version. Across seven synchronized 1×
   passages, the fitted replay had 117–150 ms frame intervals at the
-  95th percentile. The private reviews hold the comparisons.
+  95th percentile. Over the complete 137.441 s take, the replay and
+  source reached the same endpoint. Chrome animation callbacks were
+  117 ms apart at the 95th percentile, and Chrome reported 2,144
+  dropped source frames during the synchronized comparison. In the
+  027–028 rendering probes, clearing all three WebGL surfaces with
+  zero triangles still took 67 ms between animation callbacks at the
+  95th percentile. The single-canvas renderer with shadows and
+  antialiasing disabled took 100 ms. Holding the rendered canvases
+  while the source played brought that interval to 33 ms. A later
+  full 243.969 s comparison of 027–028 reached the same endpoint as
+  the source. Animation callbacks were 67 ms apart at the 95th
+  percentile, with a 1.32 s gap around camera time 180 s. The private
+  reviews hold the traces. The full-take smoothness gate remains open.
   The control follower fit still shows seat B elbow motion near 42.31 s.
 
 ### Dataset release

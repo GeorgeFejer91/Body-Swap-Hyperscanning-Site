@@ -68,7 +68,19 @@ participants' relative timing against the source.
 
 Record the replay build, source interval, browser and display, and any failing
 timestamps. Compare source frame timing, browser render cadence, and adjacent
-pose samples when diagnosing a discrepancy. Run
+pose samples when diagnosing a discrepancy. Serve `docs/` locally and run the
+catalogue comparison with a desktop Chrome executable and the matching local
+source file.
+
+```sh
+node viewer/check-replay-playback.mjs http://127.0.0.1:8000/ /path/to/chrome DYAD/TAKE /path/to/source.mp4
+```
+
+Provide start and end times in source seconds as the last two arguments to
+review a passage. The command checks the source hash and records animation
+callbacks, the replay slider clock, and source video callbacks and drops. Keep
+the results with the private review evidence. Use the visual review to judge
+actual presentation and pose jitter. Run
 `node viewer/audit-replay-jitter.mjs --catalogue` to locate large one-frame
 reversals in the selectable takes with the same reviewed motion as the
 browser. Run it without the flag to screen the nine representative clips.
