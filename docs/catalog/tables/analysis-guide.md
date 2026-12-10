@@ -26,7 +26,7 @@ The analysis tables use original study IDs and portable relative file paths. Tri
 | `replay-clocks.csv` | Camera origin, playback endpoint, and condition timing for each replay. Join to `replay-files.csv` by `replay_id`. |
 | `source-inventory.csv` | Source checksums and bytes. Use checksums to associate archive assets and their versions. Release derivatives have independent checksums. |
 
-`pose_motion_status` in `trials.csv` records the pose evidence available to the movement-order audit. Use `replay-coverage.csv` for current playback availability, including replays with unavailable opening frames. Use `assigned_role` for source-verified participant roles and `protocol_role_candidate` for the expected study assignment.
+`pose_motion_status` in `trials.csv` records the pose evidence available to the movement-order audit. `review_flags` preserve the original audit notes. Use `replay-coverage.csv` for current playback availability, including replays with unavailable opening frames. In `trial-participants.csv`, use `assigned_role` for source-verified participant roles and `protocol_role_candidate` for the expected study assignment.
 
 The Unity corrections preserve the logger's phase and role vocabulary. `verified_trial_id` is filled when the correction refers to the native interval selected for a planned trial. An empty trial ID retains a correction on its reviewed historical interval. Use `native_interval_id` and `event_table_sha256` to find that event-table record in `historical-intervals.csv`.
 
@@ -42,7 +42,7 @@ The `091-092/3pp_leader` replay includes the complete source-marker interval and
 
 ## Time and units
 
-Each signal archive is a NumPy NPZ with ordered `values` samples by channel and one `native_time` per row. Load it with `numpy.load(path, allow_pickle=False)`. Omitted native timestamp values follow the XDF decoding rule applied by PyXDF. EEG exports include `lsl_offset_corrected_time_s`, calculated from the recorded LSL offset anchors without timestamp dejittering. Clock anchors remain available in `clock_anchor_time` and `clock_anchor_offset_seconds`. Each XDF has its own clock reference. Cross-recording alignment relies on the documented clock bridge. The historical EEG voltage transform preserves a separate preprocessing provenance. The numerical arrays retain the recorded amplitudes.
+Each numerical signal file is a NumPy NPZ with ordered `values` samples by channel and one `native_time` per row. Load it with `numpy.load(path, allow_pickle=False)`. Omitted native timestamp values follow the XDF decoding rule applied by PyXDF. EEG exports include `lsl_offset_corrected_time_s`, calculated from the recorded LSL offset anchors without timestamp dejittering. Clock anchors remain available in `clock_anchor_time` and `clock_anchor_offset_seconds`. Each XDF has its own clock reference. Cross-recording alignment relies on the documented clock bridge. The historical EEG voltage transform preserves a separate preprocessing provenance. The numerical arrays retain the recorded amplitudes.
 
 Cardiac arrays keep the original waveform words, heart-rate values, and R–R stream values under their corresponding stream IDs. The packet audit identifies recoverable waveform candidates and clock limitations. ECG voltage scaling, per-sample timing, and absolute alignment with EEG remain unresolved where indicated. Recording one or more cardiac streams in an XDF does not establish a participant assignment.
 
