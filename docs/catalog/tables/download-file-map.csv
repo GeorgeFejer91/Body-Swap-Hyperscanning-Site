@@ -749,3 +749,7 @@ study-replays-supplement-13.tar.zst,replays/049-050/control_follower.json.gz
 study-replays-supplement-14.tar.zst,replays/015-016/3pp_freeflow.json.gz
 study-replays-supplement-15.tar.zst,replays/095-096/3pp_freeflow.json.gz
 study-tables.tar.zst,cardiac-recording-overlap.csv
+study-replays-supplement-16.tar.zst,replays/007-008/3pp_freeflow.json.gz
+study-replays-supplement-16.tar.zst,replays/007-008/3pp_leader.json.gz
+study-replays-supplement-16.tar.zst,replays/049-050/1pp_leader.json.gz
+study-replays-supplement-16.tar.zst,replays/065-066/3pp_freeflow.json.gz

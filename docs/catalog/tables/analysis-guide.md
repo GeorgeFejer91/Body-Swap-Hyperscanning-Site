@@ -103,6 +103,8 @@ with np.load(root / asset["payload_path"], allow_pickle=False) as signal:
 
 Run `sha256sum -c SHA256SUMS` from the directory containing the extracted tables, signals, and replays to verify the complete package. Source inventory rows document the retained originals that support the numerical arrays and replay derivatives. The package uses the original study identifiers.
 
+The two 007–008 clips show raised-curtain lead-and-follow and joint-action movement. They appear alongside the candidate third-person trial IDs with `assigned_label_evidence=camera_task_viewing_mode_unresolved`. In these replay files, `condition` configures the renderer’s divider. The replay clock and highlighted movement windows use original camera frames. The original task keys and native timestamps in the trial table come from the keyboard recording. The clock correspondence remains estimated, and the retained XDFs contain no EEG samples for either wearer.
+
 ## Selection
 
 Use the verified trial key and explicit evidence columns when combining outcomes, movement, and signals. Source paths and original evidence remain available in the private source crosswalk. Old names and case-specific annotations appear in the correction ledger. A blank means the relevant evidence is unavailable or unverified. A numerical zero is a value. Keep assigned tasks distinct from observed exposure and movement order.

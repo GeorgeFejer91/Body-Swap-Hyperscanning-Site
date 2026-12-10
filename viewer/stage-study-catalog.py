@@ -88,8 +88,11 @@ def trial_catalog(tables, replay_library):
         counts = [p["eeg_finite_cz_samples_in_window"] for p in evidence[key]]
         assessed = sum(value is not None for value in counts)
         eeg_wearers = sum((value or 0) > 0 for value in counts) if assessed else None
+        camera = WINDOW_STATUS[t["camera_window_status"]]
+        if t["assigned_label_evidence"] == "camera_task_viewing_mode_unresolved":
+            camera = "Viewing mode unresolved · camera movement reviewed"
         trials.append({"id": key, "dyad": t["dyad_id"], "view": t["planned_condition"], "task": t["planned_odd_task"],
-                       "camera": WINDOW_STATUS[t["camera_window_status"]], "exposure": t["exposure_observation"],
+                       "camera": camera, "exposure": t["exposure_observation"],
                        "participants": evidence[key],
                        "eeg_wearers": eeg_wearers, "eeg_assessed_wearers": assessed,
                        "ecg_streams": len(signals[marker].get("ecg", [])) if marker else None,
