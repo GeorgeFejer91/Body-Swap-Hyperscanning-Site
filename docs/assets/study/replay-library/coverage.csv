@@ -32,9 +32,9 @@ trial_id,staged_public_preview,original_camera_catalogued,local_browser_evidence
 007-008/1pp_leader,,True,pending,,,,,,,,,
 007-008/1pp_follower,,True,pending,,,,,,,,,
 007-008/1pp_freeflow,,True,pending,,,,,,,,,
-007-008/3pp_leader,,True,pending,,,,,,,,,
+007-008/3pp_leader,replays/007-008/3pp_leader.json.gz,True,camera motion only,fddb357cc584ee01ec6e9d0484fa2cf7a589c51b8953bed03323826b5c6bcc4a,,,0,,5,camera_window,0,retained recordings contain no native EEG samples for either wearer
 007-008/3pp_follower,,True,pending,,,,,,,,,
-007-008/3pp_freeflow,,True,pending,,,,,,,,,
+007-008/3pp_freeflow,replays/007-008/3pp_freeflow.json.gz,True,camera motion only,fddb357cc584ee01ec6e9d0484fa2cf7a589c51b8953bed03323826b5c6bcc4a,,,0,,5,camera_window,0,retained recordings contain no native EEG samples for either wearer
 009-010/control_leader,,True,pending,,,,,,,,,
 009-010/control_follower,,True,pending,,,,,,,,,
 009-010/control_freeflow,replays/009-010/control_freeflow.json.gz,True,pending,6c8ff70093fb86f378f90c89eac83b5883800a74ed4f2781fc93252fc943a79b,29ffa2a502f210:e5f8d65a1b9d3f:36:37,,0,,,full_trial,0,both native EEG recordings end before this condition
@@ -218,7 +218,7 @@ trial_id,staged_public_preview,original_camera_catalogued,local_browser_evidence
 049-050/control_leader,replays/049-050/control_leader.json.gz,True,full condition,23da6b63c790104cbea78a7fd0a4933548abd03f3e4238fb53a29618223b15d3,363a70835535b9:347dabc0490021:23:24,False,40,True,7,full_trial,2,
 049-050/control_follower,replays/049-050/control_follower.json.gz,True,full condition,23da6b63c790104cbea78a7fd0a4933548abd03f3e4238fb53a29618223b15d3,363a70835535b9:347dabc0490021:25:26,False,39,True,7,full_trial,2,
 049-050/control_freeflow,replays/049-050/control_freeflow.json.gz,True,full condition,23da6b63c790104cbea78a7fd0a4933548abd03f3e4238fb53a29618223b15d3,363a70835535b9:347dabc0490021:27:28,False,40,True,7,full_trial,2,
-049-050/1pp_leader,,True,pending,,,,,,,,,
+049-050/1pp_leader,replays/049-050/1pp_leader.json.gz,True,full condition,23da6b63c790104cbea78a7fd0a4933548abd03f3e4238fb53a29618223b15d3,363a70835535b9:347dabc0490021:33:34,False,39,True,7,full_trial,2,
 049-050/1pp_follower,,True,pending,,,,,,,,,
 049-050/1pp_freeflow,replays/049-050/1pp_freeflow.json.gz,True,full condition,23da6b63c790104cbea78a7fd0a4933548abd03f3e4238fb53a29618223b15d3,363a70835535b9:347dabc0490021:37:38,False,39,True,7,full_trial,2,
 049-050/3pp_leader,replays/049-050/3pp_leader.json.gz,True,full condition,23da6b63c790104cbea78a7fd0a4933548abd03f3e4238fb53a29618223b15d3,363a70835535b9:347dabc0490021:13:14,False,40,True,7,full_trial,2,
@@ -295,7 +295,7 @@ trial_id,staged_public_preview,original_camera_catalogued,local_browser_evidence
 065-066/1pp_freeflow,replays/065-066/1pp_freeflow.json.gz,True,full condition,8dda10f993df8612b64f2662eabc4383923b263ae713673e027da9f871560ef0,30f8d2be61f24c:keyboard5:217:219,False,0,True,7,full_trial,2,
 065-066/3pp_leader,replays/065-066/3pp_leader.json.gz,True,full condition,8dda10f993df8612b64f2662eabc4383923b263ae713673e027da9f871560ef0,30f8d2be61f24c:keyboard6:87:89,False,0,True,7,full_trial,2,
 065-066/3pp_follower,replays/065-066/3pp_follower.json.gz,True,mid-trial excerpt,8dda10f993df8612b64f2662eabc4383923b263ae713673e027da9f871560ef0,30f8d2be61f24c:keyboard6:113:115,True,0,True,5,excerpt,2,
-065-066/3pp_freeflow,,True,pending,,,,,,,,,
+065-066/3pp_freeflow,replays/065-066/3pp_freeflow.json.gz,True,full condition,8dda10f993df8612b64f2662eabc4383923b263ae713673e027da9f871560ef0,30f8d2be61f24c:keyboard6:105:107,False,0,True,7,full_trial,2,
 067-068/control_leader,replays/067-068/control_leader.json.gz,True,pending,bc369d4fffb1181340be1c30f91de9ce1f9b0eb8e9b54a1bc12d794095c273a9,,,0,,,camera_window,0,camera movement window fits the original; native event and EEG alignment remain unverified
 067-068/control_follower,replays/067-068/control_follower.json.gz,True,pending,bc369d4fffb1181340be1c30f91de9ce1f9b0eb8e9b54a1bc12d794095c273a9,,,0,,,camera_window,0,camera movement window fits the original; native event and EEG alignment remain unverified
 067-068/control_freeflow,replays/067-068/control_freeflow.json.gz,True,pending,bc369d4fffb1181340be1c30f91de9ce1f9b0eb8e9b54a1bc12d794095c273a9,,,0,,,camera_window,0,camera movement window fits the original; native event and EEG alignment remain unverified

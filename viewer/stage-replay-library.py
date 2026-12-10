@@ -91,10 +91,12 @@ def main():
         odd, even = pair.split("-")
         for_pair = dyads.setdefault(pair, {"participants": {"A": even, "B": odd}, "takes": []})
         view_label, condition = VIEWS[view]
+        trial = trials[row["trial_id"]]
         label = f"{view_label} · {TASKS[task]}"
         if row["extent"] == "interrupted":
             label = f"{view_label} · Interrupted attempt"
-        trial = trials[row["trial_id"]]
+        elif trial["assigned_label_evidence"] == "camera_task_viewing_mode_unresolved":
+            label = f"Viewing mode unresolved · {TASKS[task]}"
         divider = trial["divider_screen_early"] if row["source_camera_sha256"] == trial["camera_sha256"] and row["extent"] != "interrupted" else ""
         role = "joint" if task == "freeflow" else None
         if task != "freeflow" and row["extent"] != "interrupted":

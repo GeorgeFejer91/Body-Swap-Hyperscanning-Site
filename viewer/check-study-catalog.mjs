@@ -42,7 +42,10 @@ try {
   assert.equal(await dyad.locator('option').count(), 49);
   assert.equal(await page.locator('#table-rows > li').count(), index.tables.length);
   assert.equal(await page.locator('#archive-rows a').count(), publication.assets.length);
-  await dyad.selectOption('007-008');
+  const missingReplayDyad = index.dyads.find(pair =>
+    !index.trials.some(trial => trial.dyad === pair && trial.replays.length));
+  assert(missingReplayDyad, 'Expected a dyad with unqualified replay coverage.');
+  await dyad.selectOption(missingReplayDyad);
   assert.equal(await rows.count(), 9);
   assert.equal(await rows.locator('a').count(), 0);
   await coverage.selectOption('available');
@@ -52,6 +55,16 @@ try {
   assert.equal(await rows.locator('a').count(), publication.replays ? replayCount : 0);
   await coverage.selectOption('');
   assert.equal(await rows.count(), 432);
+  const modeCandidates = index.trials.filter(trial => trial.camera.startsWith('Viewing mode unresolved'));
+  if (modeCandidates.length) {
+    const pair = modeCandidates[0].dyad;
+    await dyad.selectOption(pair);
+    const candidates = rows.filter({ hasText: 'Viewing mode unresolved' });
+    const expected = modeCandidates.filter(trial => trial.dyad === pair);
+    assert.equal(await candidates.count(), expected.length);
+    const candidateLinks = expected.reduce((count, trial) => count + trial.replays.length, 0);
+    assert.equal(await candidates.locator('a').count(), publication.replays ? candidateLinks : 0);
+  }
   await dyad.selectOption('017-018');
   await view.selectOption('1pp');
   assert.equal(await rows.count(), 3);
