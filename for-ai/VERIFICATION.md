@@ -69,10 +69,12 @@ participants' relative timing against the source.
 Record the replay build, source interval, browser and display, and any failing
 timestamps. Compare source frame timing, browser render cadence, and adjacent
 pose samples when diagnosing a discrepancy. Run
-`node viewer/audit-replay-jitter.mjs` to locate large one-frame reversals in
-the packed clips and review those moments against the footage. Keep
-unverified intervals open. Timing measurements and isolated screenshots
-are diagnostic evidence.
+`node viewer/audit-replay-jitter.mjs --catalogue` to locate large one-frame
+reversals in the selectable takes with the same reviewed motion as the
+browser. Run it without the flag to screen the nine representative clips.
+Review the flagged moments against the footage and keep unverified
+intervals open. Timing measurements and isolated screenshots are diagnostic
+evidence.
 
 ## Gate 4: publication
 

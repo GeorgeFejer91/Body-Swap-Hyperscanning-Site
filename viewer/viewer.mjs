@@ -5,8 +5,9 @@ import { prepare, layout } from '@chenglou/pretext';
 import { patchGeometry, plugAngle } from './patch.mjs';
 import { decodeReplay } from './replay-format.mjs';
 import { mergeRigidMeshes } from './rigid-meshes.mjs';
+import { applyReviewedMotion, reviewedMotionFor, reviewedReplayPaths } from './reviewed-motion.mjs';
 import sampleDyads from './replay-dyads.json' with { type: 'json' };
-import { applyRecordingFrame, captureRestPose, curtainDeploymentAt, describeRoles, isRecordingJoint, overlayRecording, prepareRecording, restoreRestPose } from './recording.mjs';
+import { applyRecordingFrame, captureRestPose, curtainDeploymentAt, describeRoles, isRecordingJoint, prepareRecording, restoreRestPose } from './recording.mjs';
 import { createEegReplay, prepareEeg } from './eeg-replay.mjs';
 
 const get = id => document.getElementById(id);
@@ -31,10 +32,6 @@ const participantViewTitles = document.querySelectorAll('[data-participant-seat]
 const extentLabels = {
   full_trial: 'Full trial', excerpt: 'Excerpt', interrupted: 'Interrupted attempt', camera_window: 'Camera window',
 };
-const reviewedReplayPaths = new Map([
-  ['control-a', 'replays/control-a.bin.gz?v=4'],
-  ['swap-open-a', 'replays/swap-open-a.bin.gz?v=13'],
-]);
 const sampleEntries = Object.fromEntries(Object.entries(sampleDyads).map(([id, entry]) => {
   const { participants, takes } = entry;
   return [[participants.B, participants.A].join('-'), { participants,
@@ -42,31 +39,9 @@ const sampleEntries = Object.fromEntries(Object.entries(sampleDyads).map(([id, e
       path: reviewedReplayPaths.get(key) ?? `replays/${key}.bin.gz?v=2` })) }];
 }));
 let replayDyads = sampleEntries;
-const reviewedMotion = {
-  '025-026/3pp_follower': {
-    path: reviewedReplayPaths.get('swap-open-a'),
-    referenceSha256: 'e3d632b1fbcaf22d327c7fe846d54df41a0c6db4c4440799561b29a0ffd93d65',
-    rigModelSha256: '6a7b1fc02f227c9cc9608205ab403f17e6253853e3bbd89b10fbb647714bb496',
-    firstFrame: 0,
-  },
-  '027-028/3pp_follower': {
-    path: 'replay-reviews/027-028-3pp-follower-motion.bin.gz?v=1',
-    referenceSha256: '1066bb94c900a12e3a7cf13f335a354b4cb8f1d26d80d0b5f2fe5a0da0b3faf7',
-    rigModelSha256: '6a7b1fc02f227c9cc9608205ab403f17e6253853e3bbd89b10fbb647714bb496',
-    firstFrame: 0,
-  },
-  '065-066/control_follower': {
-    path: reviewedReplayPaths.get('control-a'),
-    referenceSha256: '00de2695ac5b49ad3b141870306ac5cd1e5dd32df9a9c37f26abb2fd71865aee',
-    rigModelSha256: '6a7b1fc02f227c9cc9608205ab403f17e6253853e3bbd89b10fbb647714bb496',
-    firstFrame: 3,
-  },
-};
-
 async function loadReviewedMotion(take, recording, model, signal) {
-  const review = Object.hasOwn(reviewedMotion, take.key) && reviewedMotion[take.key];
-  if (!review || recording.reference?.sha256 !== review.referenceSha256 ||
-      recording.rigModelSha256 !== review.rigModelSha256) return;
+  const review = reviewedMotionFor(take.key, recording);
+  if (!review) return;
 
   try {
     const response = await fetch(new URL(review.path, import.meta.url), { signal });
@@ -74,9 +49,7 @@ async function loadReviewedMotion(take, recording, model, signal) {
     const decoded = response.body.pipeThrough(new DecompressionStream('gzip'));
     const bytes = new Uint8Array(await new Response(decoded).arrayBuffer());
     if (signal.aborted) return;
-    const correction = prepareRecording(decodeReplay(bytes), model);
-    if (review.joints) correction.bindings = correction.bindings.filter(({ node }) => review.joints.test(node.name));
-    overlayRecording(recording, correction, review.firstFrame);
+    applyReviewedMotion(review, recording, model, bytes);
   } catch (error) {
     if (!signal.aborted) console.warn('Using the released motion for this trial.', error);
   }
