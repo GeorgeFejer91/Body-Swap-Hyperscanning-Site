@@ -47,7 +47,10 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   the full trial clock with its recorded EEG.
   The shared shoes follow each avatar’s ankle joints. The hands follow the
   wrists with a fixed, relaxed finger pose. Shoe size and finger posture
-  are illustrative across dyads.
+  are illustrative across dyads. Every future participant model and take must
+  map these same [hand](../viewer/hand.mjs) and [shoe](../viewer/trainer.mjs)
+  surfaces to its anatomically matching wrists and ankles. Take-specific fits
+  may place, orient and size the shared parts to match the available evidence.
   The setup shows color-matched camera outlines and cables from the headsets
   to the Vive laptops. In both body-swap conditions the
   leads cross in front of the desktop monitor and feed the opposite laptops.

@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { Quaternion, Vector3 } from 'three';
 import { encodeReplay } from './replay-format.mjs';
+import { verifyAvatarMappings } from './avatar-mapping.mjs';
 import { makeStudy } from './model.mjs';
 import { curtainDeploymentAt, describeRoles, prepareRecording } from './recording.mjs';
 import poseRepairs from './reviewed-pose-repairs.json' with { type: 'json' };
@@ -61,6 +62,7 @@ const manifest = await readJson(manifestPath);
 const expected = new Set(['control', 'swap-open', 'swap'].flatMap(condition =>
   ['a', 'b', 'joint'].map(role => `${condition}-${role}`)));
 const model = makeStudy().world;
+verifyAvatarMappings(model);
 const clips = new Map();
 
 for (const { condition, role, motion, report, includeSourceContext = false } of manifest) {

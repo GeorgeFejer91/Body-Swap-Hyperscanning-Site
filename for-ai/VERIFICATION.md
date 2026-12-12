@@ -53,6 +53,12 @@ changes, build the assets, serve `docs/`, and check the affected view or
 interaction in a browser. Confirm GitHub Pages publishes `main:/docs` before
 publishing.
 
+### Avatar mapping
+
+Run `npm run build` in `viewer/` when changing the rig or publishing a new
+model. Both model export and replay packing check the four wrist and ankle
+attachments per participant against the shared left and right geometry.
+
 ### Replay smoothness
 
 Compare the website's 3D replay side by side with the matching original video
