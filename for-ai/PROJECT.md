@@ -45,6 +45,9 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   on the source frame clock. The released 065–066 control follower trial uses
   the reviewed motion excerpt after camera, rig and frame checks. It plays on
   the full trial clock with its recorded EEG.
+  The shared shoes follow each avatar’s ankle joints. The hands follow the
+  wrists with a fixed, relaxed finger pose. Shoe size and finger posture
+  are illustrative across dyads.
   The setup shows color-matched camera outlines and cables from the headsets
   to the Vive laptops. In both body-swap conditions the
   leads cross in front of the desktop monitor and feed the opposite laptops.

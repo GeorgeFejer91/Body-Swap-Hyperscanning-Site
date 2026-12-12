@@ -1,5 +1,7 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { handParts } from './hand.mjs';
+import { trainerParts } from './trainer.mjs';
 import { patchGeometry, plugAngle } from './patch.mjs';
 
 const vector = values => new T.Vector3(...values);
@@ -36,7 +38,6 @@ const led = new T.MeshStandardMaterial({
   name: 'Power indicator', color: '#b7eee0', emissive: '#59beab', emissiveIntensity: .65,
 });
 const soles = material('Shoe sole', '#d2cabe');
-const laces = material('Cotton laces', '#ebdfce');
 
 function group(parent, name, position) {
   const part = new T.Group();
@@ -119,7 +120,7 @@ function loft(parent, name, rings, paint, sides = 28) {
   return mesh(parent, name, geometry, paint);
 }
 
-// Cross sections orthogonal to the path, used to contour bent trousers and fingers.
+// Cross sections orthogonal to the path, used to contour bent trousers and arms.
 function fittedTube(parent, name, rings, paint, sides = 22) {
   const path = new T.CatmullRomCurve3(rings.map(ring => vector(ring.slice(0, 3))));
   const radii = new T.CatmullRomCurve3(rings.map(ring => new T.Vector3(ring[3], ring[4], 0)));
@@ -183,16 +184,10 @@ function makeChair(parent) {
 function shoe(parent, x, z, side, paint) {
   const foot = group(parent, 'Low-top trainer', [x, 0, z]);
   foot.rotation.y = side * .115;
-  box(foot, 'Outsole', [0, .015, .068], [.108, .026, .256], .011, rubber);
-  box(foot, 'Midsole', [0, .032, .072], [.11, .03, .256], .014, soles);
-  oval(foot, 'Textile upper', [0, .067, .071], [.051, .046, .118], paint);
-  oval(foot, 'Padded heel collar', [0, .083, -.003], [.046, .045, .052], paint);
-  tube(foot, 'Toe panel seam', [[-.043, .057, .137], [-.026, .076, .153],
-    [0, .084, .158], [.027, .076, .153], [.044, .058, .139]], .0016, soles);
-  for (const [i, depth] of [.045, .063, .081, .099].entries()) {
-    tube(foot, 'Lace', [[-.025, .098, depth], [0, .107 - i * .001, depth + .003],
-      [.025, .098, depth + .005]], .0021, laces, 8);
-  }
+  const { outsole, midsole, upper } = trainerParts(side);
+  mesh(foot, 'Rubber outsole', outsole, rubber);
+  mesh(foot, 'Cushioned sole', midsole, soles);
+  mesh(foot, 'Plain textile upper', upper, paint);
 }
 
 function bindTrouserMesh(mesh, skeleton) {
@@ -270,30 +265,6 @@ function legs(parent, colors, fit, label, articulated) {
   }
 }
 
-function hands(parent, side, colors) {
-  fittedTube(parent, 'Wrist and palm', [
-    [0, .008, 0, .027, .019], [0, -.023, .001, .034, .019],
-    [0, -.056, .005, .04, .020], [0, -.083, .008, .034, .016],
-  ], colors.skin, 20);
-  const fingers = [
-    [-.028, .049, .0093], [-.010, .064, .010], [.009, .060, .0095], [.026, .046, .0084],
-  ];
-  for (const [i, [x, length, radius]] of fingers.entries()) {
-    const px = x * side;
-    const y = -.067 + .44 * Math.abs(x);
-    const bend = .012 + .006 * Math.abs(i - 1);
-    fittedTube(parent, ['Index finger', 'Middle finger', 'Ring finger', 'Little finger'][i], [
-      [px, y, .008, radius, radius], [px * 1.19, y - .42 * length, .009, radius * .95, radius * .91],
-      [px * 1.24, y - .80 * length, .006, radius * .76, radius * .77],
-      [px * 1.24, y - length, .006 - bend, .001, .001],
-    ], colors.skin, 12);
-  }
-  fittedTube(parent, 'Thumb', [
-    [-side * .023, -.029, -.005, .013, .013], [-side * .048, -.050, -.008, .014, .013],
-    [-side * .055, -.065, -.017, .010, .010], [-side * .054, -.082, -.027, .001, .001],
-  ], colors.skin, 14);
-}
-
 function makeArm(parent, prefix, side, fit, colors) {
   const upperLength = .273 * fit;
   const foreLength = .238 * fit;
@@ -331,7 +302,9 @@ function makeArm(parent, prefix, side, fit, colors) {
     [0, -.033 * fit, 0, .042 * fit, .042 * fit],
     [0, -.082 * fit, .004, .043 * fit, .037 * fit],
     [0, -.158 * fit, .002, .031 * fit, .028 * fit],
-    [0, -foreLength, 0, .026, .019],
+    [0, -foreLength + .013, 0, .027, .020],
+    [0, -foreLength, 0, .025, .018],
+    [0, -foreLength - .009, 0, .017, .012],
   ], foreMaterial);
   if (colors.sleeves === 'forearm') {
     fittedTube(elbow, 'Rolled sleeve', [
@@ -344,7 +317,9 @@ function makeArm(parent, prefix, side, fit, colors) {
     cylinder(elbow, 'Rolled sleeve cuff', [0, -.166 * fit, .001], [0, -.179 * fit, .001],
       .0348 * fit, colors.trim).scale.z *= .86;
   }
-  hands(wrist, side, colors);
+  const hand = handParts(side);
+  mesh(wrist, 'Hand', hand.skin, colors.skin);
+  mesh(wrist, 'Fingernails', hand.nails, colors.nails);
   return { shoulder, elbow, wrist, upperLength, foreLength, side };
 }
 
@@ -629,6 +604,7 @@ function seatedAvatar(parent, name, label, position, yaw, fit, palette, helmet =
 
   const colors = {
     skin: material(label + ' · skin', palette.skin, .69),
+    nails: material(label + ' · nails', new T.Color(palette.skin).lerp(new T.Color('#ecc3ad'), .22), .54),
     detail: material(label + ' · facial detail', palette.detail),
     shirt: material(label + ' · cotton shirt', palette.shirt, .94),
     trim: material(label + ' · knit trim', palette.trim, .91),
