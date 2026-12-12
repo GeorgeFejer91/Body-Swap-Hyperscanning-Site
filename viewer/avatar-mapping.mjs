@@ -25,7 +25,11 @@ export function mappedAvatarParts(world, seat, side) {
 }
 
 export function verifyAvatarMappings(world) {
-  for (const seat of ['A', 'B']) {
+  const seats = new Set(['A', 'B']);
+  world.traverse(node => {
+    if (node.userData.participant) seats.add(node.userData.participant);
+  });
+  for (const seat of seats) {
     for (const [side, sign] of [['Left', 1], ['Right', -1]]) {
       const parts = mappedAvatarParts(world, seat, side);
       const expected = { ...handParts(sign), ...trainerParts(sign) };
