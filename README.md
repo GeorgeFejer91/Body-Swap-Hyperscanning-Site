@@ -1,6 +1,8 @@
 # Body-Swap Hyperscanning Study
 
-This repository hosts the public project website and data releases for the Body-Swap Hyperscanning Study.
+This repository hosts the public project website and approved, finished data
+releases for the Body-Swap Hyperscanning Study. The private study workspace
+holds the original data and runs the extraction and analysis pipelines.
 
 - [Study website](https://georgefejer91.github.io/Body-Swap-Hyperscanning-Site/)
 - [Data catalogue](https://georgefejer91.github.io/Body-Swap-Hyperscanning-Site/catalog/)

@@ -98,8 +98,10 @@ try {
     });
     const replayDuration = Number(slider.max);
     if (Math.abs(source.duration - replayDuration) > .20) throw new Error('The video and replay lengths differ.');
+    const fullTake = requestedEnd === undefined;
     const end = requestedEnd ?? Math.min(source.duration, replayDuration);
     if (!(from < end && end <= Math.min(source.duration, replayDuration))) throw new Error('Invalid comparison interval.');
+    const replayEnded = () => Number(slider.value) >= replayDuration - 1e-6 && !play.textContent.includes('Pause');
     function seekReplay(seconds) {
       slider.value = String(seconds);
       slider.dispatchEvent(new Event('input'));
@@ -121,7 +123,8 @@ try {
     }
     seekReplay(from);
 
-    const sourceFrames = [], animation = [];
+    const sourceFrames = [], animation = [], visibilityChanges = [];
+    document.addEventListener('visibilitychange', () => visibilityChanges.push([document.visibilityState, performance.now()]));
     let sourceFrameHandle;
     function sampleSource(now, frame) {
       sourceFrames.push([now, frame.expectedDisplayTime, frame.mediaTime, frame.presentedFrames]);
@@ -137,24 +140,30 @@ try {
     await within(new Promise(resolve => {
       const tick = now => {
         animation.push([now, source.currentTime, Number(slider.value)]);
-        if (source.currentTime < end && !source.ended) requestAnimationFrame(tick);
-        else resolve();
+        const complete = fullTake ? source.ended && replayEnded() : source.currentTime >= end || source.ended;
+        if (complete) resolve();
+        else requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     }), 1000 * (end - from + 15), 'Playback did not reach the requested comparison end.');
+    const sourceEndedNaturally = source.ended;
+    const replayEndedNaturally = replayEnded();
     if (play.textContent.includes('Pause')) play.click();
     source.pause();
     source.cancelVideoFrameCallback(sourceFrameHandle);
     const quality = source.getVideoPlaybackQuality();
     const gl = scene.getContext('webgl2');
     const debug = gl?.getExtension('WEBGL_debug_renderer_info');
-    return { start: from, end, started, sourceDuration: source.duration, replayDuration,
+    return { start: from, end, fullTake, started, sourceDuration: source.duration, replayDuration,
       sourceThrough: source.currentTime, replayThrough: Number(slider.value),
+      sourceEndedNaturally, replayEndedNaturally,
       clockDifferenceMs: 1000 * (Number(slider.value) - source.currentTime),
       sourceDropped: quality.droppedVideoFrames - sourceQuality.droppedVideoFrames,
-      sourceFrames, animation, views,
+      sourceTotal: quality.totalVideoFrames - sourceQuality.totalVideoFrames,
+      sourceFrames, animation, views, visibilityChanges,
       display: { width: screen.width, height: screen.height, pixelRatio: devicePixelRatio },
       hardware: debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : null,
+      overviewContext: gl.getContextAttributes(),
       assets: performance.getEntriesByType('resource').map(entry => entry.name).filter(name =>
         /\/assets\/study\/(preview\.js|setup\.glb|replay-reviews\/)/.test(name)),
     };

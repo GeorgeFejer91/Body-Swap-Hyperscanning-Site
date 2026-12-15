@@ -70,12 +70,48 @@ function showTrial(row) {
   });
   details.append(fitted('p', row.camera), fitted('p', roles.join(' · ')));
   if (row.eeg_wearers !== null || row.ecg_streams !== null) {
-    const eeg = row.eeg_wearers === null ? 'EEG overlap unverified'
-      : `EEG in window for ${row.eeg_wearers} of ${row.eeg_assessed_wearers ?? 2} checked wearers`;
-    const ecg = row.ecg_streams
-      ? `${row.ecg_streams} linked ECG streams`
-      : row.unlinked_ecg_streams ? 'ECG clock unlinked' : 'ECG overlap unverified';
+    const assessedWearers = row.eeg_assessed_wearers ?? 2;
+    const nativeClockWearers = row.eeg_native_clock_assessed_wearers ?? 0;
+    const allNative = nativeClockWearers > 0 && nativeClockWearers === assessedWearers;
+    const window = allNative ? 'native-clock window' : 'window';
+    const clockNote = nativeClockWearers && !allNative ? ` · Native clock checked for ${nativeClockWearers}` : '';
+    const mixedBounds = row.eeg_native_start_visual_end;
+    const missingTail = mixedBounds && mixedBounds.uncovered_tail_s >= .05;
+    let eeg = row.eeg_wearers === null ? 'EEG overlap unverified'
+      : `EEG in ${window} for ${row.eeg_wearers} of ${assessedWearers} checked wearers${clockNote}`;
+    if (missingTail) eeg = `Partial EEG for ${row.eeg_wearers} of ${assessedWearers} checked wearers`;
+    const ecgEvidence = row.ecg_evidence;
+    let ecg = row.ecg_streams
+      ? `${row.ecg_streams} ECG ${row.ecg_streams === 1 ? 'stream overlaps' : 'streams overlap'} the trial clock`
+      : row.unlinked_ecg_streams ? 'ECG trial clock unlinked' : 'ECG overlap unverified';
+    if (ecgEvidence?.linked_raw_layout_unresolved) {
+      ecg += ecgEvidence.linked_raw_layout_unresolved === row.ecg_streams
+        ? ' · Raw layout unresolved' : ` · Raw layout unresolved for ${ecgEvidence.linked_raw_layout_unresolved}`;
+    }
+    if (ecgEvidence?.unlinked_packet_streams) {
+      const { unlinked_packet_streams: streams, unlinked_packet_wearers: wearers } = ecgEvidence;
+      ecg = `${row.ecg_streams ? `${ecg} · ` : ''}${streams} ECG packet ${streams === 1 ? 'stream' : 'streams'}` +
+        ` · Trial clock unlinked${wearers ? ` · ${wearers} ${wearers === 1 ? 'wearer' : 'wearers'} identified` : ' · Wearer unverified'}`;
+    }
     details.append(fitted('p', `${eeg} · ${ecg}`));
+    if (mixedBounds) {
+      const tail = missingTail ? ` · Final ${mixedBounds.uncovered_tail_s.toFixed(1)} s unavailable` : '';
+      details.append(fitted('p', `Native Start · Visual end${tail}`));
+    }
+  }
+  if (row.cardiac_scalar_coverage) {
+    const { heart_rate_streams: heartRate, rr_streams: rr, unattributed_streams: unattributed } = row.cardiac_scalar_coverage;
+    const types = [];
+    if (heartRate) types.push(`Reported heart rate (${heartRate})`);
+    if (rr) types.push(`Reported R–R (${rr})`);
+    const records = types.join(' · ');
+    const wearerNote = unattributed ? ` · Wearer unverified for ${unattributed} ${unattributed === 1 ? 'stream' : 'streams'}` : '';
+    details.append(fitted('p', `${records} · Trial clock linked${wearerNote}`));
+  }
+  if (row.checked_empty_cardiac_scalar_streams) {
+    const empty = row.checked_empty_cardiac_scalar_streams;
+    const streams = empty === 1 ? 'cardiac stream' : 'cardiac streams';
+    details.append(fitted('p', `No reported observations in ${empty} checked ${streams}`));
   }
   if (row.exact_rating_cells) details.append(fitted('p', `${row.exact_rating_cells} trial-linked ratings`));
   const reels = element('div');

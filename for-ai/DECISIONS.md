@@ -15,11 +15,23 @@ to rediscover. Source and tests remain the authority for implementation facts.
 ## D-0002 — Permit release of study data with original names excluded
 
 - Date: 2026-12-09
-- Status: Accepted
+- Status: Superseded by D-0003
 - The project owner permits release of all study data except participants’
   original names. The [data release policy](PROJECT.md#data-release-policy)
   defines the scope and the [release checks](VERIFICATION.md#gate-2-focused-change)
   verify the exclusion.
+
+## D-0003 — Publish reviewed study outputs
+
+- Date: 2026-12-12
+- Status: Accepted
+- Decision: Keep raw inputs, extraction pipelines, and private evidence in
+  the study workspace. Publish finished, verified, approved outputs through
+  the site and its release catalogue.
+- Consequences: The [data release policy](PROJECT.md#data-release-policy)
+  governs the site tree and release attachments. The name exclusion still
+  applies to every public output.
+- Supersedes: D-0002
 
 ## Record format
 

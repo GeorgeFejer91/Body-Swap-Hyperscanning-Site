@@ -2,12 +2,11 @@
 
 ## Goal
 
-Reconstruct every recorded participant interaction as synchronized skeletal
-motion on the two existing browser-based 3D avatars. Keep the same avatars
-across conditions and drive their movements from the corresponding original
-video frames. Both avatars must look as smooth as the synchronized original
-footage at normal speed, with zero visible added jitter, while preserving
-the timing and detail of their movements.
+Present the private study's approved skeletal motion on the two existing
+browser-based 3D avatars. Keep the same avatars across conditions and play
+each take on its original camera clock. Both avatars must look as smooth as
+the synchronized original footage at normal speed, with zero visible added
+jitter, while preserving the timing and detail of their movements.
 
 Cover all nine combinations of the three viewing conditions (curtain up with
 body swap, curtain down with body swap, and curtain up with normal view) and
@@ -21,11 +20,14 @@ Maintain the [public project website](https://georgefejer91.github.io/Body-Swap-
 
 ## Data release policy
 
-The project permits public release of all study data except participants’
-original names. This includes source recordings, EEG, derived data, and original
-study IDs. Remove participants’ original names wherever they occur in material
-prepared for public release. The [authority order](README.md#authority-order)
-and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each release.
+Publish only finished, verified study outputs approved for public release,
+such as analysis-ready tables and signals, qualified replays, and their public
+documentation. Keep original recordings, raw study data, extraction pipelines,
+and private evidence in the study workspace or its designated private storage.
+Exclude participants’ original names and other private material from released
+files and metadata. Approved releases may use original study IDs.
+Apply the [release checks](VERIFICATION.md#gate-2-focused-change) before staging
+or publishing release files.
 
 ## Ownership
 
@@ -60,25 +62,39 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   trial timing, pose availability, condition and role labels, and the original
   study codes for the displayed participants.
 - The [public repository](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site) owns the website and [release records](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases).
-- The separate analysis repository owns working data, source reconciliation,
-  and analysis. Bring material prepared for publication under the [data release
-  policy](#data-release-policy) into this repository.
+- The private study repository owns raw data, source reconciliation,
+  extraction, analysis, and private release staging. The site owns public
+  packaging, rendering, hosting, and access verification for approved outputs
+  under the [data release policy](#data-release-policy).
 - Keep agent guidance in `for-ai/` and public deliverables outside it.
 
 ## Active checklist
 
-### Participant motion reconstruction
+Private source reconciliation, extraction, calibration, and motion fitting
+are tracked in the private study's unified resume checklist. The study also
+owns motion qualification through its full-take video comparison. The site
+owns release verification for approved outputs.
 
-- [x] Add an approved public replay for each of the nine condition and task
-  combinations in the browser viewer.
-- [ ] Locate the original recordings and trial annotations for the remaining
-  takes. Inventory every interaction by viewing condition, task condition,
-  take, participant, and source video or camera. Reconcile coverage across all
-  nine combinations and record any missing sources.
-- [ ] Reconstruct synchronized skeletal motion for both participants in each
-  take, including body position and orientation, posture, limb movement, and
-  hand and foot positions. Use matching camera views where available and
-  document occluded or uncertain motion and any interpolated intervals.
+### Viewer and publication
+
+- [ ] Check the baseline catalogue against the approved manifest, including
+  all 432 trial entries, 216 previews, and 223 download assets. Verify
+  anonymous archive access and research import on the deployed revision.
+- [ ] Verify approved replay IDs and checksums, source presentation
+  timestamps, both wearer labels, linked EEG and missing-data indicators.
+  Use the [replay transfer checks](VERIFICATION.md#replay-transfer).
+- [ ] Publish each approved edition and verify its links, deployed revision,
+  catalogue filters, and archived payloads from the public entry points.
+
+## Prior participant motion work and evidence
+
+- The browser viewer has an approved replay for each of the nine condition
+  and task combinations.
+- The private study tracks original recordings, annotations, and remaining
+  coverage gaps by condition, task, take and participant.
+- Source reconstruction covers both participants' synchronized body position,
+  orientation, posture, limbs, hands and feet. The private evidence records
+  occlusions, uncertain observations, and interpolated intervals.
   The packer applies [source-reviewed pose repairs](../viewer/reviewed-pose-repairs.json)
   to matching exports. The review repaired 105 brief pose failures across
   nine clips and reconstructed both participants' legs in `control-a`
@@ -142,15 +158,11 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
   and browser evidence. The original catalogue clock and EEG remain
   available. The nine packed trial windows retain their original
   presentation timestamps.
-- [ ] Retarget each participant's motion to the corresponding existing avatar
+- Retarget each participant's motion to the corresponding existing avatar
   and play each take in the browser with the original timing, relative
   positions, and leader, follower, or joint-action roles.
-- [ ] Verify every take against its original recordings using synchronized
-  browser playback. Check participant identity, condition and role labels,
-  timing, and movement correspondence for both avatars, including hands, feet,
-  and body posture. Apply the [replay smoothness gate](VERIFICATION.md#replay-smoothness)
-  to the representative clips and the released replay catalogue. The browser
-  samples at display time and batches rigid meshes across compatible
+- Historical browser comparisons checked pose and display cadence. The
+  viewer samples at display time and batches rigid meshes across compatible
   materials. Simplifying small equipment meshes cut the measured overview
   geometry from 287,980 to 240,956 triangles. Both avatars retain the
   same meshes and rig transforms. The 025–026 cadence comparison found
@@ -254,35 +266,24 @@ and [release checks](VERIFICATION.md#gate-2-focused-change) apply to each releas
 
 #### Replay smoothness handoff
 
-The goal is paused. The handoff covers the current fits, compact rig, and
-verification tools. The catalogue-wide zero-jitter gate is open.
-Keep source videos and comparison media in the local analysis workspace.
+This historical handoff records prior fits, the compact rig, and browser
+diagnostics. The private study owns qualification through the full-take
+video comparison. Keep source videos and comparison media in that workspace.
 The timing traces and 005–006 source registration are under
 `data-local/motion-reconstruction/replay-smoothness-review/` in that workspace.
 
-- [ ] Resume renderer testing on the same display with the original video
-  playing beside the overview and both first-person views. Start with
-  015–016 near 74.45 s and 027–028 near 179 s. Compare the full take again
-  after each promising renderer change and preserve all three interactive views.
-- [ ] Fit 005–006's curtain-down leader replay using the exact 6,238 source
+- Earlier renderer tests compared the original video with the overview and
+  both first-person views on the same display. The documented passages include
+  015–016 near 74.45 s and 027–028 near 179 s.
+- The 005–006 curtain-down leader fit uses the exact 6,238 source
   frame times. Start with seat A's torso and left-wrist excursion near
   7.168 s. The existing registration covers the opening and records gaps
   in the headset landmarks after 170 s. Re-register those gaps with the
   visible source features before fitting the full take.
-- [ ] Re-run the catalogue jitter audit after each set of source fits and
+- Re-run the catalogue jitter audit after each set of source fits and
   check the largest remaining excursions against their matching footage.
   Preserve deliberate fast movements, pose detail, and the original clock.
-- [ ] Compare both avatars through every approved take at 1×. Record the
-  build, source interval, display, and any visible added jitter, stepping,
-  freezes, or lag. Keep the goal open until every take meets the
-  [replay smoothness gate](VERIFICATION.md#replay-smoothness).
-
-### Dataset release
-
-- [ ] Prepare the first finished dataset for release. Verify that it excludes
-  participants’ original names and confirm access and reuse terms,
-  documentation, and file hosting.
-- [ ] Publish the finished release and link it from the website. Verify the
-  public release page and every access link.
+- Use the [replay transfer checks](VERIFICATION.md#replay-transfer) to match
+  each approved file and catalogue entry to the private study’s selection.
 
 Use the [GitHub Pages deployment history](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/deployments) and [verification gates](VERIFICATION.md) to check the current site.

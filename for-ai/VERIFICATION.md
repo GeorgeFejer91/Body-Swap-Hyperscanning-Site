@@ -41,10 +41,12 @@ Before implementation, name:
 ## Gate 2: focused change
 
 - Check the front matter and links in the changed Markdown and run `git diff --check`.
-- Review the intended public tree before pushing. For study data, verify that
-  public file contents, filenames, metadata, and documentation exclude
-  participants’ original names under the [data release policy](PROJECT.md#data-release-policy).
-  For a dataset release, also verify the package, access terms, and access links.
+- Review the intended public tree and release attachments before publishing.
+  Match every study data file to the approved finished release manifest and
+  verify the checksums. Inspect contents, filenames, metadata, and documentation
+  for participants’ original names, raw inputs, private paths, and other
+  restricted material under the [data release policy](PROJECT.md#data-release-policy).
+  Check access terms and access links for the release package.
 
 ## Gate 3: local integration readiness
 
@@ -59,40 +61,15 @@ Run `npm run build` in `viewer/` when changing the rig or publishing a new
 model. Both model export and replay packing check the four wrist and ankle
 attachments per participant against the shared left and right geometry.
 
-### Replay smoothness
+### Replay transfer
 
-Compare the website's 3D replay side by side with the matching original video
-in the same browser and on the same display at normal speed. Align the trial
-boundaries to the original presentation timestamps. Review both avatars through
-stillness, movement onsets, fast motion, stops, and occlusions. The replay
-passes when both avatars look at least as smooth as their source movements
-throughout the take, with zero visible added jitter, stepping, freezes, or
-lag. During source stillness, check the head, torso, hands, and feet for
-unwanted movement. During action, check for brief reversals and abrupt
-pose jumps. Verify deliberate quick movements, their timing, and the
-participants' relative timing against the source.
-
-Record the replay build, source interval, browser and display, and any failing
-timestamps. Compare source frame timing, browser render cadence, and adjacent
-pose samples when diagnosing a discrepancy. Serve `docs/` locally and run the
-catalogue comparison with a desktop Chrome executable and the matching local
-source file.
-
-```sh
-node viewer/check-replay-playback.mjs http://127.0.0.1:8000/ /path/to/chrome DYAD/TAKE /path/to/source.mp4
-```
-
-Provide start and end times in source seconds as the last two arguments to
-review a passage. The command checks the source hash and records animation
-callbacks, the replay slider clock, and source video callbacks and drops. Keep
-the results with the private review evidence. Use the visual review to judge
-actual presentation and pose jitter. Run
-`node viewer/audit-replay-jitter.mjs --catalogue` to locate large one-frame
-reversals in the selectable takes with the same reviewed motion as the
-browser. Run it without the flag to screen the nine representative clips.
-Review the flagged moments against the footage and keep unverified
-intervals open. Timing measurements and isolated screenshots are diagnostic
-evidence.
+The private study owns the full-take comparison of the finished 3D video
+against the exact original camera frames. Accept a proposed replay ID only
+with the coordinator’s approval for its exact checksum. Confirm that the
+candidate edition’s replay file, clock, wearer mapping, condition, labels,
+and linked EEG or missing-data indicators agree with the approved manifest.
+Check the live catalogue and download links against that edition. Keep the
+source footage and video comparison evidence in the private study workspace.
 
 ## Gate 4: publication
 

@@ -156,7 +156,8 @@ function instanceRepeatedMeshes(root, candidates) {
 }
 
 async function start() {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  // Use a single-sampled overview buffer to reduce presentation work during replay.
+  const renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.01;

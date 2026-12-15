@@ -19,6 +19,14 @@ const digits = [
   [[ 25,-65, 0, 9], [ 29,-77, 4,8.2], [ 34,-100, 1,6.9], [ 37,-117,-8,6.2], [ 37,-125,-19,5.6]],
 ];
 
+// The anatomical centers in the same 21-point ordering as a hand landmarker.
+// The extra center in each surface path shapes the knuckle transition.
+export function handRestLandmarks(side) {
+  return [[0, 0, 0], ...digits.flatMap(path =>
+    [0, 2, 3, 4].map(index => path[index].slice(0, 3)))].map(([x, y, z]) =>
+    [side * x / 1000, y / 1000, z / 1000]);
+}
+
 // Blend the pads and digits into a single skin surface, including the web
 // between the thumb and index. The field is sampled only during GLB export.
 function buildHand() {
