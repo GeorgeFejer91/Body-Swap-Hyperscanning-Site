@@ -67,6 +67,25 @@ async function loadCatalog() {
   } catch (error) {
     console.warn('Replay library unavailable. Using the study samples.', error);
   }
+  if (replayDyads === sampleEntries) return;
+  try {
+    const response = await fetch(new URL('./timeline.json', import.meta.url), { cache: 'no-cache' });
+    if (!response.ok) return;
+    for (const [pair, timeline] of Object.entries(await response.json())) {
+      const [B, A] = pair.split('-');
+      const entry = replayDyads[pair] ?? { participants: { A, B }, takes: [] };
+      const tasks = timeline.phases.filter(p => p.id.includes('_') && !p.replay?.includes('/attempt-'));
+      const order = tasks.map(p => p.id);
+      if (new Set(order).size !== 9 || order.length !== 9 ||
+          entry.trialOrder?.some((key, index) => key !== order[index])) continue;
+      entry.timeline = timeline;
+      entry.trialOrder = order;
+      entry.plannedOrder = timeline.order === 'schedule';
+      replayDyads[pair] = entry;
+    }
+  } catch (error) {
+    console.warn('Timeline details unavailable. Using the replay order.', error);
+  }
 }
 
 function updateParticipantViewTitles(participants) {
@@ -511,7 +530,6 @@ async function start() {
     const { participants } = replayDyads[experiment.dyad];
     const { take } = experiment;
     updateParticipantViewTitles(participants);
-    condition = take.condition ?? take.key.slice(0, take.key.lastIndexOf('-'));
     role = null;
     setPlaying(false);
     request?.abort();
@@ -526,6 +544,13 @@ async function start() {
     timeline.removeAttribute('aria-valuetext');
     timeline.disabled = playback.disabled = true;
     timeDisplay.textContent = '';
+    if (!take) {
+      stage.dataset.replay = 'unmapped';
+      replayStatus.textContent = '';
+      get('status').textContent = '';
+      return;
+    }
+    condition = take.condition ?? take.key.slice(0, take.key.lastIndexOf('-'));
     replayStatus.textContent = 'Loading the recorded trial…';
     stage.dataset.replay = 'loading';
     updateRoles();

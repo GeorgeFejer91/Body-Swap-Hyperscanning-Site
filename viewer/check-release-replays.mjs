@@ -7,6 +7,7 @@ const catalogUrl = new URL('./assets/study/replay-library/index.json', site);
 const response = await fetch(catalogUrl);
 assert(response.ok, `Could not load catalog: ${response.status}`);
 const { dyads } = await response.json();
+const phaseMap = await (await fetch(new URL('./assets/study/timeline.json', site))).json();
 const eegIndex = await (await fetch(new URL('./assets/study/eeg/index.json', site))).json();
 assert(Object.keys(dyads).length > 0);
 const expectedRoles = new Map([
@@ -36,7 +37,31 @@ try {
   });
   const options = picker => picker.locator('option:enabled').evaluateAll(items => items.map(item => item.value));
   assert.deepEqual(await options(full), fullPairs);
-  assert.deepEqual(await options(partial), Object.keys(dyads).filter(id => !fullPairs.includes(id)));
+  assert.deepEqual(await options(partial), Object.keys(phaseMap).sort().filter(id => !fullPairs.includes(id)));
+  for (const [id, entry] of Object.entries(phaseMap)) {
+    await (fullPairs.includes(id) ? full : partial).selectOption(id);
+    const mapped = await track.locator('button').evaluateAll(nodes =>
+      nodes.map(b => [b.dataset.phase, b.value, Number(b.dataset.step)]));
+    let n = 0;
+    for (const [i, p] of entry.phases.entries()) {
+      assert.deepEqual(mapped[i], [p.id, p.replay ?? '', n + 1], id);
+      if (!p.replay?.includes('/attempt-')) n++;
+    }
+    assert.equal(mapped.length, entry.phases.length);
+    assert.equal(n, 21);
+  }
+  await partial.selectOption('001-002');
+  await track.locator('[data-phase="001-002/rs2"]').click();
+  assert(await page.locator('#replay-view').isHidden());
+  assert(await page.locator('#next-replay').isHidden());
+  assert.match(await page.locator('#phase-evidence').innerText(), /unverified/);
+  await full.selectOption('017-018');
+  await track.locator('[data-phase="017-018/rs7"]').click();
+  assert.match(await page.locator('#phase-evidence').innerText(), /Conflicting/);
+  await page.locator('#next-replay').click();
+  await page.waitForSelector('#stage[data-replay="ready"]');
+  assert.equal(await active.getAttribute('value'), '017-018/1pp_leader');
+  await pause.click();
   let tested = 0;
   for (const [dyad, { takes, participants }] of Object.entries(dyads)) {
     const selection = requested.length ? takes.filter(take => requested.includes(take.key)) : takes;
@@ -49,8 +74,8 @@ try {
     assert.deepEqual([...tasks].sort(), takes.map(take => take.key).sort());
     const protocol = phases.filter(label => !label.includes('/attempt-'));
     assert.equal(protocol.length, 21);
-    assert.equal(protocol[0], 'Eye\ngazing');
-    assert.equal(protocol.at(-1), 'Eye\ngazing');
+    assert.equal(protocol[0], 'Eye gaze\nBefore');
+    assert.equal(protocol.at(-1), 'Eye gaze\nAfter');
     assert.deepEqual([1, 2, 3, 4, 8, 9, 13, 14, 18, 19].map(i => protocol[i]),
       Array.from({ length: 10 }, (_, i) => `RS${i}`));
     const rests = await track.locator('.rest').evaluateAll(boxes => boxes.map(box => ({

@@ -20,10 +20,37 @@ npm run build --prefix viewer
 
 Serve `docs/` over HTTP to preview the homepage locally.
 
+## Experiment timeline
+
+The [phase map](docs/assets/study/timeline.json) covers all 48 pairs. Each
+has 21 planned phases, including eye gazing before and after the tasks,
+RS0–RS9 and nine movement trials. An interrupted attempt shares its
+planned phase number with the completed trial and retains its own clock.
+Select any box to inspect it. A phase with no replay hides the player.
+Choose **Play next recording** to continue. Pairs marked **Map only** have
+no playable recordings. Link to a phase with `?trial=017-018/rs0`.
+
+The timeline shows the assigned protocol. The eye symbols describe the
+instructions. Video and headset orientation alone cannot verify eye contact
+or fixation. Task order comes from a common camera or recording clock where
+available. A note identifies schedule order or an unverified arrangement.
+The boxes have equal status regardless of their width. Stage duration can
+exceed the duration of a published excerpt.
+
+After updating the released tables or replay library, run
+`python -B viewer/stage_timeline.py` and `python -B -m unittest discover -s viewer -p test_timeline.py`.
+Movement times use source-camera seconds. The `replay` key links each clip
+to its own row in [replay clocks](docs/catalog/tables/replay-clocks.csv).
+For rest and gaze, `intervals` links to the [historical marker table](docs/catalog/tables/historical-intervals.csv).
+The archived duration is withheld for competing labels, inconsistent times,
+movement overlap or incompatible sequence on the same clock. An EEG ID in
+the phase map indicates archived samples within an interval. Check
+[signal coverage](docs/catalog/tables/interval-signal-coverage.csv) for gaps.
+
 ## EEG replay
 
 Select a dyad and press **Play movement**. The timeline advances through
-the available tasks in order, skipping dashed phases. Click a different
+the available tasks in order, skipping phases without replays. Click a different
 task to select it or click within the active task to seek. The center
 view, the two participants' first-person views and their EEG share the
 same clock. Swapping the camera feeds leaves the EEG with its wearer.
