@@ -113,6 +113,10 @@ def sample_channels(time, values, trace, grid, names=CHANNELS):
                 cz[left:right] = part
             out[i, left:right] = np.rint(part * 4).clip(-127, 127).astype(np.int8)
 
+    if trace is None:
+        if not np.any(np.isfinite(cz)):
+            raise ValueError('Missing Cz within the recorded sample window')
+        return out, bool(np.nanstd(cz) < .001)
     # Independent clock and seat check against the older single-channel preview.
     # Its historical gain differs from native Smarting microvolts.
     old = np.interp(grid, trace['times'], np.array(trace['values'], dtype=float), left=np.nan, right=np.nan)
@@ -123,6 +127,70 @@ def sample_channels(time, values, trace, grid, names=CHANNELS):
         return out, None
     correlation = np.corrcoef(cz[keep], old[keep])[0, 1]
     return out, float(correlation)
+
+
+def condition_channels(window, start, duration, stamps, values, names):
+    """Anchor a full condition to its published first and last camera samples."""
+    lo, hi = int(window['first_sample_index']), int(window['exclusive_stop_index'])
+    if not 0 <= lo < hi <= len(stamps):
+        raise ValueError('Invalid EEG sample range')
+    t = stamps[lo:hi]
+    drift = (t - float(window['reference_event_lsl_s'])) * float(window['drift_ppm']) / 1e6
+    camera = t + float(window['offset_s']) + drift
+    ends = [float(window[k]) for k in ('first_sample_camera_s', 'last_sample_camera_s')]
+    if not np.allclose(camera[[0, -1]], ends, rtol=0, atol=.00001):
+        raise ValueError('EEG clock does not match the published sample range')
+    return sample_channels(camera - start, values[lo:hi], None, sample_times(0, duration, duration), names)
+
+
+def build_conditions(cache, output):
+    """Stage full marker windows from the public archive, including trials without a legacy replay."""
+    trials = {r['trial_id']: r for r in rows('trials')}
+    signals = {(r['xdf_sha256'], r['stream_id']): r for r in rows('signal-files')}
+    jobs = defaultdict(list)
+    entries, chunks = {}, defaultdict(dict)
+    for window in rows('trial-eeg-windows'):
+        if window['sample_index_state'] != 'contiguous':
+            continue
+        key = window['trial_id']
+        trial = trials[key]
+        if (window['camera_sha256'] != trial['camera_sha256'] or
+                window['native_interval_id'] != trial['native_interval_id'] or
+                any(abs(float(window[k]) - float(trial[k])) > .00001 for k in ('camera_start_s', 'camera_stop_s'))):
+            raise ValueError(f'Unmatched interval for {key}')
+        src = signals[window['xdf_sha256'], window['stream_id']]
+        jobs[src['payload_path']].append((key, window, src))
+    for path, raw in signal_files(cache, jobs):
+        digest = hashlib.sha256(raw).hexdigest()
+        with np.load(io.BytesIO(raw), allow_pickle=False) as data:
+            names = data['channels'].tolist()
+            stamps, values = data['lsl_offset_corrected_time_s'], data['values']
+        if len(set(names)) != 24 or 'Cz' not in names or values.shape != (len(stamps), 24):
+            raise ValueError('Unexpected EEG channel layout')
+        for key, window, src in jobs[path]:
+            if digest != src['sha256']:
+                raise ValueError(f'Invalid numerical payload for {key}')
+            odd, even = key.split('/')[0].split('-')
+            side = {even: 'A', odd: 'B'}[window['participant_id']]
+            start, end = [round(float(window[k]) * 30000) for k in ('camera_start_s', 'camera_stop_s')]
+            entry = entries.setdefault(key, dict(camera=window['camera_sha256'], start=start, end=end,
+                                                 interval=window['native_interval_id'], sources={}))
+            if side in chunks[key] or (start, end) != (entry['start'], entry['end']):
+                raise ValueError(f'Conflicting wearer or time for {key}')
+            block, flat = condition_channels(window, start / 30000, (end - start) / 30000, stamps, values, names)
+            chunks[key][side] = block.tobytes()
+            entry['sources'][side] = dict(sha256=digest, channels=names, flatCz=flat, participant=window['participant_id'])
+        print('Checked', len(jobs[path]), 'windows for', digest[:12], flush=True)
+    output.mkdir(parents=True, exist_ok=True)
+    for key, entry in entries.items():
+        if set(entry['sources']) != chunks[key].keys():
+            raise ValueError(f'Incomplete sources for {key}')
+        block = b''.join(chunks[key][side] for side in sorted(chunks[key]))
+        entry['sha256'] = hashlib.sha256(block).hexdigest()
+        (output / (entry['sha256'] + '.bin.gz')).write_bytes(gzip.compress(block, mtime=0))
+    if sum(len(e['sources']) for e in entries.values()) != sum(map(len, jobs.values())):
+        raise ValueError('Incomplete release archive')
+    (output / 'index.json').write_text(json.dumps(entries), encoding='utf8')
 
 
 def check_asset(path, item):
@@ -292,6 +360,10 @@ if __name__ == '__main__':
     parser.add_argument('cache', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('pairs', nargs='*')
+    parser.add_argument('--conditions', action='store_true')
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
-    build(args.cache, args.output, args.pairs)
+    if args.conditions:
+        build_conditions(args.cache, args.output)
+    else:
+        build(args.cache, args.output, args.pairs)

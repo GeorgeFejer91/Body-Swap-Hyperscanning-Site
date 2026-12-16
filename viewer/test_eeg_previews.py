@@ -6,6 +6,19 @@ import stage_eeg_previews as preview
 
 
 class PreviewTest(unittest.TestCase):
+    def test_full_condition_checks_camera_sample_indices_without_a_prior_excerpt(self):
+        time = np.arange(0, 7, .004)
+        values = np.column_stack([np.sin(2 * np.pi * 8 * time)] * 24)
+        window = dict(first_sample_index='250', exclusive_stop_index='1250', first_sample_camera_s='11',
+                      last_sample_camera_s='14.996', offset_s='10', reference_event_lsl_s='0', drift_ppm='0')
+        data, flat = preview.condition_channels(window, 11, 4, time, values, preview.CHANNELS)
+        self.assertEqual(data.shape, (24, 501))
+        self.assertFalse(flat)
+        self.assertNotEqual(data[0, 6], -128)
+        self.assertEqual(data[0, -1], -128)
+        with self.assertRaises(ValueError):
+            preview.condition_channels(dict(window, offset_s='11'), 11, 4, time, values, preview.CHANNELS)
+
     def test_only_the_selected_condition_is_sampled_and_missing_data_stay_missing(self):
         time = np.arange(0, 7, .004)
         values = np.column_stack([i * np.sin(2 * np.pi * 10 * time) for i in range(1, 25)])
