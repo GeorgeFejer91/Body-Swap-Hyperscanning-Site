@@ -1,0 +1,34 @@
+name: Transfer verified EEG preview archive
+on:
+  push:
+    branches: [codex/eeg-publish]
+    paths: [.github/workflows/transfer-eeg.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  transfer:
+    if: github.repository == 'GeorgeFejer91/Body-Swap-Hyperscanning-Site' && github.actor == 'GeorgeFejer91'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: 7bee72a2d35cbbd9fe26d7e5ff33b202fa16dc22
+      - name: Verify the archive, Git tree and exact commit before pushing the preview branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          archive=study-eeg-previews-2026-12-16.zip
+          gh api repos/GeorgeFejer91/Body-Swap-Hyperscanning-Site/actions/artifacts/17013907911/zip > "$archive"
+          echo "406d91e66a305e79df640b9b06fde5dfcb8459302096752e469089109f3c620f  $archive" | sha256sum --check
+          unzip -q "$archive" -d docs/assets/study/eeg
+          git add -- docs/assets/study/eeg
+          test "$(git write-tree)" = 3d3d86d1b1767239a6bf085de4b36950e4c6ed34
+          git config user.name "$(git show -s --format=%an HEAD)"
+          git config user.email "$(git show -s --format=%ae HEAD)"
+          GIT_AUTHOR_DATE='1797434325 +0100' GIT_COMMITTER_DATE='1797434325 +0100' git commit -q -m 'Add 154 marker-bounded EEG previews for 305 participant recordings'
+          test "$(git rev-parse HEAD)" = 50c7e6be53e1ccafea550a74aa2182a86a9abff8
+          git push origin HEAD:refs/heads/codex/eeg-previews
+          gh release create study-eeg-previews-2026-12-16 "$archive" --draft --target 50c7e6be53e1ccafea550a74aa2182a86a9abff8 --title '24-channel EEG replay previews' --notes 'Filtered browser previews with the condition and participant index.'
