@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore the experimental setup and recorded avatar motion of the Body-Swap Hyperscanning Study.">
   <title>Body-Swap Hyperscanning Study</title>
-  <link rel="stylesheet" href="./assets/study/preview.css?v=12">
+  <link rel="stylesheet" href="./assets/study/preview.css?v=13">
   <link rel="preload" href="./assets/study/setup.glb?v=8" as="fetch" crossorigin>
-  <script type="module" src="./assets/study/preview.js?v=40"></script>
+  <script type="module" src="./assets/study/preview.js?v=41"></script>
 </head>
 <body>
   <main>
@@ -127,6 +127,14 @@
               </div>
               <p class="eeg-status" data-fit></p>
             </section>
+            <section id="ecg-b" class="ecg-traces" hidden aria-labelledby="ecg-b-title">
+              <div class="eeg-heading">
+                <h3 id="ecg-b-title" data-fit>ECG for participant B</h3>
+                <p id="ecg-b-detail" class="ecg-detail" data-fit></p>
+              </div>
+              <canvas role="img" aria-labelledby="ecg-b-title" aria-describedby="ecg-b-detail ecg-b-status"></canvas>
+              <p id="ecg-b-status" class="ecg-status" data-fit></p>
+            </section>
           </div>
           <div class="participant-panel a" role="group" aria-labelledby="identity-a">
             <figure class="pov pov-a a">
@@ -150,6 +158,14 @@
                 <canvas role="img" aria-labelledby="eeg-a-title" aria-describedby="eeg-a-detail eeg-a-labels eeg-condition"></canvas>
               </div>
               <p class="eeg-status" data-fit></p>
+            </section>
+            <section id="ecg-a" class="ecg-traces" hidden aria-labelledby="ecg-a-title">
+              <div class="eeg-heading">
+                <h3 id="ecg-a-title" data-fit>ECG for participant A</h3>
+                <p id="ecg-a-detail" class="ecg-detail" data-fit></p>
+              </div>
+              <canvas role="img" aria-labelledby="ecg-a-title" aria-describedby="ecg-a-detail ecg-a-status"></canvas>
+              <p id="ecg-a-status" class="ecg-status" data-fit></p>
             </section>
           </div>
         </div>
@@ -189,6 +205,7 @@
       <p><a href="./assets/study/replay-library/coverage.csv">Download replay coverage for all 432 planned trials (CSV)</a></p>
       <p><a href="./assets/study/timeline.json" download>Download the experiment timeline for all 48 pairs (JSON)</a></p>
       <p><a href="https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases/tag/study-eeg-previews-2026-12-16">Download the 24-channel EEG previews</a> or just the <a href="./assets/study/eeg/index.json" download>condition markers and channel labels (JSON)</a>. The viewer shows up to six seconds of filtered EEG at a time. Use the original numerical arrays in the study release for analysis.</p>
+      <p><a href="https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases/tag/study-ecg-2026-12-16">Download the ECG data and condition timing tables</a>. The waveform panels follow the current replay clock where timing and wearer evidence support a match.</p>
       <p><a href="https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases/tag/study-analysis-2026-12-09">Download the study analysis release</a> for EEG, cardiac signals, questionnaire data and replay files.</p>
       <a href="https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases">View study releases on GitHub</a>
     </section>

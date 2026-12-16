@@ -96,6 +96,27 @@ python -m unittest discover -s viewer -p test_eeg_previews.py
 python viewer/stage_eeg_previews.py /path/to/archives /path/to/output
 ```
 
+## ECG replay
+
+The ECG panels sit under the corresponding wearers' EEG and use the same
+replay cursor. A continuous trace uses a clock estimated from a shared
+heart waveform in ECG and EEG, with samples drawn only in held-out
+support ranges. Vertical marks show the amplitude range of a group at
+its recorded LSL timestamp. Gaps and unsupported conditions stay blank.
+
+The [ECG release](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases/tag/study-ecg-2026-12-16)
+includes the 266 previously released cardiac streams, the clock estimates
+and a per-wearer condition timing table. The
+[preview index](docs/assets/study/ecg/index.json) maps exact replay IDs
+to SHA-256 names of the decompressed JSON. The files bind each trace to
+one wearer and replay clock. Its condition window uses replay seconds.
+The estimated intrapacket sample phase and the unknown ECG-to-EEG
+artifact latency limit absolute heartbeat timing.
+
+Run `node viewer/check-ecg-replays.mjs http://127.0.0.1:8000/ /path/to/chrome`
+to verify the replay links and preview hashes and exercise the paired
+layout and cursor in a browser.
+
 ## Catalogue and replay library
 
 Build the public data catalogue from the sealed study payload and its verified archive index:
