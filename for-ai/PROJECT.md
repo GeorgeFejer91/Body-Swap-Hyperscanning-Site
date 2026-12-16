@@ -45,7 +45,11 @@ or publishing release files.
   trials. Full coverage requires a full-trial replay with both EEG traces for
   each trial. The experiment timeline shows the two eye-gazing periods,
   RS0–RS9 and three task blocks. Even resting codes indicate instructed eyes
-  open and odd codes eyes closed. Dashed phases have no browser replay.
+  open and odd codes eyes closed. The [phase map](../docs/assets/study/timeline.json)
+  makes all planned phases inspectable even when the pair has no replay.
+  Regenerate it from the public tables with the [timeline builder](../viewer/stage_timeline.py).
+  Preserve competing labels and clock-order conflicts. Never infer gaze,
+  eye closure or fixation from a phase name or the avatar pose.
   The [replay staging script](../viewer/stage-replay-library.py) orders each
   pair's tasks on a shared camera or XDF clock. The viewer labels schedule
   fallback and unknown order explicitly. Each solid box follows its own
@@ -92,6 +96,10 @@ owns motion qualification through its full-take video comparison. The site
 owns release verification for approved outputs.
 
 ### Viewer and publication
+
+- [x] Check [the timeline](../README.md#experiment-timeline) for all 48 pairs.
+  The map tests check the 1,008 planned phases, the two additional attempts
+  and every published movement clock. The browser check visits every pair.
 
 - [x] Package [the annotated EEG supplement](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases/tag/study-eeg-previews-2026-12-16)
   for the 154 replays with EEG. The [verified build](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/actions/runs/49828757343)

@@ -20,10 +20,37 @@ npm run build --prefix viewer
 
 Serve `docs/` over HTTP to preview the homepage locally.
 
+## Experiment timeline
+
+The [phase map](docs/assets/study/timeline.json) covers all 48 pairs. Each
+has 21 planned phases, including eye gazing before and after the tasks,
+RS0–RS9 and nine movement trials. An interrupted attempt shares its
+planned phase number with the completed trial and retains its own clock.
+Select any box to inspect it. A phase with no replay hides the player.
+Choose **Play next recording** to continue. Pairs marked **Map only** have
+no playable recordings. Link to a phase with `?trial=017-018/rs0`.
+
+The timeline shows the assigned protocol. The eye symbols describe the
+instructions. Video and headset orientation alone cannot verify eye contact
+or fixation. Task order comes from a common camera or recording clock where
+available. A note identifies schedule order or an unverified arrangement.
+The boxes have equal status regardless of their width. Stage duration can
+exceed the duration of a published excerpt.
+
+After updating the released tables or replay library, run
+`python -B viewer/stage_timeline.py` and `python -B -m unittest discover -s viewer -p test_timeline.py`.
+Movement times use source-camera seconds. The `replay` key links each clip
+to its own row in [replay clocks](docs/catalog/tables/replay-clocks.csv).
+For rest and gaze, `intervals` links to the [historical marker table](docs/catalog/tables/historical-intervals.csv).
+The archived duration is withheld for competing labels, inconsistent times,
+movement overlap or incompatible sequence on the same clock. An EEG ID in
+the phase map indicates archived samples within an interval. Check
+[signal coverage](docs/catalog/tables/interval-signal-coverage.csv) for gaps.
+
 ## EEG replay
 
 Select a dyad and press **Play movement**. The timeline advances through
-the available tasks in order, skipping dashed phases. Click a different
+the available tasks in order, skipping phases without replays. Click a different
 task to select it or click within the active task to seek. The center
 view, the two participants' first-person views and their EEG share the
 same clock. Swapping the camera feeds leaves the EEG with its wearer.
@@ -68,6 +95,27 @@ result against the marker tables before replacing the site's EEG directory.
 python -m unittest discover -s viewer -p test_eeg_previews.py
 python viewer/stage_eeg_previews.py /path/to/archives /path/to/output
 ```
+
+## ECG replay
+
+The ECG panels sit under the corresponding wearers' EEG and use the same
+replay cursor. A continuous trace uses a clock estimated from a shared
+heart waveform in ECG and EEG, with samples drawn only in held-out
+support ranges. Vertical marks show the amplitude range of a group at
+its recorded LSL timestamp. Gaps and unsupported conditions stay blank.
+
+The [ECG release](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases/tag/study-ecg-2026-12-16)
+includes the 266 previously released cardiac streams, the clock estimates
+and a per-wearer condition timing table. The
+[preview index](docs/assets/study/ecg/index.json) maps exact replay IDs
+to SHA-256 names of the decompressed JSON. The files bind each trace to
+one wearer and replay clock. Its condition window uses replay seconds.
+The estimated intrapacket sample phase and the unknown ECG-to-EEG
+artifact latency limit absolute heartbeat timing.
+
+Run `node viewer/check-ecg-replays.mjs http://127.0.0.1:8000/ /path/to/chrome`
+to verify the replay links and preview hashes and exercise the paired
+layout and cursor in a browser.
 
 ## Catalogue and replay library
 

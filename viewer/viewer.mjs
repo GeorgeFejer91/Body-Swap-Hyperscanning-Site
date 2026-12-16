@@ -9,6 +9,7 @@ import { applyReviewedMotion, reviewedMotionFor, reviewedReplayPaths } from './r
 import sampleDyads from './replay-dyads.json' with { type: 'json' };
 import { applyRecordingFrame, captureRestPose, curtainDeploymentAt, describeRoles, isRecordingJoint, prepareRecording, restoreRestPose } from './recording.mjs';
 import { createEegReplay, loadEegChannels, prepareEeg } from './eeg-replay.mjs';
+import { createEcgReplay, loadEcgReplay } from './ecg-replay.mjs';
 import { createExperiment } from './experiment.mjs';
 
 const get = id => document.getElementById(id);
@@ -26,6 +27,7 @@ const timeline = get('movement-time');
 const timeDisplay = get('time-display');
 const replayStatus = get('replay-status');
 const eeg = createEegReplay();
+const ecg = createEcgReplay();
 const textMeasures = [...document.querySelectorAll('[data-fit]')];
 const participantViewTitles = document.querySelectorAll('[data-participant-seat]');
 const extentLabels = {
@@ -67,6 +69,25 @@ async function loadCatalog() {
   } catch (error) {
     console.warn('Replay library unavailable. Using the study samples.', error);
   }
+  if (replayDyads === sampleEntries) return;
+  try {
+    const response = await fetch(new URL('./timeline.json', import.meta.url), { cache: 'no-cache' });
+    if (!response.ok) return;
+    for (const [pair, timeline] of Object.entries(await response.json())) {
+      const [B, A] = pair.split('-');
+      const entry = replayDyads[pair] ?? { participants: { A, B }, takes: [] };
+      const tasks = timeline.phases.filter(p => p.id.includes('_') && !p.replay?.includes('/attempt-'));
+      const order = tasks.map(p => p.id);
+      if (new Set(order).size !== 9 || order.length !== 9 ||
+          entry.trialOrder?.some((key, index) => key !== order[index])) continue;
+      entry.timeline = timeline;
+      entry.trialOrder = order;
+      entry.plannedOrder = timeline.order === 'schedule';
+      replayDyads[pair] = entry;
+    }
+  } catch (error) {
+    console.warn('Timeline details unavailable. Using the replay order.', error);
+  }
 }
 
 function updateParticipantViewTitles(participants) {
@@ -75,6 +96,8 @@ function updateParticipantViewTitles(participants) {
   }
   get('eeg-a-title').textContent = `EEG for participant ${participants.A}`;
   get('eeg-b-title').textContent = `EEG for participant ${participants.B}`;
+  get('ecg-a-title').textContent = `ECG for participant ${participants.A}`;
+  get('ecg-b-title').textContent = `ECG for participant ${participants.B}`;
 }
 
 function sizeLabels() {
@@ -487,6 +510,7 @@ async function start() {
     // Sample at the display frame's elapsed time using the recorded source clock.
     const sourceTime = recording.start + time;
     eeg.show(sourceTime);
+    ecg.show(sourceTime);
     if (!exact && !visibleCanvases.size) return;
     applyRecordingFrame(recording, sourceTime);
     if (recording.curtainKeyframes) {
@@ -511,7 +535,6 @@ async function start() {
     const { participants } = replayDyads[experiment.dyad];
     const { take } = experiment;
     updateParticipantViewTitles(participants);
-    condition = take.condition ?? take.key.slice(0, take.key.lastIndexOf('-'));
     role = null;
     setPlaying(false);
     request?.abort();
@@ -521,11 +544,19 @@ async function start() {
     recording = undefined;
     // Keep the chart space reserved while advancing, so the viewport stays put.
     if (!continuePlaying) eeg.load(undefined, false);
+    ecg.load({ state: 'loading' }, Boolean(take && !take.sample));
     time = 0;
     timeline.value = '0';
     timeline.removeAttribute('aria-valuetext');
     timeline.disabled = playback.disabled = true;
     timeDisplay.textContent = '';
+    if (!take) {
+      stage.dataset.replay = 'unmapped';
+      replayStatus.textContent = '';
+      get('status').textContent = '';
+      return;
+    }
+    condition = take.condition ?? take.key.slice(0, take.key.lastIndexOf('-'));
     replayStatus.textContent = 'Loading the recorded trial…';
     stage.dataset.replay = 'loading';
     updateRoles();
@@ -580,6 +611,11 @@ async function start() {
 
       recording = { ...next, length: next.stop - next.start };
       eeg.load(traces, Boolean(data.eeg), motionWindow);
+      if (!take.sample) {
+        loadEcgReplay(take, participants, data.reference, displayEnd, signal).then(result => {
+          if (!signal.aborted) ecg.load(result, true);
+        });
+      }
       role = take.sample ? data.role : take.assignedRole;
       updateRoles();
       if (!take.sample) {
@@ -604,6 +640,7 @@ async function start() {
       if (signal.aborted) return;
       stage.dataset.replay = 'unavailable';
       eeg.load(undefined, false);
+      ecg.load(undefined, false);
       replayStatus.textContent = 'The recording could not load. Select another trial or reload the page to retry.';
       console.error(error);
     }
