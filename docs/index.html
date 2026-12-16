@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore the experimental setup and recorded avatar motion of the Body-Swap Hyperscanning Study.">
   <title>Body-Swap Hyperscanning Study</title>
-  <link rel="stylesheet" href="./assets/study/preview.css?v=9">
+  <link rel="stylesheet" href="./assets/study/preview.css?v=10">
   <link rel="preload" href="./assets/study/setup.glb?v=8" as="fetch" crossorigin>
-  <script type="module" src="./assets/study/preview.js?v=37"></script>
+  <script type="module" src="./assets/study/preview.js?v=38"></script>
 </head>
 <body>
   <main>
@@ -18,21 +18,32 @@
 
     <section aria-labelledby="preview-title" class="preview">
       <h2 id="preview-title">3D setup and movement mapping</h2>
-      <p>Choose an available dyad and trial to replay recorded movement and any matched EEG.</p>
-
       <fieldset id="controls" disabled aria-labelledby="preview-title">
-        <div class="replay-picker">
+        <div class="replay-picker" role="group" aria-label="Participant dyad" aria-describedby="coverage-help">
           <div class="field">
-            <label for="dyad" data-fit>Participant dyad</label>
-            <select id="dyad"></select>
+            <label for="dyad-full" data-fit>Full dataset</label>
+            <select id="dyad-full"></select>
           </div>
           <div class="field">
-            <label for="trial" data-fit>Trial</label>
-            <select id="trial"></select>
+            <label for="dyad-partial" data-fit>Partial dataset</label>
+            <select id="dyad-partial"></select>
           </div>
+          <p id="coverage-help" data-fit>Full datasets include all nine full-length movement trials with EEG traces for both participants.</p>
         </div>
 
-        <p id="condition-help" class="view-help" data-fit>The curtain is up at the start of the trial.</p>
+        <div class="experiment-heading">
+          <h3 id="experiment-title" data-fit>Experiment timeline</h3>
+          <div id="experiment-help">
+            <span>RS = resting state</span>
+            <span><i class="eye open" aria-hidden="true"></i>Eyes open</span>
+            <span><i class="eye closed" aria-hidden="true"></i>Eyes closed</span>
+            <span class="no-replay">No replay</span>
+          </div>
+        </div>
+        <div id="experiment" role="group" aria-labelledby="experiment-title" aria-describedby="experiment-help"></div>
+        <p id="order-note" class="view-help" hidden></p>
+
+        <p id="condition-help" class="view-help" data-fit></p>
 
         <div class="views">
           <figure class="overview">

@@ -64,7 +64,7 @@ try {
   viewerURL.searchParams.set('trial', key);
   await page.goto(viewerURL.href);
   await page.waitForSelector('#stage[data-replay=ready]', { timeout: 60000 });
-  assert.equal(await page.locator('#trial').inputValue(), key);
+  assert.equal(await page.locator('#experiment [aria-current="step"]').getAttribute('value'), key);
   assert.equal(await page.locator('#stage').getAttribute('data-condition'), take.condition);
   await page.evaluate(async referenceURL => {
     document.documentElement.style.marginRight = '375px';

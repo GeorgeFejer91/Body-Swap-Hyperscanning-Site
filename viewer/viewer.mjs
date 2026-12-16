@@ -9,14 +9,13 @@ import { applyReviewedMotion, reviewedMotionFor, reviewedReplayPaths } from './r
 import sampleDyads from './replay-dyads.json' with { type: 'json' };
 import { applyRecordingFrame, captureRestPose, curtainDeploymentAt, describeRoles, isRecordingJoint, prepareRecording, restoreRestPose } from './recording.mjs';
 import { createEegReplay, prepareEeg } from './eeg-replay.mjs';
+import { createExperiment } from './experiment.mjs';
 
 const get = id => document.getElementById(id);
 const stage = get('stage');
 const canvas = get('scene');
 const controlsPanel = get('controls');
 const sceneMessage = get('scene-message');
-const dyad = get('dyad');
-const trial = get('trial');
 const conditionHelp = get('condition-help');
 const headset = get('headset');
 const playback = get('play');
@@ -34,9 +33,13 @@ const extentLabels = {
 };
 const sampleEntries = Object.fromEntries(Object.entries(sampleDyads).map(([id, entry]) => {
   const { participants, takes } = entry;
-  return [[participants.B, participants.A].join('-'), { participants,
-    takes: takes.map(key => ({ key, label: key, sample: id,
-      path: reviewedReplayPaths.get(key) ?? `replays/${key}.bin.gz?v=2` })) }];
+  const pair = [participants.B, participants.A].join('-');
+  return [pair, { participants, takes: takes.map(key => {
+    const view = key.startsWith('control') ? 'control' : key.startsWith('swap-open') ? '3pp' : '1pp';
+    const task = { a: 'follower', b: 'leader', joint: 'freeflow' }[key.split('-').at(-1)];
+    return { key, label: key, sample: id, trial: `${pair}/${view}_${task}`,
+      path: reviewedReplayPaths.get(key) ?? `replays/${key}.bin.gz?v=2` };
+  }) }];
 }));
 let replayDyads = sampleEntries;
 async function loadReviewedMotion(take, recording, model, signal) {
@@ -66,8 +69,7 @@ async function loadCatalog() {
   }
 }
 
-function updateParticipantViewTitles() {
-  const { participants } = replayDyads[dyad.value];
+function updateParticipantViewTitles(participants) {
   for (const title of participantViewTitles) {
     title.textContent = `Participant ${participants[title.dataset.participantSeat]}’s view`;
   }
@@ -75,18 +77,12 @@ function updateParticipantViewTitles() {
   get('eeg-b-title').textContent = `EEG for participant ${participants.B}`;
 }
 
-function updateTrialOptions(preferred) {
-  const { takes } = replayDyads[dyad.value];
-  trial.replaceChildren(...takes.map(take => new Option(take.label, take.key)));
-  if (takes.some(take => take.key === preferred)) trial.value = preferred;
-  updateParticipantViewTitles();
-}
-
 function sizeLabels() {
   if (typeof Intl.Segmenter !== 'function') return;
+  const track = get('experiment');
   const signature = new Map();
   function measure() {
-    const measurements = textMeasures.map(label => {
+    const measurements = [...textMeasures, ...track.querySelectorAll('[data-fit]')].map(label => {
       const style = getComputedStyle(label);
       const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       const spacing = parseFloat(style.letterSpacing) || 0;
@@ -94,7 +90,7 @@ function sizeLabels() {
       const key = JSON.stringify([text, font, spacing]);
       let prepared = signature.get(key);
       if (!prepared) {
-        if (signature.size >= 24) signature.clear();
+        if (signature.size >= 96) signature.clear();
         prepared = prepare(text, font, { letterSpacing: spacing });
         signature.set(key, prepared);
       }
@@ -120,7 +116,9 @@ function sizeLabels() {
   document.fonts.ready.then(() => {
     const observer = new ResizeObserver(scheduleMeasure);
     textMeasures.forEach(label => observer.observe(label));
+    observer.observe(track);
     const changes = new MutationObserver(scheduleMeasure);
+    changes.observe(track, { childList: true });
     for (const label of textMeasures) {
       changes.observe(label, { subtree: true, childList: true, characterData: true });
     }
@@ -156,6 +154,11 @@ function instanceRepeatedMeshes(root, candidates) {
 }
 
 async function start() {
+  const preferred = new URL(location.href).searchParams.get('trial');
+  const experiment = createExperiment(replayDyads, preferred, loadRecording, fraction => {
+    if (recording) seek(T.MathUtils.clamp(fraction, 0, 1) * recording.length);
+    else if (stage.dataset.replay === 'unavailable') void loadRecording();
+  });
   // Use a single-sampled overview buffer to reduce presentation work during replay.
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -474,6 +477,7 @@ async function start() {
   function showFrame(seconds, exact = false) {
     time = seconds;
     showTime(exact);
+    experiment.showTime(time, recording.length);
     // Sample at the display frame's elapsed time using the recorded source clock.
     const sourceTime = recording.start + time;
     eeg.show(sourceTime);
@@ -489,7 +493,7 @@ async function start() {
     const [roleA, roleB] = describeRoles(role);
     get('role-a').textContent = roleA;
     get('role-b').textContent = roleB;
-    const { A, B } = replayDyads[dyad.value].participants;
+    const { A, B } = replayDyads[experiment.dyad].participants;
     get('identity-a').textContent = `Participant ${A}`;
     get('identity-b').textContent = `Participant ${B}`;
     eyePanes[0].role.textContent = roleA;
@@ -498,8 +502,9 @@ async function start() {
   }
 
   async function loadRecording() {
-    const { participants, takes } = replayDyads[dyad.value];
-    const take = takes[trial.selectedIndex];
+    const { participants } = replayDyads[experiment.dyad];
+    const { take } = experiment;
+    updateParticipantViewTitles(participants);
     condition = take.condition ?? take.key.slice(0, take.key.lastIndexOf('-'));
     role = null;
     setPlaying(false);
@@ -568,10 +573,11 @@ async function start() {
       role = take.sample ? data.role : take.assignedRole;
       updateRoles();
       if (!take.sample) {
-        conditionHelp.textContent = recording.curtainKeyframes
+        const divider = recording.curtainKeyframes
           ? 'Divider motion follows the camera.'
           : take.divider ? `Original camera observation. Divider ${take.divider}.`
           : 'The diagram shows the planned divider position.';
+        conditionHelp.textContent = `${take.label} · ${divider}`;
       }
       captureRestPose(recording);
       timeline.max = String(recording.length);
@@ -608,7 +614,7 @@ async function start() {
   }
 
   function updateEquipment() {
-    const take = replayDyads[dyad.value].takes[trial.selectedIndex];
+    const { take } = experiment;
     showCurtain(Number(take.divider ? take.divider === 'down' : condition === 'swap'));
     equipment.forEach(part => { part.visible = headset.checked; });
     cameraSources.forEach(({ lead }) => { lead.visible = headset.checked; });
@@ -651,7 +657,7 @@ async function start() {
 
   function updateCondition() {
     videoPatch.value = condition === 'control' ? 'moved' : 'cross';
-    conditionHelp.textContent = '';
+    conditionHelp.textContent = experiment.take.label;
     stage.dataset.condition = condition;
     updateEquipment();
     updatePatch();
@@ -683,7 +689,7 @@ async function start() {
 
   function announceView() {
     const [roleA, roleB] = describeRoles(role);
-    get('status').textContent = `Participant dyad ${dyad.value}. ${conditionHelp.textContent} ${presets[view].description}. Participant B, ${roleB}. Participant A, ${roleA}. ` +
+    get('status').textContent = `Participant dyad ${experiment.dyad}. ${conditionHelp.textContent} ${presets[view].description}. Participant B, ${roleB}. Participant A, ${roleA}. ` +
       `Headsets ${headset.checked ? 'visible' : 'hidden to reveal caps'}. ` +
       patchHelp.textContent;
   }
@@ -708,11 +714,6 @@ async function start() {
 
   orbit.addEventListener('change', render);
   new ResizeObserver(fit).observe(canvas);
-  dyad.addEventListener('change', () => {
-    updateTrialOptions();
-    void loadRecording();
-  });
-  trial.addEventListener('change', () => { void loadRecording(); });
   headset.addEventListener('change', () => {
     updateEquipment();
     if (recording) showFrame(time, true);
@@ -741,11 +742,11 @@ async function start() {
     get('joint-key').hidden = !jointToggle.checked;
     render();
   });
-  timeline.addEventListener('input', () => {
-    const position = Number(timeline.value);
+  function seek(position) {
     if (clockStart !== undefined) clockStart = performance.now() - position * 1000;
     showFrame(position, true);
-  });
+  }
+  timeline.addEventListener('input', () => seek(Number(timeline.value)));
 
   updateView();
   get('scene-poster').hidden = true;
@@ -757,11 +758,6 @@ async function start() {
 }
 
 await loadCatalog();
-dyad.replaceChildren(...Object.keys(replayDyads).map(id => new Option(id.replace('-', '–'), id)));
-const deepLink = new URL(location.href).searchParams.get('trial');
-const requestedDyad = deepLink?.split('/')[0];
-if (Object.hasOwn(replayDyads, requestedDyad)) dyad.value = requestedDyad;
-updateTrialOptions(deepLink);
 sceneMessage.textContent = 'Loading the 3D model…';
 start().catch(error => {
   canvas.tabIndex = -1;

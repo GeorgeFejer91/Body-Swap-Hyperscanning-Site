@@ -48,6 +48,33 @@ def reviewed_leader(assignments, even, odd):
     return {("leader", "follower"): "a", ("follower", "leader"): "b"}.get(roles)
 
 
+def add_trial_order(dyads, trials, ratings_path):
+    """Use one shared clock per pair. Fill gaps only from a complete protocol order."""
+    planned = defaultdict(dict)
+    if ratings_path.is_file():
+        with ratings_path.open(newline="", encoding="utf-8") as file:
+            for row in csv.DictReader(file):
+                trial = row["planned_trial_id"]
+                if trial in trials:
+                    planned[trials[trial]["dyad_id"]][trial] = None
+
+    for pair, entry in dyads.items():
+        rows = [row for row in trials.values() if row["dyad_id"] == pair]
+        for source, start in (("camera_sha256", "camera_start_s"), ("xdf_sha256", "lsl_start_s")):
+            if all(row[source] and row[start] for row in rows) and len({row[source] for row in rows}) == 1:
+                entry["trialOrder"] = [row["trial_id"] for row in sorted(rows, key=lambda row: float(row[start]))]
+                break
+        else:
+            if planned[pair].keys() == {row["trial_id"] for row in rows}:
+                entry["trialOrder"] = list(planned[pair])
+                entry["plannedOrder"] = True
+            else:
+                # Preserve the order of comparable clips even when the rest of the session is unknown.
+                clips = [trials[take["trial"]] for take in entry["takes"]]
+                if len({row["camera_sha256"] for row in clips}) == 1 and all(row["camera_start_s"] for row in clips):
+                    entry["takes"].sort(key=lambda take: float(trials[take["trial"]]["camera_start_s"]))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("payload", type=Path)
@@ -108,6 +135,7 @@ def main():
         if endpoint and not take["views"] and endpoint["assetSha256"] == digest:
             take["sourceDisplayEnd"] = endpoint
         for_pair["takes"].append(take)
+    add_trial_order(dyads, trials, args.payload / "questionnaire-ratings.csv")
     index.write_text(json.dumps({"dyads": dyads}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     shutil.copyfile(args.payload / "replay-coverage.csv", root / "coverage.csv")
     print(f"Installed {len(rows)} replays across {len(dyads)} dyads")

@@ -41,7 +41,17 @@ or publishing release files.
   A on screen-right. This viewpoint is opposite the audited room-camera
   viewpoint. If an approved clip changes source dyad, verify its camera and seat
   assignments before updating the mapping.
-  The toolbar selects a dyad and trial. One shared `setup.glb` supplies the rig
+  The two dyad selectors split viewer coverage by the nine distinct movement
+  trials. Full coverage requires a full-trial replay with both EEG traces for
+  each trial. The experiment timeline shows the two eye-gazing periods,
+  RS0–RS9 and three task blocks. Even resting codes indicate instructed eyes
+  open and odd codes eyes closed. Dashed phases have no browser replay.
+  The [replay staging script](../viewer/stage-replay-library.py) orders each
+  pair's tasks on a shared camera or XDF clock. The viewer labels schedule
+  fallback and unknown order explicitly. Each solid box follows its own
+  replay clock, including excerpts and interrupted attempts. Catalogue
+  links continue to select the exact replay with `?trial=`.
+  One shared `setup.glb` supplies the rig
   and scene. Each trial ships a separate compressed recording with its source
   timestamps and joint samples. Playback uses elapsed wall time and interpolates
   on the source frame clock. The released 065–066 control follower trial uses

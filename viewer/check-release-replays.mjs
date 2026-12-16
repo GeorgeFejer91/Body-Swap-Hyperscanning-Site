@@ -25,15 +25,50 @@ try {
   const play = page.getByRole('button', { name: 'Play movement' });
   const pause = page.getByRole('button', { name: 'Pause movement' });
   await page.waitForSelector('#stage[data-replay="ready"]', { timeout: 60000 });
+  const full = page.getByLabel('Full dataset', { exact: true });
+  const partial = page.getByLabel('Partial dataset', { exact: true });
+  const track = page.getByRole('group', { name: 'Experiment timeline' });
+  const active = track.locator('[aria-current="step"]');
+  const fullPairs = Object.keys(dyads).filter(id => {
+    const trials = dyads[id].takes.filter(take => take.extent === 'full_trial' && take.views === 2);
+    return new Set(trials.map(take => take.trial)).size === 9;
+  });
+  const options = picker => picker.locator('option:enabled').evaluateAll(items => items.map(item => item.value));
+  assert.deepEqual(await options(full), fullPairs);
+  assert.deepEqual(await options(partial), Object.keys(dyads).filter(id => !fullPairs.includes(id)));
   let tested = 0;
   for (const [dyad, { takes, participants }] of Object.entries(dyads)) {
     const selection = requested.length ? takes.filter(take => requested.includes(take.key)) : takes;
     if (!selection.length) continue;
-    await page.getByLabel('Participant dyad', { exact: true }).selectOption(dyad);
+    const [picker, other] = fullPairs.includes(dyad) ? [full, partial] : [partial, full];
+    await picker.selectOption(dyad);
+    assert.equal(await other.inputValue(), '');
+    const phases = await track.locator('button').evaluateAll(buttons => buttons.map(box => box.value || box.innerText));
+    const tasks = phases.filter(key => key.includes('/'));
+    assert.deepEqual([...tasks].sort(), takes.map(take => take.key).sort());
+    const protocol = phases.filter(label => !label.includes('/attempt-'));
+    assert.equal(protocol.length, 21);
+    assert.equal(protocol[0], 'Eye\ngazing');
+    assert.equal(protocol.at(-1), 'Eye\ngazing');
+    assert.deepEqual([1, 2, 3, 4, 8, 9, 13, 14, 18, 19].map(i => protocol[i]),
+      Array.from({ length: 10 }, (_, i) => `RS${i}`));
+    const rests = await track.locator('.rest').evaluateAll(boxes => boxes.map(box => ({
+      name: box.getAttribute('aria-label'), open: Boolean(box.querySelector('.eye.open')),
+    })));
+    rests.forEach(({ name, open }, i) => {
+      assert.equal(open, i % 2 === 0);
+      assert(name.includes(open ? 'Eyes open' : 'Eyes closed'));
+    });
+    if (dyads[dyad].trialOrder) {
+      assert.deepEqual(tasks.filter(key => !key.includes('/attempt-')),
+        dyads[dyad].trialOrder.filter(id => takes.some(take => take.key === id)));
+    }
     for (const take of selection) {
       try {
-        await page.getByLabel('Trial', { exact: true }).selectOption(take.key);
+        const box = track.locator(`[value="${take.key}"]`);
+        if (await active.getAttribute('value') !== take.key) await box.click();
         await page.waitForFunction(() => ['ready', 'unavailable'].includes(document.querySelector('#stage').dataset.replay));
+        assert.equal(await active.getAttribute('value'), take.key);
         assert.equal(await stage.getAttribute('data-replay'), 'ready');
         assert.equal(await stage.getAttribute('data-condition'), take.condition);
         assert.equal(await page.locator('#identity-a').textContent(), `Participant ${participants.A}`);
@@ -60,15 +95,22 @@ try {
         if (Object.hasOwn(expectedEnds, take.key)) {
           assert(Math.abs(duration - expectedEnds[take.key]) < 0.000001, `Playback ended at ${duration}s`);
         }
-        await timeline.evaluate((input, duration) => {
+        const positions = await timeline.evaluate((input, duration) => {
+          const current = document.querySelector('#experiment [aria-current]');
+          const progress = [];
           for (const value of [duration, duration / 2, 0]) {
             input.value = String(value);
             input.dispatchEvent(new Event('input'));
+            progress.push(Math.round(parseFloat(current.style.getPropertyValue('--progress'))));
           }
+          return progress;
         }, duration);
+        assert.deepEqual(positions, [100, 50, 0]);
         await play.click();
         await page.waitForFunction(() => Number(document.querySelector('#movement-time').value) > 0);
         await pause.click();
+        const fraction = await active.evaluate(box => parseFloat(box.style.getPropertyValue('--progress')) / 100);
+        assert(fraction > 0 && Math.abs(fraction * duration - Number(await timeline.inputValue())) < .001);
         tested++;
         if (tested % 20 === 0) console.log(`Verified ${tested} replays`);
       } catch (error) {
@@ -100,13 +142,13 @@ try {
     assert.equal(await page.locator('#replay-status').textContent(), visibleState);
   }
   await page.setViewportSize({ width: 640, height: 900 });
-  const overrides = await page.addStyleTag({ content: 'html { font-size: 200% !important } .role, .pov-role { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important }' });
-  assert(await page.evaluate(() => [...document.querySelectorAll('.role, .pov-role')].every(label =>
+  const overrides = await page.addStyleTag({ content: 'html { font-size: 200% !important } .role, .pov-role, .phase span, .replay-picker label { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important }' });
+  assert(await page.evaluate(() => [...document.querySelectorAll('.role, .pov-role, .phase, .phase span, .replay-picker label')].every(label =>
     label.clientWidth === 0 || label.scrollWidth <= label.clientWidth)));
   await overrides.evaluate(style => style.remove());
-  await page.getByLabel('Participant dyad', { exact: true }).focus();
+  await partial.focus();
   await page.keyboard.press('Tab');
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'trial');
+  assert(await track.locator('button:enabled').first().evaluate(button => document.activeElement === button));
   console.log(`Verified ${tested} replays, four viewport sizes and keyboard focus order.`);
 } finally {
   await browser.close();
