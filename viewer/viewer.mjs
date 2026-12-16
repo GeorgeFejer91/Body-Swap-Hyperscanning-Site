@@ -10,7 +10,8 @@ import sampleDyads from './replay-dyads.json' with { type: 'json' };
 import { applyRecordingFrame, captureRestPose, curtainDeploymentAt, describeRoles, isRecordingJoint, prepareRecording, restoreRestPose } from './recording.mjs';
 import { createEegReplay, loadEegChannels, prepareEeg } from './eeg-replay.mjs';
 import { createEcgReplay, loadEcgReplay } from './ecg-replay.mjs';
-import { mergeMotion, decodeMotion, readPreview, conditionEeg, conditionEcg } from './blender-replay.mjs';
+import { readPreview } from './preview-file.mjs';
+import { mergeMotion, decodeMotion, conditionEeg, conditionEcg } from './blender-replay.mjs';
 import { createExperiment } from './experiment.mjs';
 
 const get = id => document.getElementById(id);

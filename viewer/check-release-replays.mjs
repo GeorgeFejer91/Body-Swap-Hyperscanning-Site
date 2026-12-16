@@ -218,6 +218,8 @@ try {
   await overrides.evaluate(style => style.remove());
   await partial.focus();
   await page.keyboard.press('Tab');
+  assert(await page.locator('#coverage-help a[href*="coverage=synchronized"]').evaluate(link => document.activeElement === link));
+  await page.keyboard.press('Tab');
   assert(await track.locator('button:enabled').first().evaluate(button => document.activeElement === button));
   console.log(`Verified ${tested} replays, four viewport sizes and keyboard focus order.`);
 } finally {

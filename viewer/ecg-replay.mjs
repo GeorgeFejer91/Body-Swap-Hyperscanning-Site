@@ -1,3 +1,5 @@
+import { readPreview } from './preview-file.mjs';
+
 const sides = ['A', 'B'];
 const windowSeconds = 6;
 const hash = /^[a-f0-9]{64}$/;
@@ -48,13 +50,7 @@ export async function loadEcgReplay(take, participants, reference, duration, sig
     if (key === undefined) return { state: 'absent' };
     if (!hash.test(key)) throw new Error('Invalid ECG asset name.');
     const folder = take.motion ? 'motion/ecg' : 'ecg';
-    const response = await fetch(new URL(`./${folder}/${key}.json.gz`, import.meta.url), { signal });
-    if (!response.ok || !response.body) throw new Error('ECG preview unavailable.');
-    const bytes = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-    if (Array.from(digest, n => n.toString(16).padStart(2, '0')).join('') !== key) {
-      throw new Error('ECG checksum mismatch.');
-    }
+    const bytes = await readPreview(folder, key, signal, 'json');
     const data = prepareEcg(JSON.parse(new TextDecoder().decode(bytes)), take, participants, reference, duration);
     return { state: 'ready', data };
   } catch (error) {

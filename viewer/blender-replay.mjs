@@ -23,18 +23,6 @@ export function mergeMotion(archive, previews) {
   return Object.fromEntries(Object.entries(result).sort(([a], [b]) => a.localeCompare(b)));
 }
 
-export async function readPreview(folder, digest, signal) {
-  if (!/^[0-9a-f]{64}$/.test(digest)) throw new Error('Invalid preview identifier.');
-  const response = await fetch(new URL('./' + folder + '/' + digest + '.bin.gz', import.meta.url), { signal });
-  if (!response.ok || !response.body) throw new Error('Preview unavailable.');
-  const bytes = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  if (Array.from(hash, n => n.toString(16).padStart(2, '0')).join('') !== digest) {
-    throw new Error('Preview checksum mismatch.');
-  }
-  return new Uint8Array(bytes);
-}
-
 // Each column holds one byte plane of the signed changes in a local quaternion.
 export function decodeMotion(bytes, take, participants) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

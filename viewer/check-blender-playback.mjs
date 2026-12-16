@@ -21,6 +21,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1340, height: 1700 }, deviceScaleFactor: .75 });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'warning' && /preview unavailable|could not be loaded/i.test(m.text())) console.warn(m.text()); });
+  page.on('requestfailed', r => { if (!r.failure()?.errorText.includes('ABORTED')) console.warn(r.url(), r.failure()); });
   page.on('response', r => {
     if (r.status() >= 400 && !r.url().endsWith('/favicon.ico')) errors.push(r.status() + ' ' + r.url());
   });

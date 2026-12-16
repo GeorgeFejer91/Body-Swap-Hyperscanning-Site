@@ -105,8 +105,11 @@ owns release verification for approved outputs.
   nine task combinations. The [asset check](../viewer/check-blender-replays.mjs)
   decoded 343 previews with 1,611,578 frames, 575 EEG and 78 ECG wearer traces.
   The [browser check](../viewer/check-blender-playback.mjs) exercised all nine
-  tasks for 005–006 and the 50 previews with supported ECG. Maintain separate
-  checks for the original 216 replays and their published checksums.
+  tasks for 005–006 and the 50 previews with supported ECG. The
+  [Pages deployment](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/actions/runs/49901637497)
+  served all 686 referenced motion, EEG and ECG assets with matching compressed
+  bytes and decoded checksums. Maintain separate checks for the original
+  216 replays and their published checksums.
 
 - [x] Check [the timeline](../README.md#experiment-timeline) for all 48 pairs.
   The map tests check the 1,008 planned phases, the two additional attempts
