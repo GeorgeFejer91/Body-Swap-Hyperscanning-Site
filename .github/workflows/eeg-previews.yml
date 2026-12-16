@@ -1,0 +1,33 @@
+name: Build EEG previews
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/eeg-previews]
+    paths:
+      - viewer/stage_eeg_previews.py
+      - .github/workflows/eeg-previews.yml
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - run: python -m pip install numpy==2.5.2 scipy==1.18.0
+      - run: python -m unittest discover -s viewer -p test_eeg_previews.py
+      - run: python -u viewer/stage_eeg_previews.py "$RUNNER_TEMP/archives" eeg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eeg
+          path: eeg/
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error

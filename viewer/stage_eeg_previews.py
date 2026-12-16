@@ -1,0 +1,245 @@
+"""Package the published numerical EEG archives for the browser replay clock.
+
+Run with Python 3.14, NumPy and SciPy. Only checksum-matched public assets
+are inputs. The output is a display derivative, with gaps encoded as -128.
+"""
+import argparse
+import csv
+import gzip
+import hashlib
+import io
+import json
+import subprocess
+import tarfile
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+from scipy import signal
+
+DOCS = Path(__file__).resolve().parents[1] / 'docs'
+STUDY = DOCS / 'assets/study'
+CHANNELS = 'Fp1 Fp2 F3 F4 C3 C4 P3 P4 O1 O2 F7 F8 T7 T8 P7 P8 Fz Cz Pz M1 M2 AFz CPz POz'.split()
+RATE = 125
+
+
+def rows(name):
+    with (DOCS / 'catalog/tables' / (name + '.csv')).open(encoding='utf-8-sig', newline='') as stream:
+        return list(csv.DictReader(stream))
+
+
+def clock_for(windows, trial, participant, camera):
+    match = [r for r in windows if r['participant_id'] == participant and r['camera_sha256'] == camera]
+    exact = [r for r in match if r['trial_id'] == trial]
+    if len(exact) == 1:
+        return exact[0]
+    # The excerpt with a visually reviewed stop has no trial-window row.
+    # Require the same signal and clock on every witness for that camera.
+    fields = ['xdf_sha256', 'stream_id', 'offset_s', 'reference_event_lsl_s', 'drift_ppm']
+    if not exact and len({tuple(r[f] for f in fields) for r in match}) == 1:
+        return match[0]
+    raise ValueError(f'No unique camera clock for {trial} / {participant}')
+
+
+def sample_times(start, end, duration):
+    return np.arange(np.ceil(max(0, start) * RATE), np.floor(min(duration, end) * RATE) + 1) / RATE
+
+
+def bandpass(rate):
+    return signal.butter(4, [1, 40], 'bandpass', fs=rate, output='sos')
+
+
+def sample_channels(time, values, trace, grid):
+    """Filter contiguous runs separately. Never interpolate across a recording gap."""
+    select = np.flatnonzero((time >= grid[0] - 3) & (time <= grid[-1] + 3))
+    if not len(select):
+        raise ValueError('No samples in the selected window')
+    t = time[select]
+    x = values[select]
+    dt = np.diff(t)
+    rate = round(1 / np.median(dt))
+    sos = bandpass(rate)
+    out = np.full((len(CHANNELS), len(grid)), -128, dtype=np.int8)
+    breaks = (dt <= 0) | (dt > 1.5 / rate) | (np.diff(select) != 1)
+    for i, samples in enumerate(x.T):
+        valid = np.isfinite(samples)
+        cuts = np.flatnonzero(breaks | ~valid[:-1] | ~valid[1:]) + 1
+        for run in np.split(np.arange(len(t)), cuts):
+            if len(run) <= 27 or not valid[run[0]]:
+                continue
+            left, right = np.searchsorted(grid, [t[run[0]], t[run[-1]]], side='left')
+            if right < len(grid) and grid[right] <= t[run[-1]]:
+                right += 1
+            if left >= right:
+                continue
+            y = signal.sosfiltfilt(sos, samples[run])
+            part = np.interp(grid[left:right], t[run], y)
+            out[i, left:right] = np.rint(part * 4).clip(-127, 127).astype(np.int8)
+
+    # Independent clock and seat check against the older single-channel preview.
+    # Its historical gain differs from native Smarting microvolts.
+    cz = out[CHANNELS.index('Cz')].astype(float) / 4
+    old = np.interp(grid, trace['times'], np.array(trace['values'], dtype=float), left=np.nan, right=np.nan)
+    keep = (cz > -31.75) & (cz < 31.75) & np.isfinite(old)
+    if keep.sum() < 30:
+        raise ValueError('Too little overlapping Cz for clock verification')
+    correlation = np.corrcoef(cz[keep], old[keep])[0, 1]
+    return out, float(correlation)
+
+
+def check_asset(path, item):
+    if path.stat().st_size != int(item['bytes']) or hashlib.file_digest(path.open('rb'), 'sha256').hexdigest() != item['sha256']:
+        raise ValueError(f'Checksum mismatch for {path.name}')
+
+
+def signal_files(cache, jobs):
+    assets = {r['name']: r for r in json.loads((DOCS / 'catalog/published-downloads.json').read_text())['assets']}
+    for row in rows('download-file-map'):
+        payload = row['payload_path']
+        if payload not in jobs:
+            continue
+        name = row['asset']
+        path = cache / name
+        asset = assets[name]
+        if not path.exists():
+            url = 'https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases/download/study-analysis-2026-12-09/' + name
+            if url != asset['url']:
+                raise ValueError('Unexpected public archive URL')
+            subprocess.run(['curl', '-fsSL', '--retry', '4', '-o', str(path), url], check=True)
+        check_asset(path, asset)
+        with tarfile.open(path, 'r|zst') as tar:
+            for file in tar:
+                if file.name == payload and file.isfile():
+                    yield payload, tar.extractfile(file).read()
+                    break
+            else:
+                raise ValueError(f'Missing {payload}')
+
+
+def attempt_time(stamps, values, trace):
+    # The interrupted 035-036 take is a different camera from its completed
+    # counterpart. Match the released Cz sample sequence in the same XDF.
+    # Never borrow the completed trial's camera offset.
+    raw = values[:, CHANNELS.index('Cz')]
+    target = np.asarray(trace['values'], dtype=float)
+    rate = round(1 / np.median(np.diff(stamps)))
+    filtered = signal.sosfiltfilt(bandpass(rate), np.nan_to_num(raw))
+    pattern = target - target.mean()
+    dots = signal.correlate(filtered, pattern, mode='valid', method='fft')
+    sums = np.cumsum(np.r_[0., filtered ** 2])
+    norm = np.sqrt(np.maximum(0, sums[len(pattern):] - sums[:-len(pattern)])) * np.linalg.norm(pattern)
+    scores = dots / np.maximum(norm, 1e-10)
+    hits = np.flatnonzero(scores > .98)
+    if not len(hits) or hits[-1] - hits[0] > 4:
+        raise ValueError('No unique Cz match for the interrupted attempt')
+    return stamps - stamps[scores.argmax()] + trace['times'][0]
+
+
+def build(cache, output, pairs):
+    windows = rows('trial-eeg-windows')
+    clocks = {row['replay_id']: row for row in rows('replay-clocks')}
+    files = {row['replay_id']: row for row in rows('replay-files')}
+    signals = {(r['xdf_sha256'], r['stream_id']): r for r in rows('signal-files')}
+    library = STUDY / 'replay-library'
+    dyads = json.loads((library / 'index.json').read_text(encoding='utf8'))['dyads']
+    jobs = defaultdict(list)
+    entries = {}
+    chunks = defaultdict(dict)
+    for pair, dyad in dyads.items():
+        if pairs and pair not in pairs:
+            continue
+        people = dyad['participants']
+        for take in dyad['takes']:
+            if not take['views']:
+                continue
+            key, trial = take['key'], take['trial']
+            file, clock = files[key], clocks[key]
+            camera = clock['source_camera_sha256']
+            path = library / (key + '.json.gz')
+            check_asset(path, file)
+            with gzip.open(path) as stream:
+                replay = json.load(stream)
+            eeg = replay['eeg']
+            zero = float(clock['source_camera_at_replay_zero_s'])
+            start = float(clock['source_condition_start_s']) - zero
+            end = float(clock['source_condition_end_s']) - zero
+            duration = float(clock['replay_display_end_s'])
+            if (file['trial_id'] != trial or camera != file['source_camera_sha256'] or
+                    replay['participants'] != people or replay['title'] != trial or
+                    take['condition'] != replay['condition'] or eeg['condition'] != take['condition'] or
+                    replay['reference']['sha256'] != eeg['referenceSha256'] or
+                    max(abs(start - eeg['conditionStart']), abs(end - eeg['conditionEnd']),
+                        abs(duration - eeg['videoDuration'])) > .00001):
+                raise ValueError(f'Inconsistent replay clock or assignment for {key}')
+            entry = entries[key] = dict(key=key, trial=trial, condition=take['condition'],
+                referenceSha256=eeg['referenceSha256'], replaySha256=file['sha256'],
+                cameraSha256=camera, cameraAtReplayZero=zero, nativeIntervalId=file['native_interval_id'] or None,
+                basis=clock['condition_timing_basis'], conditionStart=start, conditionEnd=end,
+                videoDuration=duration, participants=people, wearers=[], sources={})
+            for trace in eeg['traces']:
+                if not trace['times']:
+                    continue
+                side = trace['wearer']
+                who = people[side]
+                entry['wearers'].append(side)
+                if key == '035-036/1pp_freeflow/attempt-69':
+                    w = next(r for r in windows if r['participant_id'] == who and r['trial_id'] == trial)
+                    if not file['native_interval_id'].startswith(w['xdf_sha256'][:14] + ':'):
+                        raise ValueError('Attempt source mismatch')
+                    w = dict(w, offset_s=None)
+                else:
+                    w = clock_for(windows, trial, who, camera)
+                    if take['extent'] != 'interrupted' and w['trial_id'] == trial and (
+                            w['native_interval_id'] != file['native_interval_id'] or
+                            abs(float(w['camera_start_s']) - zero - start) > .001 or
+                            abs(float(w['camera_stop_s']) - zero - end) > .001):
+                        raise ValueError(f'Incorrect marker assignment for {key}')
+                src = signals[w['xdf_sha256'], w['stream_id']]
+                jobs[src['payload_path']].append((key, side, w, src, trace))
+            if len(entry['wearers']) != take['views']:
+                raise ValueError(f'Incorrect wearer count for {key}')
+            del replay
+
+    for payload, raw in signal_files(cache, jobs):
+        checksum = hashlib.sha256(raw).hexdigest()
+        with np.load(io.BytesIO(raw), allow_pickle=False) as data:
+            names = list(data['channels'])
+            if sorted(names) != sorted(CHANNELS):
+                raise ValueError(f'Unexpected channel names {names}')
+            stamps = data['lsl_offset_corrected_time_s']
+            values = data['values'][:, [names.index(name) for name in CHANNELS]]
+        for key, side, w, src, trace in jobs[payload]:
+            if src['sha256'] != checksum:
+                raise ValueError(f'Invalid numerical payload for {key}')
+            entry = entries[key]
+            grid = sample_times(entry['conditionStart'], entry['conditionEnd'], entry['videoDuration'])
+            if w['offset_s'] is None:
+                time = attempt_time(stamps, values, trace)
+            else:
+                drift = (stamps - float(w['reference_event_lsl_s'])) * float(w['drift_ppm']) / 1e6
+                time = stamps + float(w['offset_s']) + drift - entry['cameraAtReplayZero']
+            block, score = sample_channels(time, values, trace, grid)
+            print(key, side, f'Cz r={score:.4f}', flush=True)
+            entry['sources'][side] = dict(sha256=checksum, stream=w['stream_id'],
+                alignment='matched_cz' if w['offset_s'] is None else 'camera_clock', czCorrelation=round(score, 5))
+            chunks[key][side] = block.tobytes()
+        del values, stamps
+    output.mkdir(parents=True, exist_ok=True)
+    for key, entry in entries.items():
+        data = b''.join(chunks[key][side] for side in entry['wearers'])
+        entry['sha256'] = hashlib.sha256(data).hexdigest()
+        (output / (entry['sha256'] + '.bin.gz')).write_bytes(gzip.compress(data, compresslevel=6, mtime=0))
+    manifest = dict(version=1, sampleRate=RATE, channels=CHANNELS, replays=entries)
+    (output / 'index.json').write_text(json.dumps(manifest, separators=(',', ':'), allow_nan=False) + '\n', encoding='utf8')
+    if not entries or any(not s['czCorrelation'] >= .9 for e in entries.values() for s in e['sources'].values()):
+        raise ValueError('Inspect Cz agreement before publication')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('cache', type=Path)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('pairs', nargs='*')
+    args = parser.parse_args()
+    args.cache.mkdir(parents=True, exist_ok=True)
+    build(args.cache, args.output, args.pairs)
