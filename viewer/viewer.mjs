@@ -8,7 +8,7 @@ import { mergeRigidMeshes } from './rigid-meshes.mjs';
 import { applyReviewedMotion, reviewedMotionFor, reviewedReplayPaths } from './reviewed-motion.mjs';
 import sampleDyads from './replay-dyads.json' with { type: 'json' };
 import { applyRecordingFrame, captureRestPose, curtainDeploymentAt, describeRoles, isRecordingJoint, prepareRecording, restoreRestPose } from './recording.mjs';
-import { createEegReplay, prepareEeg } from './eeg-replay.mjs';
+import { createEegReplay, loadEegChannels, prepareEeg } from './eeg-replay.mjs';
 import { createExperiment } from './experiment.mjs';
 
 const get = id => document.getElementById(id);
@@ -82,7 +82,8 @@ function sizeLabels() {
   const track = get('experiment');
   const signature = new Map();
   function measure() {
-    const measurements = [...textMeasures, ...track.querySelectorAll('[data-fit]')].map(label => {
+    const measurements = [...textMeasures, ...track.querySelectorAll('[data-fit]'),
+      ...document.querySelectorAll('.eeg-labels span')].map(label => {
       const style = getComputedStyle(label);
       const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       const spacing = parseFloat(style.letterSpacing) || 0;
@@ -95,7 +96,9 @@ function sizeLabels() {
         signature.set(key, prepared);
       }
       if (!label.clientWidth) return [label, ''];
-      const width = Math.max(1, label.clientWidth - 1);
+      // Intrinsic labels can be exactly one word wide. Rounding them down
+      // forces the whole channel grid to the height of two lines per row.
+      const width = Math.max(1, Math.ceil(label.getBoundingClientRect().width));
       const lineHeight = parseFloat(style.lineHeight);
       const { height } = layout(prepared, width, lineHeight);
       return [label, `${height}px`];
@@ -119,6 +122,9 @@ function sizeLabels() {
     observer.observe(track);
     const changes = new MutationObserver(scheduleMeasure);
     changes.observe(track, { childList: true });
+    for (const labels of document.querySelectorAll('.eeg-labels')) {
+      changes.observe(labels, { childList: true });
+    }
     for (const label of textMeasures) {
       changes.observe(label, { subtree: true, childList: true, characterData: true });
     }
@@ -501,7 +507,7 @@ async function start() {
     stage.dataset.task = role ?? 'unresolved';
   }
 
-  async function loadRecording() {
+  async function loadRecording(continuePlaying = false) {
     const { participants } = replayDyads[experiment.dyad];
     const { take } = experiment;
     updateParticipantViewTitles(participants);
@@ -513,7 +519,8 @@ async function start() {
     const { signal } = request;
     if (recording) restoreRestPose(recording);
     recording = undefined;
-    eeg.load(undefined, false);
+    // Keep the chart space reserved while advancing, so the viewport stays put.
+    if (!continuePlaying) eeg.load(undefined, false);
     time = 0;
     timeline.value = '0';
     timeline.removeAttribute('aria-valuetext');
@@ -540,7 +547,7 @@ async function start() {
         throw new Error('Trial labels do not match the requested replay.');
       }
       const next = prepareRecording(data, model);
-      const traces = data.eeg ? prepareEeg(data.eeg, next) : undefined;
+      let traces = data.eeg ? prepareEeg(data.eeg, next) : undefined;
       // Keep the final camera frame visible through its recorded display interval.
       let displayEnd = Math.max(next.duration, traces?.videoDuration ?? 0);
       let motionWindow;
@@ -560,7 +567,10 @@ async function start() {
         next.start = 0;
         next.duration = displayEnd;
         next.stop = displayEnd;
-        await loadReviewedMotion(take, next, model, signal);
+        [traces] = await Promise.all([
+          traces ? loadEegChannels(traces, take, participants, signal) : undefined,
+          loadReviewedMotion(take, next, model, signal),
+        ]);
         if (signal.aborted) return;
       }
       if (!(Number.isFinite(next.start) && Number.isFinite(next.stop) &&
@@ -589,9 +599,11 @@ async function start() {
         take.views === 2 ? 'EEG for both wearers' : take.views === 1 ? 'EEG for one wearer' : 'Motion only',
       ].join(' · ');
       announceView();
+      if (continuePlaying) setPlaying(true);
     } catch (error) {
       if (signal.aborted) return;
       stage.dataset.replay = 'unavailable';
+      eeg.load(undefined, false);
       replayStatus.textContent = 'The recording could not load. Select another trial or reload the page to retry.';
       console.error(error);
     }
@@ -672,6 +684,7 @@ async function start() {
       animationRequest = requestAnimationFrame(advance);
     } else {
       setPlaying(false);
+      if (experiment.advance()) void loadRecording(true);
     }
   }
 
@@ -728,6 +741,11 @@ async function start() {
   get('reset').addEventListener('click', () => { updateView(); announceView(); });
   playback.addEventListener('click', () => {
     if (clockStart === undefined) {
+      if (time >= recording.length) {
+        if (!experiment.advance()) experiment.restart();
+        void loadRecording(true);
+        return;
+      }
       setPlaying(true);
       return;
     }

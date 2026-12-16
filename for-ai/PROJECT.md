@@ -50,7 +50,13 @@ or publishing release files.
   pair's tasks on a shared camera or XDF clock. The viewer labels schedule
   fallback and unknown order explicitly. Each solid box follows its own
   replay clock, including excerpts and interrupted attempts. Catalogue
-  links continue to select the exact replay with `?trial=`.
+  links continue to select the exact replay with `?trial=`. Play runs from
+  the selected task through the last available take in timeline order.
+  The overview, both first-person views and the two EEG panels share the
+  current replay clock. Camera routing never swaps the EEG wearers.
+  The [EEG preview index](../docs/assets/study/eeg/index.json) maps replay
+  IDs to condition markers, participant IDs, signal checksums and channels.
+  See the [display format and verification rules](../README.md#eeg-replay).
   One shared `setup.glb` supplies the rig
   and scene. Each trial ships a separate compressed recording with its source
   timestamps and joint samples. Playback uses elapsed wall time and interpolates
@@ -86,6 +92,12 @@ owns motion qualification through its full-take video comparison. The site
 owns release verification for approved outputs.
 
 ### Viewer and publication
+
+- [x] Package [the annotated EEG supplement](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases/tag/study-eeg-previews-2026-12-16)
+  for the 154 replays with EEG. The [verified build](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/actions/runs/49828757343)
+  supplies 305 wearer previews. The browser decoder accepted all 154 files
+  and a nine-task browser check matched both cursors to movement time at
+  each midpoint. The 62 motion-only records retain their coverage status.
 
 - [ ] Check the baseline catalogue against the approved manifest, including
   all 432 trial entries, 216 previews, and 223 download assets. Verify

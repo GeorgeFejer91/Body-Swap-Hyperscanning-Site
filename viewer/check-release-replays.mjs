@@ -7,6 +7,7 @@ const catalogUrl = new URL('./assets/study/replay-library/index.json', site);
 const response = await fetch(catalogUrl);
 assert(response.ok, `Could not load catalog: ${response.status}`);
 const { dyads } = await response.json();
+const eegIndex = await (await fetch(new URL('./assets/study/eeg/index.json', site))).json();
 assert(Object.keys(dyads).length > 0);
 const expectedRoles = new Map([
   ['a', ['Leader', 'Follower']],
@@ -80,6 +81,31 @@ try {
         assert.equal(await page.locator('#pov-a-role').textContent(), roleA);
         assert.equal(await page.locator('#pov-b-role').textContent(), roleB);
         assert.equal(await page.locator('.eeg-traces canvas:visible').count(), take.views);
+        assert.equal(await page.locator('.eeg-labels span').count(), 24 * take.views);
+        const eeg = eegIndex.replays[take.key];
+        if (take.views) {
+          assert.equal(eeg.condition, take.condition);
+          await timeline.evaluate((input, start) => {
+            input.value = String(Math.max(0, start));
+            input.dispatchEvent(new Event('input'));
+          }, eeg.conditionStart);
+        }
+        for (const seat of ['a', 'b']) {
+          const panel = page.locator(`#eeg-${seat}`);
+          const source = eeg?.sources[seat.toUpperCase()];
+          assert.equal(await panel.locator('canvas').isVisible(), Boolean(source));
+          if (!await panel.locator('canvas').isVisible()) continue;
+          assert((await panel.locator('h3').textContent()).includes(participants[seat.toUpperCase()]));
+          assert.deepEqual(await panel.locator('.eeg-labels span').allTextContents(), source.channels ?? eegIndex.channels);
+          await panel.scrollIntoViewIfNeeded();
+          await page.waitForFunction(id => document.querySelector(id).dataset.cursorTime !== undefined,
+            `#eeg-${seat} canvas`);
+          assert(await panel.locator('canvas').evaluate(canvas => {
+            const { width, height } = canvas;
+            const pixels = canvas.getContext('2d').getImageData(0, 0, width, height).data;
+            return pixels.some((value, i) => i % 4 === 0 && Math.abs(value - pixels[i + 1]) > 30);
+          }), 'No colored EEG samples were drawn');
+        }
         const duration = Number(await timeline.getAttribute('max'));
         assert(duration > 0);
         if (take.sourceDisplayEnd) {
@@ -106,11 +132,29 @@ try {
           return progress;
         }, duration);
         assert.deepEqual(positions, [100, 50, 0]);
+        if (take.views) {
+          const cursors = await page.locator('.eeg-traces canvas:visible').evaluateAll(nodes =>
+            nodes.map(canvas => Number(canvas.dataset.cursorTime)));
+          assert.deepEqual(cursors, Array(take.views).fill(0));
+        }
         await play.click();
         await page.waitForFunction(() => Number(document.querySelector('#movement-time').value) > 0);
         await pause.click();
         const fraction = await active.evaluate(box => parseFloat(box.style.getPropertyValue('--progress')) / 100);
         assert(fraction > 0 && Math.abs(fraction * duration - Number(await timeline.inputValue())) < .001);
+        if (!tested && tasks.indexOf(take.key) < tasks.length - 1) {
+          await timeline.evaluate(input => {
+            input.value = String(Number(input.max) - .1);
+            input.dispatchEvent(new Event('input'));
+          });
+          await play.click();
+          await page.waitForFunction(next =>
+            document.querySelector('#experiment [aria-current]').value === next &&
+            document.querySelector('#stage').dataset.replay === 'ready',
+          tasks[tasks.indexOf(take.key) + 1]);
+          await pause.click();
+          assert(Number(await timeline.inputValue()) < 5);
+        }
         tested++;
         if (tested % 20 === 0) console.log(`Verified ${tested} replays`);
       } catch (error) {
@@ -126,14 +170,15 @@ try {
     await page.evaluate(() => document.fonts.ready);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
       `Viewport overflows at ${width} × ${height}.`);
-    for (const selector of ['.views figure', '.views canvas']) {
+    for (const selector of ['.views figure', '#scene, .pov-image']) {
       const bounds = await page.locator(selector).evaluateAll(nodes => nodes.map(node => {
         const { top, bottom } = node.getBoundingClientRect();
         return [top, bottom];
       }));
       assert.equal(bounds.length, 3);
       const [overview, left, right] = bounds;
-      const row = width > 992 ? bounds : [left, right];
+      const row = width > 992 ? bounds : width > 512 ? [left, right] : [left];
+      if (width <= 512) assert(left[1] <= right[0], 'The participant panels overlap');
       if (width <= 992) assert(overview[1] <= left[0], 'The overview overlaps the participant views');
       assert(row.every(([top, bottom]) => bottom > top &&
         Math.abs(top - left[0]) <= 1 && Math.abs(bottom - left[1]) <= 1),

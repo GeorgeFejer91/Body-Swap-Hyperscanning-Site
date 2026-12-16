@@ -76,6 +76,7 @@ export function createExperiment(dyads, preferred, onChange, onSeek) {
   let dyad;
   let active;
   let take;
+  let playable;
 
   function selectPhase(box) {
     active?.removeAttribute('aria-current');
@@ -83,6 +84,8 @@ export function createExperiment(dyads, preferred, onChange, onSeek) {
     active.setAttribute('aria-current', 'step');
     active.style.setProperty('--progress', '0%');
     take = dyads[dyad].takes.find(item => item.key === active.value);
+    document.getElementById('current-trial').textContent =
+      `${playable.indexOf(active) + 1} of ${playable.length} · ${take.label}`;
   }
 
   function selectDyad(id, key) {
@@ -93,7 +96,7 @@ export function createExperiment(dyads, preferred, onChange, onSeek) {
     const picker = hasFullDataset(entry) ? full : partial;
     picker.value = dyad;
     renderExperiment(track, entry);
-    const playable = [...track.querySelectorAll('button[value]')];
+    playable = [...track.querySelectorAll('button[value]')];
     selectPhase(playable.find(box => box.value === key) ?? playable[0]);
   }
 
@@ -132,6 +135,13 @@ export function createExperiment(dyads, preferred, onChange, onSeek) {
   return {
     get dyad() { return dyad; },
     get take() { return take; },
+    advance() {
+      const next = playable[playable.indexOf(active) + 1];
+      if (!next) return false;
+      selectPhase(next);
+      return true;
+    },
+    restart() { selectPhase(playable[0]); },
     showTime(time, duration) {
       active.style.setProperty('--progress', `${100 * time / duration}%`);
     },

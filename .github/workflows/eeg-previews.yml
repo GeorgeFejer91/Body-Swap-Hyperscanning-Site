@@ -1,11 +1,6 @@
 name: Build EEG previews
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/eeg-previews]
-    paths:
-      - viewer/stage_eeg_previews.py
-      - .github/workflows/eeg-previews.yml
 
 permissions:
   contents: read
@@ -25,7 +20,6 @@ jobs:
       - run: python -m unittest discover -s viewer -p test_eeg_previews.py
       - run: python -u viewer/stage_eeg_previews.py "$RUNNER_TEMP/archives" eeg
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && hashFiles('eeg/index.json') != '' }}
         with:
           name: eeg
           path: eeg/
