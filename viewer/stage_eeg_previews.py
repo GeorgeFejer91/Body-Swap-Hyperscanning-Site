@@ -12,6 +12,7 @@ import json
 import subprocess
 import tarfile
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -49,7 +50,7 @@ def bandpass(rate):
     return signal.butter(4, [1, 40], 'bandpass', fs=rate, output='sos')
 
 
-def sample_channels(time, values, trace, grid):
+def sample_channels(time, values, trace, grid, names=CHANNELS):
     """Filter contiguous runs separately. Never interpolate across a recording gap."""
     select = np.flatnonzero((time >= grid[0] - 3) & (time <= grid[-1] + 3))
     if not len(select):
@@ -78,7 +79,7 @@ def sample_channels(time, values, trace, grid):
 
     # Independent clock and seat check against the older single-channel preview.
     # Its historical gain differs from native Smarting microvolts.
-    cz = out[CHANNELS.index('Cz')].astype(float) / 4
+    cz = out[names.index('Cz')].astype(float) / 4
     old = np.interp(grid, trace['times'], np.array(trace['values'], dtype=float), left=np.nan, right=np.nan)
     keep = (cz > -31.75) & (cz < 31.75) & np.isfinite(old)
     if keep.sum() < 30:
@@ -88,17 +89,20 @@ def sample_channels(time, values, trace, grid):
 
 
 def check_asset(path, item):
-    if path.stat().st_size != int(item['bytes']) or hashlib.file_digest(path.open('rb'), 'sha256').hexdigest() != item['sha256']:
+    with path.open('rb') as stream:
+        digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+    if path.stat().st_size != int(item['bytes']) or digest != item['sha256']:
         raise ValueError(f'Checksum mismatch for {path.name}')
 
 
 def signal_files(cache, jobs):
     assets = {r['name']: r for r in json.loads((DOCS / 'catalog/published-downloads.json').read_text())['assets']}
+    archives = defaultdict(set)
     for row in rows('download-file-map'):
-        payload = row['payload_path']
-        if payload not in jobs:
-            continue
-        name = row['asset']
+        if row['payload_path'] in jobs:
+            archives[row['asset']].add(row['payload_path'])
+
+    def download(name):
         path = cache / name
         asset = assets[name]
         if not path.exists():
@@ -107,20 +111,20 @@ def signal_files(cache, jobs):
                 raise ValueError('Unexpected public archive URL')
             subprocess.run(['curl', '-fsSL', '--retry', '4', '-o', str(path), url], check=True)
         check_asset(path, asset)
-        with tarfile.open(path, 'r|zst') as tar:
-            for file in tar:
-                if file.name == payload and file.isfile():
-                    yield payload, tar.extractfile(file).read()
-                    break
-            else:
-                raise ValueError(f'Missing {payload}')
+        return path
+
+    with ThreadPoolExecutor(5) as pool:
+        for path in pool.map(download, archives):
+            with tarfile.open(path, 'r|zst') as tar:
+                for file in tar:
+                    if file.name in archives[path.name] and file.isfile():
+                        yield file.name, tar.extractfile(file).read()
 
 
-def attempt_time(stamps, values, trace):
+def attempt_time(stamps, raw, trace):
     # The interrupted 035-036 take is a different camera from its completed
     # counterpart. Match the released Cz sample sequence in the same XDF.
     # Never borrow the completed trial's camera offset.
-    raw = values[:, CHANNELS.index('Cz')]
     target = np.asarray(trace['values'], dtype=float)
     rate = round(1 / np.median(np.diff(stamps)))
     filtered = signal.sosfiltfilt(bandpass(rate), np.nan_to_num(raw))
@@ -203,25 +207,29 @@ def build(cache, output, pairs):
     for payload, raw in signal_files(cache, jobs):
         checksum = hashlib.sha256(raw).hexdigest()
         with np.load(io.BytesIO(raw), allow_pickle=False) as data:
-            names = list(data['channels'])
-            if sorted(names) != sorted(CHANNELS):
+            names = data['channels'].tolist()
+            if len(names) != 24 or len(set(names)) != 24 or 'Cz' not in names:
                 raise ValueError(f'Unexpected channel names {names}')
             stamps = data['lsl_offset_corrected_time_s']
-            values = data['values'][:, [names.index(name) for name in CHANNELS]]
+            values = data['values']
+            if values.shape != (len(stamps), len(names)):
+                raise ValueError('Signal shape does not match the sample clock')
         for key, side, w, src, trace in jobs[payload]:
             if src['sha256'] != checksum:
                 raise ValueError(f'Invalid numerical payload for {key}')
             entry = entries[key]
             grid = sample_times(entry['conditionStart'], entry['conditionEnd'], entry['videoDuration'])
             if w['offset_s'] is None:
-                time = attempt_time(stamps, values, trace)
+                time = attempt_time(stamps, values[:, names.index('Cz')], trace)
             else:
                 drift = (stamps - float(w['reference_event_lsl_s'])) * float(w['drift_ppm']) / 1e6
                 time = stamps + float(w['offset_s']) + drift - entry['cameraAtReplayZero']
-            block, score = sample_channels(time, values, trace, grid)
+            block, score = sample_channels(time, values, trace, grid, names)
             print(key, side, f'Cz r={score:.4f}', flush=True)
             entry['sources'][side] = dict(sha256=checksum, stream=w['stream_id'],
                 alignment='matched_cz' if w['offset_s'] is None else 'camera_clock', czCorrelation=round(score, 5))
+            if names != CHANNELS:
+                entry['sources'][side]['channels'] = names
             chunks[key][side] = block.tobytes()
         del values, stamps
     output.mkdir(parents=True, exist_ok=True)

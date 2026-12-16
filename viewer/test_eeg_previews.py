@@ -20,6 +20,10 @@ class PreviewTest(unittest.TestCase):
         self.assertGreater(correlation, .99)
         self.assertAlmostEqual(data[23, 3] / 4, 24, delta=1)
         self.assertEqual(preview.sample_times(-2, 10, 6)[-1], 6)
+        names = ['ref', *preview.CHANNELS[1:]]
+        reordered, score = preview.sample_channels(time, values[:, ::-1], trace, grid, names[::-1])
+        np.testing.assert_array_equal(reordered, data[::-1])
+        self.assertAlmostEqual(score, correlation)
 
     def test_another_camera_cannot_supply_a_trial_clock(self):
         rows = [dict(camera_sha256='other', participant_id='005', trial_id='test')]
