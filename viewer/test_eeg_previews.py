@@ -29,3 +29,20 @@ class PreviewTest(unittest.TestCase):
         rows = [dict(camera_sha256='other', participant_id='005', trial_id='test')]
         with self.assertRaises(ValueError):
             preview.clock_for(rows, 'test', '005', 'selected')
+
+    def test_flat_cz_is_reported_without_inventing_a_correlation(self):
+        time = np.arange(0, 3, .004)
+        values = np.zeros((len(time), 24))
+        trace = dict(times=time.tolist(), values=[0] * len(time))
+        data, score = preview.sample_channels(time, values, trace, preview.sample_times(.5, 2, 3))
+        self.assertIsNone(score)
+        self.assertFalse(data.any())
+
+    def test_matching_cz_rows_recover_the_replays_dejittered_clock(self):
+        time = np.arange(0, 7, .004)
+        x = np.random.default_rng(42).standard_normal(len(time))
+        y = preview.signal.sosfiltfilt(preview.bandpass(250), x)
+        trace = dict(times=time[250:-250], values=y[250:-250] * 10)
+        matched = preview.match_clock(time + .008, x, trace)
+        np.testing.assert_allclose(matched, time, atol=1e-8)
+        self.assertIsNone(preview.match_clock(time + 1, x, trace))

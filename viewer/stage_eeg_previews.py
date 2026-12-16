@@ -50,6 +50,39 @@ def bandpass(rate):
     return signal.butter(4, [1, 40], 'bandpass', fs=rate, output='sos')
 
 
+def match_clock(time, cz, trace):
+    """Use the replay's dejittered timestamps only for the same sequence of samples."""
+    target = np.asarray(trace['values'], dtype=float)
+    if not np.all(np.isfinite(target)) or not target.std():
+        return None
+    expected = np.asarray(trace['times'])
+    rate = round(1 / np.median(np.diff(expected)))
+    candidates = np.flatnonzero(np.abs(time - expected[0]) <= .05)
+    if not len(candidates):
+        return None
+    lo = max(0, candidates[0] - rate * 3)
+    hi = min(len(time), candidates[-1] + len(target) + rate * 3)
+    filtered = signal.sosfiltfilt(bandpass(rate), np.nan_to_num(cz[lo:hi]))
+    pattern = target - target.mean()
+    dots = signal.correlate(filtered, pattern, mode='valid', method='fft')
+    candidates = candidates[candidates + len(target) <= hi]
+    if not len(candidates):
+        return None
+    first = candidates[np.argmax(dots[candidates - lo])]
+    stop = first + len(target)
+    dt = np.diff(time[first:stop])
+    if (np.max(np.abs(time[first:stop] - expected)) > .05 or
+            np.any((dt <= 0) | (dt > 1.5 / rate)) or
+            not np.corrcoef(filtered[first-lo:stop-lo], target)[0, 1] > .99):
+        return None
+    # Keep padding for the filter, with the same offsets at either edge.
+    adjusted = time.copy()
+    adjusted[:first] += expected[0] - time[first]
+    adjusted[first:stop] = expected
+    adjusted[stop:] += expected[-1] - time[stop-1]
+    return adjusted
+
+
 def sample_channels(time, values, trace, grid, names=CHANNELS):
     """Filter contiguous runs separately. Never interpolate across a recording gap."""
     select = np.flatnonzero((time >= grid[0] - 3) & (time <= grid[-1] + 3))
@@ -61,6 +94,7 @@ def sample_channels(time, values, trace, grid, names=CHANNELS):
     rate = round(1 / np.median(dt))
     sos = bandpass(rate)
     out = np.full((len(CHANNELS), len(grid)), -128, dtype=np.int8)
+    cz = np.full(len(grid), np.nan)
     breaks = (dt <= 0) | (dt > 1.5 / rate) | (np.diff(select) != 1)
     for i, samples in enumerate(x.T):
         valid = np.isfinite(samples)
@@ -75,15 +109,18 @@ def sample_channels(time, values, trace, grid, names=CHANNELS):
                 continue
             y = signal.sosfiltfilt(sos, samples[run])
             part = np.interp(grid[left:right], t[run], y)
+            if names[i] == 'Cz':
+                cz[left:right] = part
             out[i, left:right] = np.rint(part * 4).clip(-127, 127).astype(np.int8)
 
     # Independent clock and seat check against the older single-channel preview.
     # Its historical gain differs from native Smarting microvolts.
-    cz = out[names.index('Cz')].astype(float) / 4
     old = np.interp(grid, trace['times'], np.array(trace['values'], dtype=float), left=np.nan, right=np.nan)
-    keep = (cz > -31.75) & (cz < 31.75) & np.isfinite(old)
+    keep = np.isfinite(cz) & np.isfinite(old)
     if keep.sum() < 30:
         raise ValueError('Too little overlapping Cz for clock verification')
+    if np.ptp(old[keep]) == 0 and np.ptp(cz[keep]) < .001:
+        return out, None
     correlation = np.corrcoef(cz[keep], old[keep])[0, 1]
     return out, float(correlation)
 
@@ -221,13 +258,19 @@ def build(cache, output, pairs):
             grid = sample_times(entry['conditionStart'], entry['conditionEnd'], entry['videoDuration'])
             if w['offset_s'] is None:
                 time = attempt_time(stamps, values[:, names.index('Cz')], trace)
+                alignment = 'matched_cz'
             else:
                 drift = (stamps - float(w['reference_event_lsl_s'])) * float(w['drift_ppm']) / 1e6
                 time = stamps + float(w['offset_s']) + drift - entry['cameraAtReplayZero']
+                alignment = 'camera_clock'
+                matched = match_clock(time, values[:, names.index('Cz')], trace)
+                if matched is not None:
+                    alignment = 'camera_clock_matched_rows'
+                    time = matched
             block, score = sample_channels(time, values, trace, grid, names)
-            print(key, side, f'Cz r={score:.4f}', flush=True)
+            print(key, side, alignment, 'flat Cz' if score is None else f'Cz r={score:.4f}', flush=True)
             entry['sources'][side] = dict(sha256=checksum, stream=w['stream_id'],
-                alignment='matched_cz' if w['offset_s'] is None else 'camera_clock', czCorrelation=round(score, 5))
+                alignment=alignment, czCorrelation=None if score is None else round(score, 5))
             if names != CHANNELS:
                 entry['sources'][side]['channels'] = names
             chunks[key][side] = block.tobytes()
@@ -239,7 +282,8 @@ def build(cache, output, pairs):
         (output / (entry['sha256'] + '.bin.gz')).write_bytes(gzip.compress(data, compresslevel=6, mtime=0))
     manifest = dict(version=1, sampleRate=RATE, channels=CHANNELS, replays=entries)
     (output / 'index.json').write_text(json.dumps(manifest, separators=(',', ':'), allow_nan=False) + '\n', encoding='utf8')
-    if not entries or any(not s['czCorrelation'] >= .9 for e in entries.values() for s in e['sources'].values()):
+    if not entries or any(s['czCorrelation'] is not None and s['czCorrelation'] < .9
+                          for e in entries.values() for s in e['sources'].values()):
         raise ValueError('Inspect Cz agreement before publication')
 
 
