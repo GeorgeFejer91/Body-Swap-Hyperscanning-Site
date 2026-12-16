@@ -84,6 +84,19 @@ try {
     await page.evaluate(() => document.fonts.ready);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
       `Viewport overflows at ${width} × ${height}.`);
+    for (const selector of ['.views figure', '.views canvas']) {
+      const bounds = await page.locator(selector).evaluateAll(nodes => nodes.map(node => {
+        const { top, bottom } = node.getBoundingClientRect();
+        return [top, bottom];
+      }));
+      assert.equal(bounds.length, 3);
+      const [overview, left, right] = bounds;
+      const row = width > 992 ? bounds : [left, right];
+      if (width <= 992) assert(overview[1] <= left[0], 'The overview overlaps the participant views');
+      assert(row.every(([top, bottom]) => bottom > top &&
+        Math.abs(top - left[0]) <= 1 && Math.abs(bottom - left[1]) <= 1),
+        `${selector} misaligned at ${width} × ${height}: ${JSON.stringify(bounds)}`);
+    }
     assert.equal(await page.locator('#replay-status').textContent(), visibleState);
   }
   await page.setViewportSize({ width: 640, height: 900 });
