@@ -45,6 +45,12 @@ for (const [dyad, { participants, takes }] of Object.entries(dyads)) {
     assert(data.displayEnd > recording.duration);
     frames += data.times.length;
     count++;
+    for (const seat of ['A', 'B']) {
+      const joints = recording.bindings.filter(b => b.node.name.startsWith(seat + '_') && !b.position);
+      assert.equal(joints.length, 14);
+      assert(joints.some(({ values }) => values.some((q, i) => Math.abs(q - values[i % 4]) > .001)),
+        `Static avatar ${seat} in ${key}`);
+    }
     captureRestPose(recording);
     for (const t of [0, data.displayEnd / 2, data.displayEnd]) {
       assert.equal(applyRecordingFrame(recording, t).estimated, 30);

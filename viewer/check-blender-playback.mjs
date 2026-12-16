@@ -21,7 +21,9 @@ try {
   const page = await browser.newPage({ viewport: { width: 1340, height: 1700 }, deviceScaleFactor: .75 });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  page.on('console', m => { if (m.type() === 'error') console.warn(m.text()); });
+  page.on('response', r => {
+    if (r.status() >= 400 && !r.url().endsWith('/favicon.ico')) errors.push(r.status() + ' ' + r.url());
+  });
   const slider = page.locator('#movement-time');
   const ready = async key => {
     await page.locator(`#experiment button[value="${key}"][aria-current="step"]`).waitFor();
@@ -84,7 +86,7 @@ try {
   await ready(initial);
   assert.equal(await page.locator('#experiment button').count(), 21);
   await check(initial);
-  const sequence = await page.locator('#experiment button[value]').evaluateAll(boxes => boxes.map(b => b.value));
+  const sequence = await page.locator('#experiment .task[value]').evaluateAll(boxes => boxes.map(b => b.value));
   assert.equal(sequence.length, 9);
   await seek(takes.get(initial).motion.ticks / 30000 - .15);
   await page.locator('#play').click();
@@ -94,7 +96,9 @@ try {
   for (const key of cardiac) await check(key);
   await check('005-006/3pp_follower');
   await page.locator('#experiment .rest').first().click();
-  assert(await page.locator('#replay-view').isHidden());
+  await page.waitForFunction(() => document.querySelector('#stage').dataset.replay !== 'loading');
+  assert(!await page.locator('#replay-status').isVisible() ||
+    !/Blender motion preview/.test(await page.locator('#replay-status').innerText()));
   await check(initial);
   assert.deepEqual(errors, []);
   console.log(`Verified 9 conditions, auto-advance, pause, seek and ${cardiac.length} synchronized ECG previews.`);

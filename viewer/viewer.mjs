@@ -227,7 +227,8 @@ function instanceRepeatedMeshes(root, candidates) {
 
 async function start() {
   // This pair has motion, both EEG recordings and one supported ECG across all nine tasks.
-  const example = replayDyads['093-094']?.takes.some(t => t.motion) ? '093-094' : undefined;
+  const example = replayDyads['093-094']?.takes.find(t =>
+    t.key === '093-094/control_freeflow' && t.motion)?.key;
   const preferred = new URL(location.href).searchParams.get('trial') ?? example;
   const experiment = createExperiment(replayDyads, preferred, loadRecording, fraction => {
     if (recording) seek(T.MathUtils.clamp(fraction, 0, 1) * recording.length);
