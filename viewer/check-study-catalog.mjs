@@ -9,7 +9,9 @@ const publication = await fetch(new URL('./published-downloads.json', url)).then
 assert.equal(index.dyads.length, 48);
 assert.equal(index.participant_count, 96);
 assert.equal(index.trials.length, 432);
-const ready = index.trials.filter(t => t.replays.length).length;
+const previews = await fetch(new URL('./assets/study/motion/index.json', site)).then(r => r.json());
+const motionKeys = new Set(Object.values(previews.dyads).flatMap(d => d.takes.map(t => t.key)));
+const ready = index.trials.filter(t => t.replays.length || motionKeys.has(t.id)).length;
 const replayCount = index.trials.flatMap(t => t.replays).length;
 assert.equal(replayCount, index.tables.find(t => t.path === "tables/replay-files.csv").rows);
 assert(ready > 0 && ready < index.trials.length);
@@ -43,7 +45,7 @@ try {
   assert.equal(await page.locator('#table-rows > li').count(), index.tables.length);
   assert.equal(await page.locator('#archive-rows a').count(), publication.assets.length);
   const missingReplayDyad = index.dyads.find(pair =>
-    !index.trials.some(trial => trial.dyad === pair && trial.replays.length));
+    !index.trials.some(trial => trial.dyad === pair && (trial.replays.length || motionKeys.has(trial.id))));
   assert(missingReplayDyad, 'Expected a dyad with unqualified replay coverage.');
   await dyad.selectOption(missingReplayDyad);
   assert.equal(await rows.count(), 9);
@@ -52,7 +54,13 @@ try {
   assert.equal(await rows.count(), 0);
   await dyad.selectOption('');
   assert.equal(await rows.count(), ready);
-  assert.equal(await rows.locator('a').count(), publication.replays ? replayCount : 0);
+  assert.equal(await rows.locator('a').count(), publication.replays ? replayCount + motionKeys.size : 0);
+  const cardiac = await fetch(new URL('./assets/study/ecg/index.json', site)).then(r => r.json());
+  const matched = Object.values(previews.dyads).flatMap(d => d.takes).filter(t =>
+    t.views && (t.motion.ecg || (t.motion.clock && cardiac.replays[t.key])));
+  await coverage.selectOption('synchronized');
+  assert.equal(await rows.count(), matched.length);
+  assert.equal(await rows.locator('a').filter({ hasText: 'Play Blender preview' }).count(), matched.length);
   await coverage.selectOption('');
   assert.equal(await rows.count(), 432);
   const modeCandidates = index.trials.filter(trial => trial.camera.startsWith('Viewing mode unresolved'));
@@ -62,7 +70,7 @@ try {
     const candidates = rows.filter({ hasText: 'Viewing mode unresolved' });
     const expected = modeCandidates.filter(trial => trial.dyad === pair);
     assert.equal(await candidates.count(), expected.length);
-    const candidateLinks = expected.reduce((count, trial) => count + trial.replays.length, 0);
+    const candidateLinks = expected.reduce((count, trial) => count + trial.replays.length + Number(motionKeys.has(trial.id)), 0);
     assert.equal(await candidates.locator('a').count(), publication.replays ? candidateLinks : 0);
   }
   await dyad.selectOption('017-018');

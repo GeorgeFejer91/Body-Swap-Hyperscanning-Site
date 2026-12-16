@@ -7,7 +7,7 @@
   <title>Body-Swap Hyperscanning Study</title>
   <link rel="stylesheet" href="./assets/study/preview.css?v=13">
   <link rel="preload" href="./assets/study/setup.glb?v=8" as="fetch" crossorigin>
-  <script type="module" src="./assets/study/preview.js?v=41"></script>
+  <script type="module" src="./assets/study/preview.js?v=blender2"></script>
 </head>
 <body>
   <main>
@@ -28,7 +28,7 @@
             <label for="dyad-partial" data-fit>Partial dataset</label>
             <select id="dyad-partial"></select>
           </div>
-          <p id="coverage-help" data-fit>Full datasets include all nine full-length movement trials with EEG for both participants. Select any phase to check its timing and availability.</p>
+          <p id="coverage-help" data-fit>Full datasets include all nine full-length movement trials with EEG for both participants. <a href="./catalog/?coverage=synchronized#trials">Find Blender previews with EEG and ECG</a>.</p>
         </div>
 
         <div class="experiment-heading">
@@ -172,7 +172,7 @@
 
         <p id="replay-status" class="view-help" data-fit role="status">Loading the recorded trial…</p>
         <p id="eeg-condition" class="view-help" data-fit hidden></p>
-        <p class="view-help" data-fit id="play-help">Playback continues through the available trials at 1× speed. Select a trial to jump to it. When a joint is obscured, the avatar uses its resting pose for that joint.</p>
+        <p class="view-help" data-fit id="play-help">Select a solid box to jump to a recording. Playback continues at 1× speed. The avatars, EEG and ECG share one clock. Gaps indicate missing samples or uncertain timing. Blender previews estimate hidden movements and use a fixed finger pose.</p>
 
         <p id="joint-key" class="view-help" hidden>Joint markers show each avatar’s shoulders, elbows, and wrists.</p>
 
@@ -202,7 +202,7 @@
     <section id="data-availability">
       <h2>Data availability</h2>
       <p><a href="./catalog/">Browse the study data catalogue</a> for trial coverage, analysis tables, replays and archive checksums.</p>
-      <p><a href="./assets/study/replay-library/coverage.csv">Download replay coverage for all 432 planned trials (CSV)</a></p>
+      <p><a href="./assets/study/motion/index.json" download>Download the Blender preview index (JSON)</a> or <a href="?archive=1">open the original replay library</a>. <a href="./assets/study/replay-library/coverage.csv">Download original replay coverage (CSV)</a>.</p>
       <p><a href="./assets/study/timeline.json" download>Download the experiment timeline for all 48 pairs (JSON)</a></p>
       <p><a href="https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases/tag/study-eeg-previews-2026-12-16">Download the 24-channel EEG previews</a> or just the <a href="./assets/study/eeg/index.json" download>condition markers and channel labels (JSON)</a>. The viewer shows up to six seconds of filtered EEG at a time. Use the original numerical arrays in the study release for analysis.</p>
       <p><a href="https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases/tag/study-ecg-2026-12-16">Download the ECG data and condition timing tables</a>. The waveform panels follow the current replay clock where timing and wearer evidence support a match.</p>

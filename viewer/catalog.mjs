@@ -8,6 +8,7 @@ const unresolved = 'Role unresolved';
 const viewNames = { '1pp': 'First-person swap', '3pp': 'Third-person swap', control: 'Control' };
 const taskNames = { leader: 'Odd leader task', follower: 'Even leader task', freeflow: 'Joint action' };
 const replayNames = {
+  blender: 'Play Blender preview',
   full_trial: 'Play full trial', excerpt: 'Play excerpt', interrupted: 'Play interrupted attempt',
   camera_window: 'Play camera window',
 };
@@ -120,11 +121,12 @@ function showTrial(row) {
     for (const replay of row.replays) {
       const item = element('li');
       const text = replayNames[replay.extent];
-      item.append(replaysOnline ? link(text, `../?trial=${encodeURIComponent(replay.key)}`,
+      const source = replay.archive ? '&archive=1' : '';
+      item.append(replaysOnline ? link(text, `../?trial=${encodeURIComponent(replay.key)}${source}`,
         `${text} for ${row.dyad}, ${viewNames[row.view]}, ${taskNames[row.task]}`) :
         fitted('p', `${text.replace('Play', 'Verified')} · publication pending`));
-      item.append(fitted('p', replay.views === 2 ? 'Motion and both EEG views' :
-        replay.views === 1 ? 'Motion and one EEG view' : 'Motion'));
+      const eeg = replay.views === 2 ? 'EEG for both' : replay.views === 1 ? 'EEG for one' : '';
+      item.append(fitted('p', ['Motion', eeg, replay.ecg && 'ECG'].filter(Boolean).join(' · ')));
       actions.append(item);
     }
     reels.append(actions);
@@ -133,10 +135,17 @@ function showTrial(row) {
   return li;
 }
 
+function matchesCoverage(row) {
+  if (availability.value === 'synchronized') {
+    return row.replays.some(r => r.extent === 'blender' && r.views && r.ecg);
+  }
+  return !availability.value || (availability.value === 'available') === Boolean(row.replays.length);
+}
+
 function showTrials(trials) {
   const items = trials.filter(row => (!dyad.value || row.dyad === dyad.value) &&
     (!view.value || row.view === view.value) &&
-    (!availability.value || (availability.value === 'available') === Boolean(row.replays.length)));
+    matchesCoverage(row));
   get('trial-rows').replaceChildren(...items.map(showTrial));
   get('trial-count').textContent = `${items.length} of ${trials.length} planned trials`;
   fitText();
@@ -179,11 +188,33 @@ try {
   const response = await fetch('./catalog.json');
   if (!response.ok) throw new Error('Catalogue index could not be opened.');
   const catalogue = await response.json();
+  async function index(folder) {
+    try {
+      const response = await fetch('../assets/study/' + folder + '/index.json', { cache: 'no-cache' });
+      if (response.ok) return await response.json();
+    } catch (error) {
+      console.warn('Preview index unavailable', folder, error);
+    }
+    return {};
+  }
+  const [{ dyads = {} }, { replays = {} }] = await Promise.all([index('motion'), index('ecg')]);
+  for (const row of catalogue.trials) {
+    const take = dyads[row.dyad]?.takes.find(t => t.key === row.id);
+    for (const replay of row.replays) {
+      replay.archive = replay.key === take?.key;
+      replay.ecg = Boolean(replays[replay.key]);
+    }
+    if (take) row.replays.unshift({ key: take.key, extent: 'blender', views: take.views,
+      ecg: Boolean(take.motion.ecg || (take.motion.clock && replays[take.key])) });
+  }
   const publication = await loadPublication();
   replaysOnline = publication.replays === true;
   dyad.append(...catalogue.dyads.map(id => new Option(id.replace('-', '–'), id)));
-  const requested = new URL(location.href).searchParams.get('dyad');
-  dyad.value = catalogue.dyads.includes(requested) ? requested : catalogue.trials.find(t => t.replays.length).dyad;
+  const query = new URL(location.href).searchParams;
+  const requested = query.get('dyad');
+  if (query.get('coverage') === 'synchronized') availability.value = 'synchronized';
+  dyad.value = catalogue.dyads.includes(requested) ? requested :
+    availability.value ? '' : catalogue.trials.find(t => t.replays.length).dyad;
   for (const control of [dyad, view, availability]) {
     control.disabled = false;
     control.addEventListener('change', () => showTrials(catalogue.trials));

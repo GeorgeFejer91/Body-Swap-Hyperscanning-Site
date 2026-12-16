@@ -9,7 +9,53 @@ holds the original data and runs the extraction and analysis pipelines.
 - [Data releases](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases)
 - [Project context for AI agents](for-ai/README.md)
 
-The website is served from `docs/` on `main`. The interactive homepage plays recorded avatar motion and matched EEG where available. The coverage CSV accounts for all 432 planned trials, including trials without a qualified replay.
+The website is served from `docs/` on `main`. The interactive homepage plays avatar motion alongside matched EEG and ECG. The original replay coverage CSV accounts for all 432 planned movement trials. The catalogue also includes the Blender previews.
+
+## Blender previews
+
+The [motion index](docs/assets/study/motion/index.json) adds 343 approved
+display previews for 43 pairs. Together with the original library the player
+covers 384 of 432 movement trials. The two interrupted attempts have separate
+clocks. Use [the original player](https://georgefejer91.github.io/Body-Swap-Hyperscanning-Site/?archive=1)
+or append `&archive=1` to a trial link to see an earlier replay. The original
+release files and their checksums stay unchanged.
+
+[Find previews with EEG and ECG](https://georgefejer91.github.io/Body-Swap-Hyperscanning-Site/catalog/?coverage=synchronized#trials).
+Pair 093–094 has all nine tasks with EEG from both wearers and ECG from
+participant 093. In [071–072 joint control](https://georgefejer91.github.io/Body-Swap-Hyperscanning-Site/?trial=071-072%2Fcontrol_freeflow)
+both wearers have both signals. Missing or unsupported intervals stay blank.
+
+These are estimated movements displayed on the shared seated avatars. The
+hands use a fixed finger pose. Hidden movements, anatomical detail and eye
+direction cannot be established from the preview. Technical transfer checks
+do not establish full-take agreement with the original video. Source scenes,
+footage and review records remain private.
+
+The [decoder](viewer/blender-replay.mjs) verifies each uncompressed SHA-256,
+trial key, wearer, frame count and duration. Frame onsets come from the sum of
+the preceding picture holds in 30,000 ticks per second. The last picture stays
+visible until the recorded end. Each of the 28 joint rotations is stored as
+four local quaternion components scaled by 4096 and delta encoded. The three
+camera views and the signal cursors use one elapsed time, including on seek.
+
+- 289 previews include 24-channel EEG for 575 wearers. The sample time is
+  `first + sample_index / 125` seconds. The `folder` field selects one of 119
+  reused EEG files or 170 additional condition files from the
+  [condition build](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/actions/runs/49890398976).
+- 50 previews also include ECG, with two wearers in 28 and one in 22.
+  For 16 existing previews, subtract `motion.clock.offset` from the archived
+  ECG times after checking the exact replay, reference, duration and condition
+  boundaries. For 34 additional trials, `motion.ecg` points to a file in
+  `motion/ecg/` with the motion and EEG hashes and condition-relative times.
+  These reuse the [published ECG timing supplement](https://github.com/GeorgeFejer91/Body-Swap-Hyperscanning-Site/releases/tag/study-ecg-2026-12-16).
+  Waveform displays use held-out support only. Group ranges retain their
+  recorded timestamps. Estimated camera and device clocks limit absolute timing.
+
+Run `node viewer/check-blender-replays.mjs` to decode every asset against
+the model. With `docs/` served locally, run
+`node viewer/check-blender-playback.mjs http://127.0.0.1:8000/ /path/to/chrome`
+to check condition switching, advancing, pausing and seeking across all
+matched ECG previews.
 
 To regenerate the model and the browser bundle after editing `viewer/`, run:
 

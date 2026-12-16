@@ -5,9 +5,14 @@ let catalogue;
 
 export function prepareEcg(data, take, participants, reference, duration) {
   const { version, replayId, trial, referenceSha256, videoDuration, conditionStart, conditionEnd, traces } = data;
+  const linked = take.motion
+    ? hash.test(data.motionSha256) && data.motionSha256 === take.motion.sha256 &&
+      hash.test(data.eegSha256) && data.eegSha256 === take.motion.eeg?.sha256 &&
+      data.conditionBasis === 'native_start_stop' && conditionStart === 0 && conditionEnd === duration
+    : hash.test(data.replaySha256) && take.path.endsWith('?v=' + data.replaySha256.slice(0, 12)) &&
+      referenceSha256 === reference?.sha256;
   if (version !== 1 || replayId !== take.key || trial !== take.trial || data.condition !== take.condition ||
-      !hash.test(data.replaySha256) || !take.path.endsWith('?v=' + data.replaySha256.slice(0, 12)) ||
-      referenceSha256 !== reference?.sha256 || ![videoDuration, conditionStart, conditionEnd].every(Number.isFinite) ||
+      !linked || ![videoDuration, conditionStart, conditionEnd].every(Number.isFinite) ||
       Math.abs(duration - videoDuration) > .00002 || conditionStart >= Math.min(videoDuration, conditionEnd) ||
       conditionEnd <= 0 || !Array.isArray(traces) || !traces.length || traces.length > 2 ||
       !['native_start_stop', 'native_start_visual_stop'].includes(data.conditionBasis) ||
@@ -33,16 +38,17 @@ export function prepareEcg(data, take, participants, reference, duration) {
 
 export async function loadEcgReplay(take, participants, reference, duration, signal) {
   try {
-    if (!catalogue) {
+    if (!take.motion && !catalogue) {
       const response = await fetch(new URL('./ecg/index.json', import.meta.url), { signal, cache: 'no-cache' });
       if (!response.ok) throw new Error('ECG index unavailable.');
       catalogue = await response.json();
     }
-    const key = catalogue.replays[take.key];
-    if (catalogue.version !== 1) throw new Error('Invalid ECG index.');
+    if (!take.motion && catalogue.version !== 1) throw new Error('Invalid ECG index.');
+    const key = take.motion ? take.motion.ecg : catalogue.replays[take.key];
     if (key === undefined) return { state: 'absent' };
     if (!hash.test(key)) throw new Error('Invalid ECG asset name.');
-    const response = await fetch(new URL(`./ecg/${key}.json.gz`, import.meta.url), { signal });
+    const folder = take.motion ? 'motion/ecg' : 'ecg';
+    const response = await fetch(new URL(`./${folder}/${key}.json.gz`, import.meta.url), { signal });
     if (!response.ok || !response.body) throw new Error('ECG preview unavailable.');
     const bytes = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));

@@ -10,6 +10,7 @@ import sampleDyads from './replay-dyads.json' with { type: 'json' };
 import { applyRecordingFrame, captureRestPose, curtainDeploymentAt, describeRoles, isRecordingJoint, prepareRecording, restoreRestPose } from './recording.mjs';
 import { createEegReplay, loadEegChannels, prepareEeg } from './eeg-replay.mjs';
 import { createEcgReplay, loadEcgReplay } from './ecg-replay.mjs';
+import { mergeMotion, decodeMotion, readPreview, conditionEeg, conditionEcg } from './blender-replay.mjs';
 import { createExperiment } from './experiment.mjs';
 
 const get = id => document.getElementById(id);
@@ -61,14 +62,20 @@ async function loadReviewedMotion(take, recording, model, signal) {
 }
 
 async function loadCatalog() {
-  try {
-    const response = await fetch(new URL('./replay-library/index.json', import.meta.url), { cache: 'no-cache' });
-    if (!response.ok) return;
-    const { dyads } = await response.json();
-    if (Object.keys(dyads).length) replayDyads = dyads;
-  } catch (error) {
-    console.warn('Replay library unavailable. Using the study samples.', error);
+  async function index(folder) {
+    try {
+      const response = await fetch(new URL('./' + folder + '/index.json', import.meta.url), { cache: 'no-cache' });
+      if (!response.ok) throw new Error('Missing replay index');
+      return (await response.json()).dyads;
+    } catch (error) {
+      console.warn('Unavailable replay index', folder, error);
+      return {};
+    }
   }
+  const archiveOnly = new URL(location.href).searchParams.get('archive') === '1';
+  const [archive, motion] = await Promise.all([index('replay-library'), archiveOnly ? {} : index('motion')]);
+  if (Object.keys(archive).length) replayDyads = archive;
+  if (Object.keys(motion).length) replayDyads = mergeMotion(archive, motion);
   if (replayDyads === sampleEntries) return;
   try {
     const response = await fetch(new URL('./timeline.json', import.meta.url), { cache: 'no-cache' });
@@ -88,6 +95,42 @@ async function loadCatalog() {
   } catch (error) {
     console.warn('Timeline details unavailable. Using the replay order.', error);
   }
+}
+
+async function loadCardiac(take, participants, reference, duration, signal) {
+  if (!take.motion || take.motion.ecg) return loadEcgReplay(take, participants, reference, duration, signal);
+  const clock = take.motion.clock;
+  if (!clock || !take.archive?.path.endsWith('?v=' + clock.archiveSha256.slice(0, 12))) return { state: 'absent' };
+  const result = await loadEcgReplay(take.archive, participants, { sha256: clock.reference }, clock.duration, signal);
+  if (!result.data) return result;
+  try {
+    return { ...result, data: conditionEcg(result.data, clock.offset, duration) };
+  } catch (error) {
+    console.warn('ECG interval unavailable.', error);
+    return { state: 'unavailable' };
+  }
+}
+
+async function loadMotionEeg(take, participants, duration, signal) {
+  const entry = take.motion.eeg;
+  if (!entry) return;
+  try {
+    const bytes = await readPreview(entry.folder === 'eeg' ? 'eeg' : 'motion', entry.sha256, signal);
+    return conditionEeg(entry, participants, duration, new Int8Array(bytes.buffer));
+  } catch (error) {
+    if (!signal.aborted) console.warn('EEG preview unavailable.', error);
+  }
+}
+
+async function loadPose(take, participants, signal) {
+  if (take.motion) {
+    const bytes = await readPreview('motion', take.motion.sha256, signal);
+    return decodeMotion(bytes, take, participants);
+  }
+  const response = await fetch(new URL(take.path, import.meta.url), { signal });
+  if (!response.ok || !response.body) throw new Error('The recorded trial could not be opened.');
+  const body = new Response(response.body.pipeThrough(new DecompressionStream('gzip')));
+  return take.sample ? decodeReplay(new Uint8Array(await body.arrayBuffer())) : body.json();
 }
 
 function updateParticipantViewTitles(participants) {
@@ -183,7 +226,9 @@ function instanceRepeatedMeshes(root, candidates) {
 }
 
 async function start() {
-  const preferred = new URL(location.href).searchParams.get('trial');
+  // This pair has motion, both EEG recordings and one supported ECG across all nine tasks.
+  const example = replayDyads['093-094']?.takes.some(t => t.motion) ? '093-094' : undefined;
+  const preferred = new URL(location.href).searchParams.get('trial') ?? example;
   const experiment = createExperiment(replayDyads, preferred, loadRecording, fraction => {
     if (recording) seek(T.MathUtils.clamp(fraction, 0, 1) * recording.length);
     else if (stage.dataset.replay === 'unavailable') void loadRecording();
@@ -563,14 +608,8 @@ async function start() {
     updateCondition();
     announceView();
 
-    const file = new URL(take.path, import.meta.url);
-
     try {
-      const response = await fetch(file, { signal });
-      if (!response.ok || !response.body) throw new Error('The recorded trial could not be opened.');
-      const decoded = response.body.pipeThrough(new DecompressionStream('gzip'));
-      const body = new Response(decoded);
-      const data = take.sample ? decodeReplay(new Uint8Array(await body.arrayBuffer())) : await body.json();
+      const data = await loadPose(take, participants, signal);
       if (signal.aborted) return;
       if (data.condition !== condition || (take.sample
         ? data.role !== take.key.split('-').at(-1)
@@ -580,7 +619,7 @@ async function start() {
       const next = prepareRecording(data, model);
       let traces = data.eeg ? prepareEeg(data.eeg, next) : undefined;
       // Keep the final camera frame visible through its recorded display interval.
-      let displayEnd = Math.max(next.duration, traces?.videoDuration ?? 0);
+      let displayEnd = take.motion ? data.displayEnd : Math.max(next.duration, traces?.videoDuration ?? 0);
       let motionWindow;
       const sourceEnd = take.sourceDisplayEnd;
       if (!traces && sourceEnd && sourceEnd.referenceSha256 === data.reference?.sha256 &&
@@ -598,10 +637,14 @@ async function start() {
         next.start = 0;
         next.duration = displayEnd;
         next.stop = displayEnd;
-        [traces] = await Promise.all([
-          traces ? loadEegChannels(traces, take, participants, signal) : undefined,
-          loadReviewedMotion(take, next, model, signal),
-        ]);
+        if (take.motion) {
+          traces = await loadMotionEeg(take, participants, displayEnd, signal);
+        } else {
+          [traces] = await Promise.all([
+            traces ? loadEegChannels(traces, take, participants, signal) : undefined,
+            loadReviewedMotion(take, next, model, signal),
+          ]);
+        }
         if (signal.aborted) return;
       }
       if (!(Number.isFinite(next.start) && Number.isFinite(next.stop) &&
@@ -610,9 +653,9 @@ async function start() {
       }
 
       recording = { ...next, length: next.stop - next.start };
-      eeg.load(traces, Boolean(data.eeg), motionWindow);
+      eeg.load(traces, Boolean(take.motion || data.eeg), motionWindow);
       if (!take.sample) {
-        loadEcgReplay(take, participants, data.reference, displayEnd, signal).then(result => {
+        loadCardiac(take, participants, data.reference, displayEnd, signal).then(result => {
           if (!signal.aborted) ecg.load(result, true);
         });
       }
@@ -623,7 +666,7 @@ async function start() {
           ? 'Divider motion follows the camera.'
           : take.divider ? `Original camera observation. Divider ${take.divider}.`
           : 'The diagram shows the planned divider position.';
-        conditionHelp.textContent = `${take.label} · ${divider}`;
+        conditionHelp.textContent = [take.label, take.motion && 'Blender preview', divider].filter(Boolean).join(' · ');
       }
       captureRestPose(recording);
       timeline.max = String(recording.length);
@@ -631,8 +674,10 @@ async function start() {
       timeline.disabled = playback.disabled = false;
       stage.dataset.replay = 'ready';
       replayStatus.textContent = take.sample ? '' : [
+        take.motion ? 'Blender motion preview' : 'Recorded replay',
         extentLabels[take.extent],
-        take.views === 2 ? 'EEG for both wearers' : take.views === 1 ? 'EEG for one wearer' : 'Motion only',
+        take.views && !traces ? 'EEG could not load' :
+          take.views === 2 ? 'EEG for both wearers' : take.views === 1 ? 'EEG for one wearer' : 'No matched EEG',
       ].join(' · ');
       announceView();
       if (continuePlaying) setPlaying(true);

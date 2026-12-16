@@ -21,7 +21,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 900, height: 720 } });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto(site);
+  await page.goto(new URL('?archive=1', site).href);
   const stage = page.locator('#stage');
   const timeline = page.getByRole('slider', { name: 'Movement time' });
   const play = page.getByRole('button', { name: 'Play movement' });

@@ -56,8 +56,12 @@ or publishing release files.
   replay clock, including excerpts and interrupted attempts. Catalogue
   links continue to select the exact replay with `?trial=`. Play runs from
   the selected task through the last available take in timeline order.
-  The overview, both first-person views and the two EEG panels share the
-  current replay clock. Camera routing never swaps the EEG wearers.
+  The overview, both first-person views and the EEG and ECG panels share the
+  current replay clock. Camera routing never swaps the signal wearers.
+  Overlay the approved [Blender preview index](../docs/assets/study/motion/index.json)
+  by exact trial key. Keep interrupted attempts distinct and preserve
+  `?archive=1` for the original replay library. The preview approval covers
+  verified avatar motion only. Full-take comparison remains with the study.
   The [EEG preview index](../docs/assets/study/eeg/index.json) maps replay
   IDs to condition markers, participant IDs, signal checksums and channels.
   See the [display format and verification rules](../README.md#eeg-replay).
@@ -96,6 +100,13 @@ owns motion qualification through its full-take video comparison. The site
 owns release verification for approved outputs.
 
 ### Viewer and publication
+
+- [x] Check [Blender display previews](../README.md#blender-previews) for all
+  nine task combinations. The [asset check](../viewer/check-blender-replays.mjs)
+  decoded 343 previews with 1,611,578 frames, 575 EEG and 78 ECG wearer traces.
+  The [browser check](../viewer/check-blender-playback.mjs) exercised all nine
+  tasks for 005–006 and the 50 previews with supported ECG. Maintain separate
+  checks for the original 216 replays and their published checksums.
 
 - [x] Check [the timeline](../README.md#experiment-timeline) for all 48 pairs.
   The map tests check the 1,008 planned phases, the two additional attempts

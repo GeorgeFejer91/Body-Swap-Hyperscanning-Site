@@ -40,7 +40,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto(site);
+  await page.goto(new URL('?archive=1', site).href);
   await page.waitForSelector('#stage[data-replay="ready"]', { timeout: 60000 });
   const timeline = page.getByRole('slider', { name: 'Movement time' });
   async function select({ dyad, take }) {
